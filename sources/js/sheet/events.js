@@ -22,8 +22,8 @@ $('onlycls').addEventListener('change',hits);$('sped').addEventListener('change'
 function scanSpSave(f,done){const i=+f.dataset.scani,o=SCAN&&SCAN.spell[i];if(!o)return;const c=cfRead(f);SCAN.spell[i]={...o,...c,k:'spell',lib:1,custom:1,_off:o._off,_pg:o._pg};if(done)Object.assign(SCAN.spell[i],{_chk:undefined,_was:undefined,_fx:undefined,_fxp:undefined,_ok:1})}
 document.addEventListener('submit',e=>{if(e.target.id!=='cform')return;e.preventDefault();if(e.target.dataset.scani!=null){if(!cfRead(e.target).n)return;scanSpSave(e.target,1);scanReview();return}const c=cfRead(e.target),n=c.n;if(!n)return;const old=e.target.dataset.old;
   act(`Saved custom spell ${n}`,()=>{S.custom=(S.custom||[]).filter(x=>x.n!==old&&x.n!==n);S.custom.push(c);const s=old&&S.spells.find(s=>s.n===old);if(s)s.n=n;else if(!S.spells.some(s=>s.n===n))S.spells.push({n,p:1})});info(n)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){const pf=$('picfs');if(pf){pf.remove();return}}if(e.key==='ArrowLeft'||e.key==='ArrowRight'){if($('picfs')){picMove(e.key==='ArrowLeft'?-1:1);return}}if(e.key==='Escape'){if(!$('ov').hidden)closeM();$('menu').hidden=true;$('menub').setAttribute('aria-expanded','false')}});
-$('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeM()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tblX())return;if(e.key==='Escape'){const pf=$('picfs');if(pf){pf.remove();return}}if(e.key==='ArrowLeft'||e.key==='ArrowRight'){if($('picfs')){picMove(e.key==='ArrowLeft'?-1:1);return}}if(e.key==='Escape'){if(!$('ov').hidden)closeM();$('menu').hidden=true;$('menub').setAttribute('aria-expanded','false')}});
+$('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeM()});$('ov2').addEventListener('click',e=>{if(e.target===$('ov2'))tblX()});
 $('fjson').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{importChar(/\.zip$/i.test(f.name)||f.type.includes('zip')?await fromZip(await f.arrayBuffer()):fromJSON(await f.text()),`Loaded ${f.name}`)}catch(err){toast('That file is not a character from this sheet.',false)}});
 $('fbackup').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{previewFullBackup(await readFullBackup(await f.arrayBuffer()))}catch(err){console.error(err);toast('That file is not a complete Character Sheet Pro backup.',false)}});
 let cT;document.addEventListener('input',e=>{if(e.target.id==='cq'){clearTimeout(cT);cT=setTimeout(()=>{CQ={...CQ,q:e.target.value};renderComp()},150)}});
@@ -201,6 +201,8 @@ document.addEventListener('click',async e=>{if(!e.target.closest('#savem')){$('m
   case'tblroll':tblRoll(k);break;
   case'tbledit':tblEdit(k);break;
   case'tblshow':tblShow(k,b.dataset.src);break;
+  case'tblx':tblX();break;
+  case'clstbl':{const c=k||S.cls,sub=k?b.dataset.sub:S.sub;lvlData().then(()=>clsShow(c,sub));break}
   case'tblpdf':tblView(k,b.dataset.src,b.dataset.pg);break;
   case'tbvmv':if(TBV){TBV.p=Math.max(1,Math.min(TBV.doc.numPages,TBV.p+ +k));tbvDraw()}break;
   case'tblsave':{const T=tblParse($('tbtx').value),n=($('tbnm').value||'').trim()||TBV.name;if(!T||!T.r.length){toast('Add at least a header line and one row.',false);break}libPut({k:'table',n,src:TBV.book||'',h:T.h,r:T.r,pg:TBV.p||undefined});closeM();render();toast(`Saved the ${n} table.`,false);break}

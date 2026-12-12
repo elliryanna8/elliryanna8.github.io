@@ -17,9 +17,20 @@ function tblSRD(n){const k=n.toLowerCase();
   if(k==='beast shapes')return{h:['Level','Max. CR','Limitations','Example'],r:[['2nd','1/4','No flying or swimming speed','Wolf'],['4th','1/2','No flying speed','Crocodile'],['8th','1','—','Giant eagle']]};
   if(k==='elven lineages')return{h:['Lineage','Level 1','Level 3','Level 5'],r:[['Drow','Darkvision range becomes 120 feet. You know the Dancing Lights cantrip.','Faerie Fire','Darkness'],['High Elf','You know the Prestidigitation cantrip. After a long rest you can swap it for another Wizard cantrip.','Detect Magic','Misty Step'],['Wood Elf','Your speed becomes 35 feet. You know the Druidcraft cantrip.','Longstrider','Pass without Trace']]};
   if(k==='fiendish legacies')return{h:['Legacy','Level 1','Level 3','Level 5'],r:[['Abyssal','Resistance to poison damage. You know the Poison Spray cantrip.','Ray of Sickness','Hold Person'],['Chthonic','Resistance to necrotic damage. You know the Chill Touch cantrip.','False Life','Ray of Enfeeblement'],['Infernal','Resistance to fire damage. You know the Fire Bolt cantrip.','Hellish Rebuke','Darkness']]};
-  let D=null;try{D=LVD}catch(e){}const C=D&&D.cls&&D.cls[n];if(C){const L=Object.keys(C).map(Number).sort((a,b)=>a-b),X=[...new Set(L.flatMap(l=>Object.keys(C[l].x||{})))].filter(x=>L.some(l=>C[l].x&&C[l].x[x]));const hasC=L.some(l=>C[l].c),hasK=L.some(l=>C[l].k);
-    return{h:['Level','Prof.','Features',...X,...(hasC?['Cantrips']:[]),...(hasK?['Spells known']:[])],r:L.map(l=>[ORD[l]||l,'+'+(2+Math.floor((l-1)/4)),(C[l].f||[]).map(f=>f[0]).join(', ')||'—',...X.map(x=>String((C[l].x||{})[x]??'—')),...(hasC?[String(C[l].c||'—')]:[]),...(hasK?[String(C[l].k||'—')]:[])])}}
+  try{const T=clsTbl(n);if(T)return T}catch(e){}
   return null}
+// class progression table from lvl.json (or your own class): level, prof., features, class columns, cantrips/spells known, spell slots. sub adds that subclass's features
+function lvOrd(l){return l+(l%100>10&&l%100<14?'th':['th','st','nd','rd'][l%10]||'th')}
+function clsTbl(c,sub){let D=null;try{D=LVD}catch(e){}if(!D||!c)return null;const M=clsMerge(D),C=M.cls[c];if(!C)return null;
+  const L=Object.keys(C).map(Number).filter(l=>l>=1&&l<=20).sort((a,b)=>a-b);if(!L.length)return null;
+  const sd=sub?subsFor(M,c).find(x=>subHit(x,sub))||null:null,X=[...new Set(L.flatMap(l=>Object.keys(C[l].x||{})))].filter(x=>L.some(l=>C[l].x&&C[l].x[x])),hasC=L.some(l=>C[l].c),hasK=L.some(l=>C[l].k);
+  const pr=clsInfo(c).prog,pk=pr==='pact',sl=L.map(l=>pk?[]:slotsOne(pr,l,c)||[]),nS=Math.max(0,...sl.map(s=>s.length));
+  const ft=l=>[...((C[l]||{}).f||[]).map(f=>f[0]),...(sd?(((sd.lv||{})[l]||{}).f||[]).map(f=>`${f[0]} (${sd.name})`):[])].join(', ')||'—';
+  return{h:['Level','Prof.','Features',...X,...(hasC?['Cantrips']:[]),...(hasK?['Spells known']:[]),...(pk?['Pact slots','Slot level']:Array.from({length:nS},(_,i)=>ORD[i+1]))],
+    r:L.map((l,j)=>[lvOrd(l),'+'+(2+Math.floor((l-1)/4)),ft(l),...X.map(x=>{const v=(C[l].x||{})[x];return!v?'—':/ die$/i.test(x)&&/^\d+$/.test(v)?'d'+v:String(v)}),...(hasC?[String(C[l].c||'—')]:[]),...(hasK?[String(C[l].k||'—')]:[]),...(pk?[String(pactAt(l).n),ORD[pactAt(l).l]]:Array.from({length:nS},(_,i)=>String(sl[j][i]||'—')))]),
+    sub:sd?sd.name:'',sl:nS>0}}
+function clsBtn(c,sub,lab){return c?`<button class="sm2" data-a="clstbl" data-k="${esc(c)}" data-sub="${esc(sub||'')}" aria-haspopup="dialog">▦ ${esc(lab||c+' table')}</button>`:''}
+function clsShow(c,sub){const T=clsTbl(c,sub);if(!T){toast(`No level table for ${c}.`,false);return}tblOpen(`${c} table`,T,'',[T.sub?`Includes ${esc(T.sub)} features.`:'',T.sl?'1st to 9th: spell slots per spell level.':''].filter(Boolean).join(' '))}
 function tblLib(n,src){const L=((R.lib||{}).table)||[],k=n.toLowerCase();return L.find(x=>x.n.toLowerCase()===k&&(!src||x.src===src))||L.find(x=>x.n.toLowerCase()===k)||null}
 function tblLoc(src){if(!src)return null;const L=R.lib||{},nm=String(src).replace(/ \(background\)$/,'').replace(/ \d+$/,'');for(const k of['race','bg','class','subclass']){const d=(L[k]||[]).find(x=>x.n===nm||x.name===nm);if(d&&d.src)return{book:d.src,pg:d.pg||1}}return null}
 var PDFHAS={};function pdfHas(b){if(b in PDFHAS)return PDFHAS[b];PDFHAS[b]=false;pdfOp('readonly',st=>st.getKey('pdf:'+b)).then(v=>{if(v){PDFHAS[b]=true;render()}});return false}
@@ -29,8 +40,13 @@ function tblRollB(T,n){return/^d\d+$/i.test(T.h[0]||'')&&ST('dice')?`<button cla
 // in a card: just a button (a table doesn't fit the narrow card); the table itself opens in the wide popup
 function tblHtml(T,n,src){return`<button class="sm2" data-a="tblshow" data-k="${esc(n)}" data-src="${esc(src||'')}" aria-haspopup="dialog">▦ ${esc(n)} table</button> ${tblRollB(T,n)}`}
 function tblGet(n,src){const L=tblLib(n,src);return L?{...L,own:1}:tblSRD(n)}
-function tblShow(n,src){const T=tblGet(n,src);if(!T)return;const b=[tblRollB(T,n),T.own?`<button class="sm2" data-a="tbledit" data-k="${esc(n)}">Edit table</button>`:''].filter(Boolean).join(' ');
-  openM(`<h3>${esc(n)} table</h3><div class="tblm">${tblRows(T)}</div>${b?`<div class="row" style="margin-top:8px">${b}</div>`:''}`);$('ov').querySelector('.modal').classList.add('mwide')}
+// opened over another popup (creator, level up…) it goes on a second layer so that popup stays put; editing a saved table is left to the sheet then
+function tblShow(n,src){const T=tblGet(n,src);if(!T)return;const top=!$('ov').hidden,b=[tblRollB(T,n),T.own&&!top?`<button class="sm2" data-a="tbledit" data-k="${esc(n)}">Edit table</button>`:''].filter(Boolean).join(' ');tblOpen(`${n} table`,T,b)}
+function tblOpen(t,T,b,note){const h=`<h3>${esc(t)}</h3>${note?`<p class="note" style="margin:4px 0 0">${note}</p>`:''}<div class="tblm">${tblRows(T)}</div>${b?`<div class="row" style="margin-top:8px">${b}</div>`:''}`;
+  if($('ov').hidden){openM(h);$('ov').querySelector('.modal').classList.add('mwide');return}
+  const o=$('ov2');TBLB=document.activeElement;$('mb2').innerHTML=h;o.hidden=false;o.querySelector('.x').focus()}
+var TBLB=null;
+function tblX(){const o=$('ov2');if(!o||o.hidden)return false;o.hidden=true;$('mb2').innerHTML='';if(TBLB&&TBLB.isConnected)TBLB.focus();TBLB=null;return true}
 function tblFor(n,t,src){let h='';const loc=tblLoc(src);for(const nm of tblNames(t)){const lib=tblLib(nm,loc&&loc.book);if(lib){h+=`<div class="fg">${tblHtml(lib,nm,loc&&loc.book)}</div>`;continue}const T=tblSRD(nm);if(T){h+=`<div class="fg">${tblHtml(T,nm)}</div>`;continue}
   if(loc&&pdfHas(loc.book))h+=`<div class="fg"><button class="sm2" data-a="tblpdf" data-k="${esc(nm)}" data-src="${esc(loc.book)}" data-pg="${loc.pg}">Show ${esc(nm)} table</button></div>`}return h}
 function tblRoll(n){const T=tblLib(n)||tblSRD(n);if(!T)return;const d=+String(T.h[0]).slice(1),v=rnd(d);const hit=T.r.find(r=>{const c=String(r[0]).replace(/[–—]/g,'-').trim();const m=c.match(/^(\d+)\s*-\s*(\d+)$/);const a=x=>+x===0&&d===100?100:+x;return m?v>=a(m[1])&&v<=a(m[2]):a(c)===v});toast(`${n}: rolled ${v}${hit?' → '+hit.slice(1).join(' · '):''}`,false)}

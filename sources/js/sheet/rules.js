@@ -17,7 +17,8 @@ function casterLv(list){let L=0;for(const x of list)L+=x.prog==='full'?x.lv:x.pr
 function baseSlots(list){if(!Array.isArray(list))list=classes();const cs=list.filter(x=>/^(full|half|third)$/.test(x.prog));if(!cs.length)return[];if(cs.length===1)return slotsOne(cs[0].prog,cs[0].lv,cs[0].cls)||[];return FULL[Math.min(20,casterLv(cs))]||[]}
 function hdText(){const g={};for(const x of classes())g[x.hd]=(g[x.hd]||0)+x.lv;return Object.keys(g).sort((a,b)=>b-a).map(d=>`${g[d]}d${d}`).join(' + ')}
 function slotMax(){const b=baseSlots(),a=S.slotAdj||[];return Array.from({length:9},(_,i)=>Math.max(0,(b[i]||0)+(a[i+1]||0)))}
-function pact(list){if(!Array.isArray(list))list=classes();const w=list.find(x=>x.prog==='pact');if(!w)return null;const L=w.lv;return{n:Math.max(0,(L<2?1:L<11?2:L<17?3:4)+(S.pactAdj||0)),l:Math.min(5,Math.ceil(L/2))}}
+function pact(list){if(!Array.isArray(list))list=classes();const w=list.find(x=>x.prog==='pact');if(!w)return null;const p=pactAt(w.lv);return{n:Math.max(0,p.n+(S.pactAdj||0)),l:p.l}}
+function pactAt(L){return{n:L<2?1:L<11?2:L<17?3:4,l:Math.min(5,Math.ceil(L/2))}}
 function effBase(o){const L=S.level;switch(o.mt){case'level':return L;case'half':return Math.floor(L/2);case'halfup':return Math.ceil(L/2);case'pb':return pb();case'mod':return mod(o.ma||'cha');default:return+o.max||1}}
 function effMax(o){const m=o.mul!=null&&o.mul!==''?+o.mul:1,a=+o.add||0;return Math.max(1,Math.floor(effBase(o)*(isNaN(m)?1:m))+a)}
 function syncGrants(){const ids=new Set();for(const f of S.feats||[]){
