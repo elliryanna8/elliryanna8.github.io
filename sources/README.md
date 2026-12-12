@@ -32,4 +32,10 @@ Requires Node.js 18 or newer:
 node --test parsers.test.js resourceDetector.test.js pdfCharacterImporter.test.js
 ```
 
+The book importer has its own fixture runner (71 cases, including feat, magic item and equipment detection):
+
+```bash
+node importer.test.js
+```
+
 The PDF importer tests include a sanitized field-data fixture extracted from the supplied Arya character sheet, so they can run without the original PDF or a browser.
