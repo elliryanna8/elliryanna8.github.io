@@ -305,12 +305,12 @@
     t.eq(P.filter((p) => p.h).map((p) => p.t), ['Half-Orc Traits']);
   });
   it('bookParas', 'two columns: a sentence runs from the left column into the right', async (api, t) => {
-    const P = await B(api, twoCol([['Rogue', 18], 'Rogues rely on skill, stealth, and their', "foes' vulnerabilities to get the upper"], ['hand in any situation they face.', '', 'Most rogues work alone.']));
-    t.has(texts(P).join('\n'), 'get the upper hand in any situation');
+    const P = await B(api, twoCol([['Rogue', 18], 'Rogues trust quick hands, quiet feet, and a', 'sharp eye for whatever the guards'], ['forgot to lock up for the night.', '', 'Most rogues work alone.']));
+    t.has(texts(P).join('\n'), 'whatever the guards forgot to lock up');
     t.ok(para(P, /^Most rogues work alone\.$/), 'new paragraph after the gap');
   });
   it('bookParas', 'a sentence carried over to the next page stays one paragraph', async (api, t) => {
-    const P = await B(api, page([['Wizard', 18], 'Wizards are supreme magic-users, defined and united as a class by the', 'spells they cast. Drawing on the subtle weave of magic that permeates the']), page(['cosmos, wizards cast spells of explosive fire.']));
+    const P = await B(api, page([['Wizard', 18], 'Wizards spend long nights over old tomes, copying out the formulas', 'of their spells. Drawing on the subtle weave of magic that permeates the']), page(['cosmos, wizards cast spells of explosive fire.']));
     t.has(texts(P).join('\n'), 'permeates the cosmos, wizards cast');
   });
   it('bookParas', 'running header and page numbers are dropped', async (api, t) => {
@@ -374,7 +374,7 @@
   });
 
   /* ---------- scanParas fixtures (paragraphs as bookParas makes them) ---------- */
-  const RACE = () => [pg(4), H('Dwarf', 22), P('Kingdoms rich in ancient grandeur, halls carved into the roots of mountains.'),
+  const RACE = () => [pg(4), H('Dwarf', 22), P('Stubborn folk who dig deep, build to last, and never forget a debt.'),
     H('Dwarf Traits', 14), P('Your dwarf character has an assortment of inborn abilities, part and parcel of dwarven nature.'),
     P('Ability Score Increase. Your Constitution score increases by 2.'), P('Age. Dwarves mature at the same rate as humans, but they are considered young until 50.'),
     P('Speed. Your base walking speed is 25 feet.'), P('Darkvision. You can see in dim light within 60 feet of you as if it were bright light.'),
@@ -393,7 +393,7 @@
     P('You hurl a mote of fire at a creature or object within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 fire damage.'),
     H('Stoneskin', 12), P('4th-level abjuration'), P('Casting Time: 1 action'), P('Range: Touch'), P('Components: V, S, M (diamond dust worth 100 gp, which the spell consumes)'), P('Duration: Concentration, up to 1 hour'),
     P('This spell turns the flesh of a willing creature you touch as hard as stone.')];
-  const FIGHTER = () => [pg(40), H('Fighter', 22), P('A human in clanging plate armor holds her shield before her as she runs toward the massed goblins.'),
+  const FIGHTER = () => [pg(40), H('Fighter', 22), P('Soldiers, guards and sellswords who win fights with training and steel.'),
     H('Class Features', 16), P('As a fighter, you gain the following class features.'),
     H('Hit Points', 13), P('Hit Dice: 1d10 per fighter level'), P('Hit Points at 1st Level: 10 + your Constitution modifier'),
     H('Proficiencies', 13), P('Armor: All armor, shields'), P('Weapons: Simple weapons, martial weapons'), P('Saving Throws: Strength, Constitution'),
@@ -438,7 +438,7 @@
     H('High Elf', 12), P('As a high elf, you have a keen mind.'), P('Ability Score Increase. Your Intelligence score increases by 1.'), P('Cantrip. You know one cantrip of your choice from the wizard spell list.'),
     H('Elven Accuracy', 12), P('Prerequisite: Elf or half-elf'), P('Ability Score Increase. Increase your Dexterity, Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20.'),
     P('Whenever you have advantage on an attack roll using Dexterity, Intelligence, Wisdom, or Charisma, you can reroll one of the dice once.')];
-  const WARLOCK = () => [pg(100), H('Warlock', 22), P('Warlocks are seekers of the knowledge that lies hidden in the fabric of the multiverse.'),
+  const WARLOCK = () => [pg(100), H('Warlock', 22), P('Warlocks trade promises with strange patrons in return for magic.'),
     H('Hit Points', 13), P('Hit Dice: 1d8 per warlock level'), P('Hit Points at 1st Level: 8 + your Constitution modifier'),
     H('Otherworldly Patron', 13), P('At 1st level, you have struck a bargain with an otherworldly being of your choice.'),
     H('Eldritch Invocations', 13), P('At 2nd level, you gain two eldritch invocations of your choice.'),
@@ -498,10 +498,10 @@
     t.eq(((s.lv[3] || {}).f || []).map((f) => f[0]), ['Improved Critical']);
   });
   it('scan.subclass', 'loose subclass (Xanathar\'s style "3rd-level ... feature" lines)', async (api, t) => {
-    const o = S(api, [pg(200), H('Path of the Ancestral Guardian', 14), P('Some barbarians hail from cultures that revere their ancestors.'),
-      H('Ancestral Protectors', 12), P('3rd-level Path of the Ancestral Guardian feature'), P('Starting when you choose this path at 3rd level, spectral warriors appear when you enter your rage.'),
-      H('Spirit Shield', 12), P('6th-level Path of the Ancestral Guardian feature'), P('Beginning at 6th level, the guardian spirits that aid you can provide supernatural protection.')]);
-    const s = find(o.subclass, 'Path of the Ancestral Guardian');
+    const o = S(api, [pg(200), H('Path of the Iron Hound', 14), P('Some barbarians run with great war dogs at their side.'),
+      H('Hound Bond', 12), P('3rd-level Path of the Iron Hound feature'), P('Starting when you choose this path at 3rd level, a hound fights beside you while you rage.'),
+      H('Pack Guard', 12), P('6th-level Path of the Iron Hound feature'), P('Beginning at 6th level, your hound can step in front of an attack meant for an ally.')]);
+    const s = find(o.subclass, 'Path of the Iron Hound');
     t.ok(s, 'subclasses: ' + show(t.names(o.subclass)));
     t.eq(Object.keys(s.lv), ['3', '6']);
   });
