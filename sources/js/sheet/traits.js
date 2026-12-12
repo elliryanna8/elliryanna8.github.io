@@ -19,7 +19,7 @@ function tblSRD(n){const k=n.toLowerCase();
   if(k==='fiendish legacies')return{h:['Legacy','Level 1','Level 3','Level 5'],r:[['Abyssal','Resistance to poison damage. You know the Poison Spray cantrip.','Ray of Sickness','Hold Person'],['Chthonic','Resistance to necrotic damage. You know the Chill Touch cantrip.','False Life','Ray of Enfeeblement'],['Infernal','Resistance to fire damage. You know the Fire Bolt cantrip.','Hellish Rebuke','Darkness']]};
   try{const T=clsTbl(n);if(T)return T}catch(e){}
   return null}
-// class progression table from lvl.json (or your own class): level, prof., features, class columns, cantrips/spells known, spell slots. sub adds that subclass's features
+// class progression table from lvl.json (or a homebrew class): level, prof., features, class columns, cantrips/spells known, spell slots. sub adds that subclass's features
 function lvOrd(l){return l+(l%100>10&&l%100<14?'th':['th','st','nd','rd'][l%10]||'th')}
 function clsTbl(c,sub){let D=null;try{D=LVD}catch(e){}if(!D||!c)return null;const M=clsMerge(D),C=M.cls[c];if(!C)return null;
   const L=Object.keys(C).map(Number).filter(l=>l>=1&&l<=20).sort((a,b)=>a-b);if(!L.length)return null;
