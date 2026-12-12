@@ -2,7 +2,9 @@
 
 ## Run locally
 
-Serve the `sources` directory over localhost (service workers do not work from `file://`):
+On Windows, double-click **Start Offline.bat** in the project folder. It starts a local server and opens the app in your browser. Python 3 must be installed.
+
+To start it manually, serve the `sources` directory over localhost (service workers do not work from `file://`):
 
 ```bash
 python -m http.server 8000
