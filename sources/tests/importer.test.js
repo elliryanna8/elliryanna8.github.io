@@ -1,18 +1,18 @@
 /* D&D 5e sheet: fixture tests for the book importer (importer.js).
-   Node:    node importer.test.js              run from the project folder (next to index.html, importer.js and the bundled JSON)
-            node importer.test.js --verbose    also list the cases that pass
-            node importer.test.js --only=feat  run only the groups whose name contains "feat"
-            node importer.test.js --file=importer.fixed.js   test another copy of the importer (the original passes 30 of 71)
+   Node:    node tests/importer.test.js        run from the project folder (the one with index.html); paths below are from there
+            node tests/importer.test.js --verbose    also list the cases that pass
+            node tests/importer.test.js --only=feat  run only the groups whose name contains "feat"
+            node tests/importer.test.js --file=js/importer.fixed.js   test another copy of the importer (the original passes 30 of 71)
    Browser: open index.html, then paste this file into the dev tools console (or add it with a <script> tag).
             It loads the importer if needed and prints the results. Your own library (R.lib) is in play there,
             so a homebrew class with a clashing name can change a class/subclass result.
    The tests call the real functions: OCR.line, OCR.pre, fragFix, nmFix, bookParas (fed a fake PDF), scanParas,
-   and parseRB / parseSpell / subParse from index.html (pulled out of the page by name in Node). */
+   and parseRB / parseSpell / subParse from the sheet scripts (pulled out by name in Node). */
 (function () {
   'use strict';
   const NODE = typeof window === 'undefined' && typeof require === 'function';
 
-  /* ---------- Node: load index.html's parsers and importer.js into a sandbox ---------- */
+  /* ---------- Node: load the sheet scripts' parsers and js/importer.js into a sandbox ---------- */
   // pull a named top-level declaration out of minified JS (skips strings, templates, comments and regex literals)
   function scanEnd(src, i, semi) {
     let depth = 0, last = '';
@@ -69,28 +69,28 @@
       $: () => null, toast: noop, esc: (s) => String(s),
       DL: { json: async (f) => json(f), load: async (k) => json('data/' + k + '.json') },
       R: { set: {}, lib: {} },
-      SPL: json('spells.json').concat(fs.existsSync(path.join(dir, 'spells24.json')) ? json('spells24.json') : []),
+      SPL: json('data/spells.json').concat(fs.existsSync(path.join(dir, 'data/spells24.json')) ? json('data/spells24.json') : []),
     };
     ctx.window = ctx;
     ctx.loadPdf = async () => FAKE_PDF;
     vm.createContext(ctx);
     // the page loads parsers.js first (parseRB, parseSpell and subParse moved there, along with helpers such as ABW);
-    // run it the same way, then pull the rest out of index.html
-    const hasParsers = fs.existsSync(path.join(dir, 'parsers.js'));
-    const parsersSrc = hasParsers ? rd('parsers.js') : '';
+    // run it the same way, then pull the rest out of the sheet scripts (js/sheet/*.js, in the order index.html loads them)
+    const hasParsers = fs.existsSync(path.join(dir, 'js/lib/parsers.js'));
+    const parsersSrc = hasParsers ? rd('js/lib/parsers.js') : '';
     if (hasParsers) vm.runInContext(parsersSrc, ctx, { filename: 'parsers.js' });
-    const html = rd('index.html');
+    const html = [...rd('index.html').matchAll(/<script src="(js\/sheet\/[^"]+)"><\/script>/g)].map((m) => rd(m[1])).join('\n');
     let code = '';
     for (const n of FROM_HTML) {
       const s = extractDecl(html, n);
       if (!s) {
         if (hasParsers && extractDecl(parsersSrc, n)) continue; // lives in parsers.js now
-        throw new Error('index.html: could not find ' + n);
+        throw new Error('sheet scripts: could not find ' + n);
       }
       code += s + ';\n';
     }
-    vm.runInContext(code, ctx, { filename: 'index.html (parsers)' });
-    vm.runInContext(rd(file || 'importer.js'), ctx, { filename: file || 'importer.js' });
+    vm.runInContext(code, ctx, { filename: 'js/sheet (parsers)' });
+    vm.runInContext(rd(file || 'js/importer.js'), ctx, { filename: file || 'js/importer.js' });
     return vm.runInContext('({' + API + '})', ctx);
   }
 
@@ -337,7 +337,7 @@
     t.ok(P.some((p) => p.h && p.t === 'Moonweaver Traits'), 'heading kept: ' + show(P.filter((p) => p.h).map((p) => p.t)));
   });
 
-  /* ---------- parseRB / parseSpell / subParse (index.html) on cleaned text ---------- */
+  /* ---------- parseRB / parseSpell / subParse (sheet scripts) on cleaned text ---------- */
   it('parseRB', 'race block: ability scores, speed, languages, traits', async ({ parseRB }, t) => {
     const d = parseRB('Hill Dwarf\nAbility Score Increase. Your Constitution score increases by 2, and your Wisdom score increases by 1.\nSpeed. Your base walking speed is 25 feet.\nDarkvision. You can see in dim light within 60 feet.\nLanguages. You can speak, read, and write Common and Dwarvish.', 'race');
     t.eq(d.ab, { con: 2, wis: 1 });
@@ -629,7 +629,7 @@
   if (NODE) {
     if (require.main === module) {
       const arg = (k) => (process.argv.find((a) => a.startsWith('--' + k + '=')) || '').split('=')[1];
-      const api = nodeEnv(__dirname, arg('file'));
+      const api = nodeEnv(require('path').join(__dirname, '..'), arg('file'));
       run(api, { verbose: process.argv.includes('--verbose'), only: arg('only') }).then((n) => (process.exitCode = n ? 1 : 0));
     } else module.exports = { nodeEnv, run, CASES, FAKE_PDF, page, book };
   } else {
