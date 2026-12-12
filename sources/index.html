@@ -44,7 +44,7 @@ select{background:var(--paper)}
 #menu>button{white-space:normal;min-height:36px}
 .menuchars{display:grid;gap:4px;padding:4px}.menuchars>b{font:700 14px "Alegreya Sans SC",sans-serif;letter-spacing:.04em}
 #wholist{display:grid;gap:2px;max-height:38vh;overflow:auto}
-.navlinks{display:grid;gap:2px}.navlinks a{display:block;padding:7px 9px;border-radius:6px;text-decoration:none;color:var(--ink);font-weight:600}.navlinks a:hover{background:var(--soft)}.navlinks a[aria-current]{background:var(--ink);color:var(--paper)}
+.menu-settings{display:block;padding:7px 9px;border-radius:6px;text-decoration:none;color:var(--ink);font-weight:600}.menu-settings:hover{background:var(--soft)}.menu-settings[aria-current]{background:var(--ink);color:var(--paper)}
 .unre{display:flex;gap:4px;padding:4px 2px}.unre button{width:36px;padding:0;font-size:18px;line-height:1}
 .menu hr{border:0;border-top:1px solid var(--line);margin:2px 0}
 .page{max-width:1180px;margin:18px auto;background:var(--paper);padding:clamp(12px,2.4vw,30px);border-radius:4px;box-shadow:0 2px 18px rgba(0,0,0,.18)}
@@ -296,6 +296,7 @@ body.dice [data-roll],body.dice li[data-tip^="sk:"],body.dice li[data-tip^="sv:"
 <nav class="bar">
   <nav class="toplinks" aria-label="Pages"><a href="#character" data-tab="character">Character</a><a href="#details" data-tab="details">Bio</a><a href="#spells" data-tab="spells">Spells</a><a href="#compendium" data-tab="compendium">Compendium</a></nav>
   <span class="sp"></span>
+  <span class="unre"><button id="undob" data-a="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button><button id="redob" data-a="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>↷</button></span>
   <button class="go" data-a="short">Short rest</button>
   <button class="go" data-a="long">Long rest</button>
   <div class="menu" id="savem"><button class="burger" id="menub" data-a="menu" aria-label="Open menu" title="Menu" aria-haspopup="true" aria-expanded="false">☰</button>
@@ -319,8 +320,7 @@ body.dice [data-roll],body.dice li[data-tip^="sk:"],body.dice li[data-tip^="sv:"
       <hr>
       <button data-a="del">Delete this character</button>
       <hr>
-      <nav class="navlinks" aria-label="Pages"><a href="#character" data-tab="character">Character</a><a href="#details" data-tab="details">Bio</a><a href="#spells" data-tab="spells">Spells</a><a href="#compendium" data-tab="compendium">Compendium</a><a href="#settings" data-tab="settings">Settings</a></nav>
-      <span class="unre"><button id="undob" data-a="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button><button id="redob" data-a="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>↷</button></span>
+      <a class="menu-settings" href="#settings" data-tab="settings">Settings</a>
     </div>
   </div>
   <input type="file" id="fjson" accept=".json,.zip,application/json,application/zip,text/plain" hidden>
