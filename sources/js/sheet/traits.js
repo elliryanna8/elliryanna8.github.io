@@ -35,7 +35,8 @@ function tblLib(n,src){const L=((R.lib||{}).table)||[],k=n.toLowerCase();return 
 function tblLoc(src){if(!src)return null;const L=R.lib||{},nm=String(src).replace(/ \(background\)$/,'').replace(/ \d+$/,'');for(const k of['race','bg','class','subclass']){const d=(L[k]||[]).find(x=>x.n===nm||x.name===nm);if(d&&d.src)return{book:d.src,pg:d.pg||1}}return null}
 var PDFHAS={};function pdfHas(b){if(b in PDFHAS)return PDFHAS[b];PDFHAS[b]=false;pdfOp('readonly',st=>st.getKey('pdf:'+b)).then(v=>{if(v){PDFHAS[b]=true;render()}});return false}
 function tblNames(t){const o=[];for(const m of String(t||'').matchAll(/the ((?:[A-Z][\w'’-]*\s?)+?) table/g)){const n=m[1].trim();if(!o.includes(n))o.push(n)}return o}
-function tblRows(T){return`<table class="ftab"><tr>${T.h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${T.r.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`}
+// header row and first column are pinned (css .tblm); long cells get room to wrap so narrow screens scroll sideways instead of squashing
+function tblRows(T){const td=(c,i)=>{const t=esc(c),l=String(c).length>40?' class="lt"':'';return i?`<td${l}>${t}</td>`:`<th scope="row"${l}>${t}</th>`};return`<table class="ftab"><thead><tr>${T.h.map(x=>`<th scope="col">${esc(x)}</th>`).join('')}</tr></thead><tbody>${T.r.map(r=>`<tr>${r.map(td).join('')}</tr>`).join('')}</tbody></table>`}
 function tblRollB(T,n){return/^d\d+$/i.test(T.h[0]||'')&&ST('dice')?`<button class="sm2" data-a="tblroll" data-k="${esc(n)}">🎲 Roll ${esc(T.h[0])}</button>`:''}
 // in a card: just a button (a table doesn't fit the narrow card); the table itself opens in the wide popup
 function tblHtml(T,n,src){return`<button class="sm2" data-a="tblshow" data-k="${esc(n)}" data-src="${esc(src||'')}" aria-haspopup="dialog">▦ ${esc(n)} table</button> ${tblRollB(T,n)}`}
