@@ -31,16 +31,20 @@ select{background:var(--paper)}
 .go{background:var(--act);color:var(--actink);border-color:var(--act);font-weight:700}
 .sp-b{background:var(--spell);color:var(--paper);border-color:var(--spell);font-weight:700}
 .ico{width:32px;padding:0;min-height:32px}
-.bar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px max(2vw,10px)}
-.tabs{display:flex;gap:4px}
-.tabs a{padding:7px 12px;border-radius:7px;text-decoration:none;color:var(--ink);font:700 15px "Alegreya Sans SC",sans-serif}
-.tabs a[aria-current]{background:var(--ink);color:var(--paper)}
+.bar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:nowrap;padding:8px max(2vw,10px)}
 .bar .sp{flex:1}
 .bar select{width:auto;max-width:220px;border:1px solid var(--line);border-radius:7px;padding:5px 8px;min-height:34px}
 .menu{position:relative}
 .menu>div{position:absolute;right:0;top:40px;background:var(--paper);border:1px solid var(--bd);border-radius:10px;padding:6px;display:grid;gap:4px;min-width:230px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .menu>div[hidden]{display:none}.menu>div{max-width:calc(100vw - 16px)}
 .menu>div button{text-align:left;border:0}.menu>div button:hover{background:var(--soft)}
+.burger{width:42px;height:38px;padding:0;font-size:23px;line-height:1}
+#menu{width:min(360px,calc(100vw - 16px));max-height:calc(100vh - 64px);overflow:auto;overscroll-behavior:contain}
+#menu>button{white-space:normal;min-height:36px}
+.menuchars{display:grid;gap:4px;padding:4px}.menuchars>b{font:700 14px "Alegreya Sans SC",sans-serif;letter-spacing:.04em}
+#wholist{display:grid;gap:2px;max-height:38vh;overflow:auto}
+.navlinks{display:grid;gap:2px}.navlinks a{display:block;padding:7px 9px;border-radius:6px;text-decoration:none;color:var(--ink);font-weight:600}.navlinks a:hover{background:var(--soft)}.navlinks a[aria-current]{background:var(--ink);color:var(--paper)}
+.unre{display:flex;gap:4px;padding:4px 2px}.unre button{width:36px;padding:0;font-size:18px;line-height:1}
 .menu hr{border:0;border-top:1px solid var(--line);margin:2px 0}
 .page{max-width:1180px;margin:18px auto;background:var(--paper);padding:clamp(12px,2.4vw,30px);border-radius:4px;box-shadow:0 2px 18px rgba(0,0,0,.18)}
 .page[hidden]{display:none}
@@ -220,8 +224,6 @@ textarea[data-f]{min-height:1.6em !important;resize:none;overflow:hidden}
 .fth{display:flex;gap:6px;align-items:center}.ftt{font-weight:700;font-size:16px;border:0;flex:1;padding:2px}.fts{font-size:13px;color:var(--mute);border:0;padding:0 2px 4px}
 .chev{width:26px;min-height:26px;padding:0;border:0;background:transparent;font-size:14px;color:var(--mute)}.sm2{min-height:26px;font-size:12px;padding:0 8px;white-space:nowrap}
 .ft{padding:6px 8px}.rsn{cursor:pointer}.rsn:hover{text-decoration:underline}@keyframes flash{0%,100%{box-shadow:0 0 0 0 transparent}20%,60%{box-shadow:0 0 0 3px var(--act)}}.ft.flash{animation:flash 1.6s ease}.tsug{display:flex;gap:6px;margin:4px 0}.tsug select{flex:1;min-width:0;font-size:13px}.uw{display:flex;align-items:center;gap:4px;position:relative}.usp{display:flex;flex-direction:column;opacity:0;transition:opacity .1s}.uw:hover .usp,.uw:focus-within .usp{opacity:1}@media (hover:none){.usp{opacity:1}}.usp button{border:0;background:none;min-height:0;padding:0 4px;line-height:9px;font-size:11px;cursor:pointer;color:var(--mute);touch-action:none;user-select:none}.usp button:hover{color:var(--ink)}.uw input{flex:1;min-width:0}.unitb{border:1px solid var(--line);background:none;border-radius:6px;min-height:0;padding:1px 6px;font-size:12px;cursor:pointer;color:var(--mute)}.unitb:hover{color:var(--ink);border-color:var(--bd)}#pic{display:flex;flex-direction:column;align-items:center;gap:4px}.picb{border:0;padding:0;background:none;cursor:zoom-in;min-height:0}.picb img{max-width:100%;max-height:260px;border-radius:8px;display:block}.picadd{align-self:flex-start}.picdrop{outline:2px dashed var(--act)}#picfs{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;cursor:zoom-out}#picfs img{max-width:96vw;max-height:96vh;object-fit:contain}#picfs .picx{position:absolute;top:12px;right:12px}#picfs .picp,#picfs .picq{position:absolute;top:50%;transform:translateY(-50%);font-size:22px}#picfs .picp{left:12px}#picfs .picq{right:12px}#picfs .picc{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);color:#fff;font-size:14px}.picn{display:flex;align-items:center;gap:8px;font-size:14px}.ft.col .fg,.ft.col .fco{display:none}.ft.col .pv{min-width:0}.ft.col .pv .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.afi{font-size:13px;color:var(--mute);cursor:help;margin-right:2px}.pnl:not(.editing) .fchhid{display:none}.pnl:not(.editing) .ft.col .pv.fchhid{display:flex}.ft.col .fch{display:none!important}.af:not(.col) .aft.fchtx{display:none}.fchw{color:#c0392b;font-weight:700;font-size:13px;margin:2px 0}.ft:has(.fchw){outline:2px solid #c0392b;outline-offset:-2px}.fsk select{width:auto;max-width:100%}.fch{margin-top:4px;font-size:14px}.fchp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.fchp select{width:auto;max-width:100%}.fchc{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--bd);border-radius:999px;padding:2px 4px 2px 10px;font-weight:700}.fchc button{border:0;background:none;padding:0 4px;min-height:0;cursor:pointer}.fcha{border:0;background:none;color:var(--act);text-decoration:underline;padding:0;min-height:0;cursor:pointer;font-size:13px}.fco{white-space:pre-wrap;margin-top:4px;display:grid;gap:6px}.fci{color:var(--mute)}.expw{color:#b3261e;font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px;margin:4px 0 0 4px}.expw .ico{width:22px;min-height:22px;font-size:12px}.rl select[data-ammo]{width:auto;display:inline-block;margin:0 6px}.xd{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 2px;font-size:14px}.xd label{display:inline-flex;align-items:center;gap:6px}.xd input{width:auto;margin:0}.fauto{display:grid;gap:8px;margin-top:8px}.fauto:empty{display:none}.af .ftt{cursor:pointer}.af .aft{white-space:pre-wrap;font-size:14px;cursor:pointer;padding:2px}.af.col .aft{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;color:var(--mute)}.pnl:not(.editing) .afhid{display:none}.afhid{opacity:.45}.fg{font-size:13px;color:var(--ink);margin-top:4px}#feats{display:grid;gap:8px}
-#whob{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
-#wholist{left:0;right:auto;min-width:290px;max-height:65vh;overflow:auto}
 .who-r{display:flex;align-items:center;gap:4px;border-radius:8px}.who-r.cur{background:var(--soft)}.who-r.del{background:var(--soft);flex-wrap:wrap;padding:4px}
 .menu>div .who-n{flex:1;text-align:left;border:0;background:transparent;display:grid;padding:6px 8px;min-height:44px;line-height:1.25}.who-n span{font-size:12px;color:var(--mute)}
 .fgrid label.chip,.chip{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--bd);border-radius:999px;padding:4px 12px;cursor:pointer;min-height:36px;font-weight:700;font-size:14px;user-select:none;color:var(--ink);position:relative}
@@ -231,7 +233,7 @@ textarea[data-f]{min-height:1.6em !important;resize:none;overflow:hidden}
 .dice{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.dice input[type=number]{width:66px}.dice select{width:auto}
 .fgrid [hidden]{display:none!important}#cfprev{font-size:14px;margin-top:4px}
 @media(max-width:980px){.cols,.s-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols>.col3{grid-column:1/-1}}
-@media(max-width:700px){.head{grid-template-columns:minmax(0,1fr)}.cols,.s-cols,.d-cols,.d-two{grid-template-columns:minmax(0,1fr)}.info{grid-template-columns:repeat(2,minmax(0,1fr))}.s-info{grid-template-columns:repeat(2,minmax(0,1fr))}.feat textarea,.long textarea{min-height:260px}.page{margin:8px 0;border-radius:0}.tabs a{padding:6px 8px}}
+@media(max-width:700px){.head{grid-template-columns:minmax(0,1fr)}.cols,.s-cols,.d-cols,.d-two{grid-template-columns:minmax(0,1fr)}.info{grid-template-columns:repeat(2,minmax(0,1fr))}.s-info{grid-template-columns:repeat(2,minmax(0,1fr))}.feat textarea,.long textarea{min-height:260px}.page{margin:8px 0;border-radius:0}}
 @media(prefers-reduced-motion:no-preference){.pip,.dot,.prep{transition:background .15s}}
 #tip{position:fixed;z-index:60;max-width:270px;background:var(--ink);color:var(--paper);font:400 13px/1.35 "Alegreya Sans",sans-serif;padding:7px 10px;border-radius:7px;box-shadow:0 3px 12px rgba(0,0,0,.25);pointer-events:none;text-align:left;letter-spacing:0;text-transform:none}
 #tip[hidden]{display:none}#tip b{font-weight:700}
@@ -269,7 +271,7 @@ tr.spa td{font-size:14px}.spn{font-style:italic}.spl{font-size:10px;color:var(--
 .pnl:not(.editing) tr.atr{cursor:pointer}.pnl:not(.editing) tr.atr:hover td{background:rgba(0,0,0,.04)}.pnl:not(.editing) tr.atr input{cursor:pointer;pointer-events:none}
 .how{display:flex;gap:10px;margin:10px 0;line-height:1.4}.how .hn{flex:none;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font:700 12px sans-serif}
 .cplv{gap:8px;align-items:center;font-weight:700;margin-bottom:6px}.cplv input{width:64px;font-size:18px;text-align:center}.dx{font-size:18px;font-weight:700}
-.unre{display:inline-flex;gap:2px}.unre button{width:34px;padding:0;font-size:18px;line-height:1}.unre button:disabled{opacity:.35}
+.unre button:disabled{opacity:.35}
 .itm .prep{margin-right:2px}.itm.itoff input{color:var(--mute)}.itm.itoff input.ef:first-of-type{text-decoration:line-through;text-decoration-color:rgba(0,0,0,.25)}
 .modal textarea{overflow-y:auto;resize:vertical;max-height:55vh}
 .rbtn{width:30px;min-height:28px;padding:0;margin-right:8px;font-size:15px;vertical-align:middle}
@@ -291,35 +293,40 @@ body.dice [data-roll],body.dice li[data-tip^="sk:"],body.dice li[data-tip^="sv:"
 </head>
 <body>
 <nav class="bar">
-  <div class="tabs"><a href="#character" data-tab="character">Character</a><a href="#details" data-tab="details">Bio</a><a href="#spells" data-tab="spells">Spells</a><a href="#compendium" data-tab="compendium">Compendium</a><a href="#settings" data-tab="settings">Settings</a></div>
-  <span class="sp"></span>
-  <span class="unre"><button id="undob" data-a="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button><button id="redob" data-a="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>↷</button></span>
-  <div class="menu" id="whom"><button data-a="whomenu" id="whob" aria-haspopup="true" aria-expanded="false"></button><div id="wholist" hidden></div></div>
   <button class="go" data-a="short">Short rest</button>
   <button class="go" data-a="long">Long rest</button>
-  <div class="menu" id="savem"><button data-a="menu" aria-haspopup="true" aria-expanded="false">New / save / load ▾</button>
+  <span class="sp"></span>
+  <div class="menu" id="savem"><button class="burger" id="menub" data-a="menu" aria-label="Open menu" title="Menu" aria-haspopup="true" aria-expanded="false">☰</button>
     <div id="menu" hidden>
+      <div class="menuchars" id="whom"><b>Characters</b><div id="wholist"></div></div>
+      <hr>
       <button data-a="ccw">Character Creator…</button>
       <button data-a="new">New blank character</button>
       <button data-a="dup">Duplicate this character</button>
       <hr>
       <button data-a="export">Save to a file (.json, or .zip with pictures)</button>
+      <button data-a="backupall">Export local backup…</button>
       <button data-a="copy">Copy as text</button>
       <hr>
       <button data-a="importfile">Load from a file (.json or .zip)</button>
+      <button data-a="restoreall">Restore from backup (.zip)</button>
       <button data-a="importpdf">Import a filled PDF sheet</button>
       <button data-a="importbook">Import homebrew (book PDF or pack)</button>
       <button data-a="exportpack">Save your homebrew as a pack</button>
       <button data-a="paste">Paste character text</button>
       <hr>
       <button data-a="del">Delete this character</button>
+      <hr>
+      <nav class="navlinks" aria-label="Pages"><a href="#character" data-tab="character">Character</a><a href="#details" data-tab="details">Bio</a><a href="#spells" data-tab="spells">Spells</a><a href="#compendium" data-tab="compendium">Compendium</a><a href="#settings" data-tab="settings">Settings</a></nav>
+      <span class="unre"><button id="undob" data-a="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button><button id="redob" data-a="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>↷</button></span>
     </div>
   </div>
   <input type="file" id="fjson" accept=".json,.zip,application/json,application/zip,text/plain" hidden>
+  <input type="file" id="fbackup" accept=".zip,application/zip" hidden>
   <input type="file" id="fpdf" accept=".pdf,application/pdf" hidden>
   <input type="file" id="fbook" accept=".pdf,.json,application/pdf,application/json" hidden>
 </nav>
-<p class="samp" id="samp" hidden>This is a sample character. Use <b>New / save / load</b> to start your own or load one.</p>
+<p class="samp" id="samp" hidden>This is a sample character. Open the menu to create a character or load one.</p>
 
 <section class="page" id="p-character">
   <div class="head">
@@ -431,7 +438,7 @@ body.dice [data-roll],body.dice li[data-tip^="sk:"],body.dice li[data-tip^="sv:"
   <div class="find eo">
     <div class="row"><input type="search" id="q" placeholder="Search SRD and your own spells to add…" aria-label="Search spells"><select id="sped" aria-label="Rules edition" style="width:auto"><option value="all">2014 + 2024</option><option value="2014">2014 rules only</option><option value="2024">2024 rules only</option></select><label class="row" style="gap:5px;font-size:14px"><input type="checkbox" id="onlycls" checked style="width:auto"> Only my class</label><button data-a="custom">+ Custom spell</button><button data-a="cpaste">Paste spell text</button></div>
     <div id="hits"></div>
-    <p class="note">The search covers the free rules: 319 spells from SRD 5.1 (2014 rules) and 339 from SRD 5.2 (2024 rules, marked “(2024)”). For spells from other books, like Ice Knife or Witch Bolt, use “Custom spell”, or import a homebrew book from New / save / load. Click a spell's name to cast it, hover for its description. Filled circles mark prepared spells; drag across circles to set several at once.</p>
+    <p class="note">The search covers the free rules: 319 spells from SRD 5.1 (2014 rules) and 339 from SRD 5.2 (2024 rules, marked “(2024)”). For spells from other books, like Ice Knife or Witch Bolt, use “Custom spell”, or import a homebrew book from the menu. Click a spell's name to cast it, hover for its description. Filled circles mark prepared spells; drag across circles to set several at once.</p>
     <p class="note attrib">Spell text includes material from the System Reference Document 5.1 and 5.2 by Wizards of the Coast LLC, licensed under <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
   </div></div>
 </section>
@@ -793,7 +800,7 @@ document.addEventListener('change',e=>{if(e.target.id!=='hdl')return;const v=par
 function render(){PRFC=undefined;
   syncGrants();try{renderTraitSug()}catch(e){}try{renderArmW()}catch(e){}try{renderPic()}catch(e){}try{renderUnits()}catch(e){}
   $('samp').hidden=!S.isSample;
-  $('whob').textContent=(S.name||'Unnamed')+(S.isSample?' (sample)':'')+' ▾';if(!$('wholist').hidden)renderWho();
+  renderWho();
   {const mc=((R.lib&&R.lib.class)||[]).map(d=>d.n).filter(n=>!CL[n]);$('cls').innerHTML=Object.keys(CL).map(c=>`<option${c===S.cls?' selected':''}>${c}</option>`).join('')+(mc.length?`<optgroup label="Your own">${mc.map(c=>`<option${c===S.cls?' selected':''}>${esc(c)}</option>`).join('')}</optgroup>`:'')+(S.cls&&!CL[S.cls]&&!mc.includes(S.cls)?`<option selected>${esc(S.cls)}</option>`:'');}
   setF();
   $('lv').textContent=S.level;renderMc();$('ldn').disabled=S.level<=1;$('lup').disabled=S.level>=20;
@@ -1070,6 +1077,18 @@ async function zipRead(buf){const b=new Uint8Array(buf),v=new DataView(buf),dec=
 const b64u8=d=>{const s=atob(d.split(',')[1]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
 function u8url(u,type){let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return`data:${type};base64,`+btoa(s)}
 function packZip(c){const files=[],map={};(c.pics||[]).forEach((id,i)=>{const d=PICM.get(id);if(!d)return;const nm=`pictures/${String(i+1).padStart(2,'0')}.jpg`;map[id]=nm;files.push({name:nm,data:b64u8(d)})});const j=JSON.parse(pack(c));j.character.pictureFiles=map;files.unshift({name:'character.json',data:new TextEncoder().encode(JSON.stringify(j,null,1))});return zipMake(files)}
+async function fullBackupZip(includeHomebrew=true){await LIBREADY;const roster=JSON.parse(JSON.stringify(R));roster.lib=includeHomebrew?JSON.parse(JSON.stringify(R.lib||{})):{};roster.charHomebrewExcluded=!includeHomebrew;if(includeHomebrew)for(const c of Object.values(roster.chars||{}))for(const inf of[c.raceInfo,c.bgInfo]){const d=inf&&inf.def;if(d&&d.custom&&d.n){const L=roster.lib[d.k]=roster.lib[d.k]||[];if(!L.some(x=>x.n.toLowerCase()===d.n.toLowerCase()))L.push(JSON.parse(JSON.stringify(d)))}}const pictures={},files=[];let seq=0;
+  for(const c of Object.values(roster.chars||{})){if(c.pic){c.pics=[c.pic,...(c.pics||[])];delete c.pic;c.picI=0}c.pics=c.pics||[];for(let i=0;i<c.pics.length;i++){let id=c.pics[i],data;if(String(id).startsWith('data:image/')){data=id;id='p'+nid();c.pics[i]=id}else data=await picData(id);if(!data||!String(data).startsWith('data:image/'))throw new Error('A saved character picture could not be read from this device.');if(!pictures[id]){const mime=data.slice(5,data.indexOf(';')),ext=mime==='image/png'?'png':mime==='image/webp'?'webp':mime==='image/gif'?'gif':'jpg',path=`pictures/${String(++seq).padStart(5,'0')}.${ext}`;pictures[id]=path;files.push({name:path,data:b64u8(data)})}}}
+  const preferences={collapsed:[...COL],attackColumns:ACW,itemColumns:{...ICW}};files.unshift({name:'backup.json',data:new TextEncoder().encode(JSON.stringify({format:'dnd5e-full-backup',version:1,homebrewIncluded:includeHomebrew,roster,preferences,pictures},null,1))});return zipMake(files)}
+let RESTOREBACKUP=null;
+function backupOptions(){openM(`<h3>Export local backup</h3><p>Choose what to include in the ZIP. Your characters, settings, layout, and character pictures are always included.</p><label class="row"><input id="backupHomebrew" type="checkbox" checked style="width:auto"> Include my homebrew library</label><p class="note">The app’s built-in SRD rules data is included with fresh installs and is not part of this option. Kept source-book PDFs are not included.</p><div class="row"><button class="go" data-a="backupdownload">Export ZIP</button><button data-a="close">Cancel</button></div>`)}
+async function readFullBackup(buf){const z=await zipRead(buf),name=Object.keys(z).find(k=>/(^|\/)backup\.json$/i.test(k));if(!name)throw new Error('Backup manifest missing');const p=JSON.parse(new TextDecoder().decode(z[name]));if(p.format!=='dnd5e-full-backup'||p.version!==1||typeof p.homebrewIncluded!=='boolean'||!p.roster||!p.roster.chars||typeof p.roster.chars!=='object'||!Object.keys(p.roster.chars).length||!p.roster.lib||typeof p.roster.lib!=='object')throw new Error('Unsupported backup');p.pictures=p.pictures||{};if(typeof p.pictures!=='object'||Array.isArray(p.pictures))throw new Error('Invalid backup pictures');for(const[id,path]of Object.entries(p.pictures))if(typeof path!=='string'||!(z[path] instanceof Uint8Array))throw new Error('Backup picture missing');for(const c of Object.values(p.roster.chars)){if(!c||!c.abil||typeof c.id!=='string'||!c.id)throw new Error('Invalid character in backup');for(const id of[...(c.pics||[]),...(c.pic?[c.pic]:[])])if(!p.pictures[id])throw new Error('Character picture missing from backup')}p.files=z;return p}
+function previewFullBackup(p){RESTOREBACKUP=p;const chars=Object.keys(p.roster.chars).length,entries=Object.values(p.roster.lib).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0),pics=Object.keys(p.pictures).length,brew=p.homebrewIncluded?`<b>${entries}</b> homebrew entr${entries===1?'y':'ies'}`:'homebrew not included';openM(`<h3>Restore local backup</h3><p>This backup contains <b>${chars}</b> character${chars===1?'':'s'}, ${brew}, and <b>${pics}</b> picture${pics===1?'':'s'}.</p><p class="note">Built-in SRD rules data comes with the app. Kept source-book PDFs are not included. Merge adds its characters and, when included, missing homebrew entries. Existing characters and entries with matching IDs or names are kept. Backup settings and layout will be applied. Replace swaps the roster and settings; homebrew is replaced only if this backup includes it.</p><div class="row"><button class="go" data-a="backupmerge">Merge backup</button><button class="bad" data-a="backupreplace">Replace local data</button><button data-a="close">Cancel</button></div>`)}
+async function restoreFullBackup(replace){const p=RESTOREBACKUP;if(!p)return;await LIBREADY;const ids={};for(const[old,path]of Object.entries(p.pictures)){const bytes=p.files[path],ext=path.split('.').pop().toLowerCase(),mime=({png:'image/png',webp:'image/webp',gif:'image/gif'})[ext]||'image/jpeg',data=u8url(bytes,mime),id='p'+nid(),ok=await pdfOp('readwrite',st=>st.put(data,'pic:'+id));if(!ok)throw new Error('Could not save backup pictures in this browser.');ids[old]=id;PICM.set(id,data)}
+  const remap=c=>{const x=JSON.parse(JSON.stringify(c));if(x.pic){x.pics=[x.pic,...(x.pics||[])];delete x.pic;x.picI=0}x.pics=(x.pics||[]).map(id=>ids[id]||id);return norm(x)};
+  if(replace){R={...p.roster,chars:Object.fromEntries(Object.entries(p.roster.chars).map(([id,c])=>{const x=remap(c);x.id=id;return[id,x]})),charHomebrewExcluded:!p.homebrewIncluded,lib:p.homebrewIncluded?JSON.parse(JSON.stringify(p.roster.lib)):JSON.parse(JSON.stringify(R.lib||{})),set:{...(p.roster.set||{})}};R.cur=R.chars[R.cur]?R.cur:Object.keys(R.chars)[0]}
+  else{for(const[id,c]of Object.entries(p.roster.chars)){const x=remap(c);x.id=id;if(R.chars[id])x.id=nid();while(R.chars[x.id])x.id=nid();R.chars[x.id]=x}if(p.homebrewIncluded){R.lib=R.lib||{};for(const[k,a]of Object.entries(p.roster.lib)){const dst=R.lib[k]=R.lib[k]||[];for(const d of Array.isArray(a)?a:[])if(d&&d.n&&!dst.some(x=>String(x.n).toLowerCase()===String(d.n).toLowerCase()))dst.push(JSON.parse(JSON.stringify(d)))}}else R.charHomebrewExcluded=true;R.set={...(R.set||{}),...(p.roster.set||{})}}
+  const pref=p.preferences||{};if(Array.isArray(pref.collapsed)){COL=new Set(pref.collapsed);try{localStorage.setItem(COLK,JSON.stringify([...COL]))}catch(e){}}if(Array.isArray(pref.attackColumns)&&pref.attackColumns.length===3){ACW=pref.attackColumns;try{localStorage.setItem('dnd5e-atkcols',JSON.stringify(ACW))}catch(e){}}if(pref.itemColumns&&typeof pref.itemColumns==='object'){ICW={...pref.itemColumns};try{localStorage.setItem('dnd5e-itcols',JSON.stringify(ICW))}catch(e){}}S=R.chars[R.cur];saveMeta();icwApply();acwApply();mergeLib();render();renderSpells();renderWho();RESTOREBACKUP=null;closeM();toast(replace?'Local backup restored.':'Backup merged into local data.',false)}
 async function fromZip(buf){const z=await zipRead(buf),cj=Object.keys(z).find(k=>/(^|\/)character\.json$/i.test(k))||Object.keys(z).find(k=>/\.json$/i.test(k));if(!cj)throw new Error('no character');const o=fromJSON(new TextDecoder().decode(z[cj])),map=o.pictureFiles||{},used=new Set();delete o.pictureFiles;o.pics=(o.pics||[]).filter(id=>{const f=map[id];if(f&&z[f]){picStore(id,u8url(z[f],'image/jpeg'));used.add(f);return true}return PICM.has(id)});
   const extra=Object.keys(z).filter(k=>!used.has(k)&&/\.(jpe?g|png|webp|gif)$/i.test(k)).sort();for(const k of extra){const ty=/png$/i.test(k)?'image/png':/webp$/i.test(k)?'image/webp':/gif$/i.test(k)?'image/gif':'image/jpeg';const id='p'+nid();picStore(id,u8url(z[k],ty));o.pics.push(id)}return o}
 function fromJSON(txt){let o=JSON.parse(txt);if(o&&o.character)o=o.character;if(o&&o.picData){for(const[id,d]of Object.entries(o.picData))if(String(d).startsWith('data:image/'))picStore(id,d);delete o.picData}if(!o||typeof o!=='object'||!o.abil)throw new Error('not a character');return o}
@@ -1136,25 +1155,25 @@ $('onlycls').addEventListener('change',hits);$('sped').addEventListener('change'
 function scanSpSave(f,done){const i=+f.dataset.scani,o=SCAN&&SCAN.spell[i];if(!o)return;const c=cfRead(f);SCAN.spell[i]={...o,...c,k:'spell',lib:1,custom:1,_off:o._off,_pg:o._pg};if(done)Object.assign(SCAN.spell[i],{_chk:undefined,_was:undefined,_fx:undefined,_fxp:undefined,_ok:1})}
 document.addEventListener('submit',e=>{if(e.target.id!=='cform')return;e.preventDefault();if(e.target.dataset.scani!=null){if(!cfRead(e.target).n)return;scanSpSave(e.target,1);scanReview();return}const c=cfRead(e.target),n=c.n;if(!n)return;const old=e.target.dataset.old;
   act(`Saved custom spell ${n}`,()=>{S.custom=(S.custom||[]).filter(x=>x.n!==old&&x.n!==n);S.custom.push(c);const s=old&&S.spells.find(s=>s.n===old);if(s)s.n=n;else if(!S.spells.some(s=>s.n===n))S.spells.push({n,p:1})});info(n)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){const pf=$('picfs');if(pf){pf.remove();return}}if(e.key==='ArrowLeft'||e.key==='ArrowRight'){if($('picfs')){picMove(e.key==='ArrowLeft'?-1:1);return}}if(e.key==='Escape'){if(!$('ov').hidden)closeM();$('menu').hidden=true}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const pf=$('picfs');if(pf){pf.remove();return}}if(e.key==='ArrowLeft'||e.key==='ArrowRight'){if($('picfs')){picMove(e.key==='ArrowLeft'?-1:1);return}}if(e.key==='Escape'){if(!$('ov').hidden)closeM();$('menu').hidden=true;$('menub').setAttribute('aria-expanded','false')}});
 $('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeM()});
 $('fjson').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{importChar(/\.zip$/i.test(f.name)||f.type.includes('zip')?await fromZip(await f.arrayBuffer()):fromJSON(await f.text()),`Loaded ${f.name}`)}catch(err){toast('That file is not a character from this sheet.',false)}});
+$('fbackup').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{previewFullBackup(await readFullBackup(await f.arrayBuffer()))}catch(err){console.error(err);toast('That file is not a complete Character Sheet Pro backup.',false)}});
 let cT;document.addEventListener('input',e=>{if(e.target.id==='cq'){clearTimeout(cT);cT=setTimeout(()=>{CQ={...CQ,q:e.target.value};renderComp()},150)}});
 
 $('fbook').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)loadBook(f)});
 $('fpdf').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('Reading the PDF…',false);try{const F=await readPdf(new Uint8Array(await f.arrayBuffer()));if(!Object.keys(F).length){loadBook(f);return}const [items,magicitems]=await Promise.all([DL.json('data/item.json').catch(()=>[]),DL.json('data/magicitem.json').catch(()=>[])]);const catalogs={items:[...((R.lib&&R.lib.item)||[]),...(items||[])],magicitems:[...((R.lib&&R.lib.magicitem)||[]),...(magicitems||[])]};pdfImportPreview(fromPdf(F,catalogs),`Imported ${f.name}. Compendium matches were linked where available; unmatched equipment and spells were preserved as custom entries.`)}catch(err){console.error('PDF character import failed:',err);toast('Could not import this PDF. It may not be a supported fillable character sheet.',false)}});
 function fgrantM(id,suggest=false){const f=S.feats.find(f=>f.id===id);if(!f)return;const d=suggest?ResourceDetector.detect(f.title,f.text):null;const g=f.grant||(d&&d.resource)||{mt:'fixed',max:1,reset:'long'};openM(`<h3>Resource from ${esc(f.title||'this feature')}</h3><p class="note">The resource appears under Resources, and its ⓘ shows this feature's text.</p><label class="row" style="margin-top:10px;font-size:16px"><input type="checkbox" id="gon" style="width:auto" checked> This feature grants a resource</label><div class="fgrid"><label class="w">Resource name<input id="gnm" value="${esc(g.name||'')}" placeholder="${esc(f.title||'Name')}"></label>${usesFields(g)}</div><div class="row" style="margin-top:10px"><button class="go" data-a="fgrantok" data-k="${f.id}">Save</button></div>`)}
 let pendDel=null;
-function renderWho(){const cs=Object.values(R.chars).sort((a,b)=>(a.name||'').localeCompare(b.name||''));$('wholist').innerHTML=cs.map(c=>pendDel===c.id?`<div class="who-r del"><span style="flex:1;padding:6px 8px">Remove <b>${esc(c.name||'Unnamed')}</b>? This can't be undone.</span><button class="go" data-a="cdelyes" data-k="${esc(c.id)}">Remove</button><button data-a="cdelno">Cancel</button></div>`:`<div class="who-r${c.id===S.id?' cur':''}"><button class="who-n" data-a="pick" data-k="${esc(c.id)}"><b>${esc(c.name||'Unnamed')}${c.isSample?' (sample)':''}</b><span>${esc([c.race,c.sub,c.cls].filter(Boolean).join(' '))} · level ${c.level}</span></button><button class="ico" data-a="cdelask" data-k="${esc(c.id)}" aria-label="Remove ${esc(c.name||'character')}">✕</button></div>`).join('')+`<hr><button data-a="ccw">+ Character Creator</button><button data-a="new">+ New blank character</button>`}
+function renderWho(){const cs=Object.values(R.chars).sort((a,b)=>(a.name||'').localeCompare(b.name||''));$('wholist').innerHTML=cs.map(c=>pendDel===c.id?`<div class="who-r del"><span style="flex:1;padding:6px 8px">Remove <b>${esc(c.name||'Unnamed')}</b>? This can't be undone.</span><button class="go" data-a="cdelyes" data-k="${esc(c.id)}">Remove</button><button data-a="cdelno">Cancel</button></div>`:`<div class="who-r${c.id===S.id?' cur':''}"><button class="who-n" data-a="pick" data-k="${esc(c.id)}"><b>${esc(c.name||'Unnamed')}${c.isSample?' (sample)':''}</b><span>${esc([c.race,c.sub,c.cls].filter(Boolean).join(' '))} · level ${c.level}</span></button><button class="ico" data-a="cdelask" data-k="${esc(c.id)}" aria-label="Remove ${esc(c.name||'character')}">✕</button></div>`).join('')||'<p class="note">No saved characters yet.</p>'}
 function saveFile(name,data,type='application/octet-stream'){const blob=data instanceof Blob?data:new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function showText(){openM(`<h3>Your character as text</h3><p class="note">Copy all of this and keep it somewhere safe. Load it again with “Paste character text”.</p><textarea id="packbox" style="width:100%;min-height:260px" readonly>${esc(pack(S))}</textarea>`);$('packbox').select()}
 
-document.addEventListener('click',async e=>{if(!e.target.closest('#savem'))$('menu').hidden=true;if(!e.target.closest('#whom')&&e.target.isConnected){$('wholist').hidden=true;$('whob').setAttribute('aria-expanded','false');pendDel=null}
+document.addEventListener('click',async e=>{if(!e.target.closest('#savem')){$('menu').hidden=true;$('menub').setAttribute('aria-expanded','false')}if(!e.target.closest('#whom'))pendDel=null;if(e.target.closest('[data-tab]')){$('menu').hidden=true;$('menub').setAttribute('aria-expanded','false')}
   const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,k=b.dataset.k;const RS=()=>S.res.find(r=>r.id===k);
-  if(b.closest('#menu'))$('menu').hidden=true;
+  if(b.closest('#menu')&&!['cdelask','cdelno'].includes(a)){$('menu').hidden=true;$('menub').setAttribute('aria-expanded','false')}
   switch(a){
-  case'whomenu':{const o=$('wholist').hidden;$('wholist').hidden=!o;fitPop($('wholist'));b.setAttribute('aria-expanded',String(o));pendDel=null;if(o)renderWho();fitPop($('wholist'));break}
-  case'pick':$('wholist').hidden=true;$('whob').setAttribute('aria-expanded','false');if(k!==S.id)switchTo(k);break;
+  case'pick':if(k!==S.id)switchTo(k);break;
   case'cdelask':pendDel=k;renderWho();break;
   case'cdelno':pendDel=null;renderWho();break;
   case'cdelyes':{const c=R.chars[k];delete R.chars[k];saveMeta();pendDel=null;if(!Object.keys(R.chars).length){const s=sample();R.chars[s.id]=s}if(k===S.id)switchTo(Object.keys(R.chars)[0]);else{persist();render()}renderWho();toast(`Removed ${c&&c.name||'character'}`,false);break}
@@ -1168,6 +1187,10 @@ document.addEventListener('click',async e=>{if(!e.target.closest('#savem'))$('me
   case'del':openM(`<h3>Delete ${esc(S.name||'this character')}?</h3><p>This removes the character from this sheet. Save it to a file first if you might want it back.</p><div class="row"><button class="go" data-a="delyes">Delete</button><button data-a="close">Cancel</button></div>`);break;
   case'delyes':{const id=S.id;delete R.chars[id];if(!Object.keys(R.chars).length){const s=sample();R.chars[s.id]=s}closeM();switchTo(Object.keys(R.chars)[0]);toast('Character deleted',false);break}
   case'export':{const zp=picsOf().some(id=>PICM.has(id)),fn=((S.name||'character').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'character')+(zp?'.zip':'.json');saveFile(fn,zp?packZip(S):pack(S),zp?'application/zip':'application/json');toast('Saved '+fn,false);break}
+  case'backupall':backupOptions();break;
+  case'backupdownload':try{const d=new Date().toISOString().slice(0,10),f=`character-sheet-backup-${d}.zip`,include=!!$('backupHomebrew')?.checked;closeM();saveFile(f,await fullBackupZip(include),'application/zip');toast('Saved '+f,false)}catch(err){console.error(err);toast(err.message||'Could not create a local backup.',false)}break;
+  case'restoreall':$('fbackup').click();break;
+  case'backupmerge':case'backupreplace':try{await restoreFullBackup(a==='backupreplace')}catch(err){console.error(err);toast(err.message||'Could not restore this backup.',false)}break;
   case'copy':try{await navigator.clipboard.writeText(pack(S));toast('Character copied. Paste it anywhere to keep it.',false)}catch(err){showText()}break;
   case'importfile':$('fjson').click();break;
   case'importpdf':$('fpdf').click();break;
@@ -1329,7 +1352,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('#savem'))$('me
   case'rollsp':{const sp=spell(k),r=b.dataset.r,L=$('cpl')?Math.max(sp.l,Math.min(9,parseInt($('cpl').value,10)||sp.l)):(sp.l||1);if(r==='atk')withAb(sp,()=>showRoll(d20spec(`${sp.n}: spell attack`,[{label:'Proficiency',v:pb()},{label:`${ABN[cab()]} mod`,v:cmod()}],{atk:true})));else{const x=rollsAt(sp,L)[+r.slice(1)];if(x)showRoll({title:`${sp.n}: ${/heal/i.test(x.label)?'healing':(x.short?x.short+' damage':'damage')}`,parts:exprParts(x.expr,`${ABN[cab()]} mod`),dmg:!/heal/i.test(x.label),min:0})}break}
   case'atkauto':act('',()=>{const a=S.attacks.find(x=>x.id===k);if(a){a.auto=1;atkLive(a)}},false);break;
   case'rollatk':{const a=S.attacks.find(x=>x.id===k);if(!a)break;if(b.dataset.r==='atk'){const am=ammoFor(a),sel=$('mb').querySelector('[data-ammo]'),at=sel&&S.items.find(x=>x.id===sel.value)||(am&&am.pick);let used='';if(am&&at){act('',()=>useItem(at),false);used=at}const ti=a.thr&&thrOK(a)&&atkItem(a);if(ti&&!ti.off){act('',()=>useItem(ti),false);used=used||ti}if(used)setTimeout(()=>{if(document.querySelector('#mb .rl'))$('mb').innerHTML=`<h3>${esc(a.name||'Attack')}</h3>${howAttack(a)}`},0);const v=parseInt(String(a.bonus).replace('−','-'),10)||0;showRoll(d20spec(`${a.name}: attack`,[{label:'Attack bonus',v}],{atk:true}))}else{const m=String(a.dmg).match(/^[\dd\s+\-−]+/);const P=exprParts(m?m[0]:a.dmg);for(const x of xdList(a).filter(x=>x.on))P.push(...exprParts('+'+x.expr,x.label).map(p=>p.d?{...p,label:`${p.label} ${x.label}`}:p));showRoll({title:`${a.name}: damage`,parts:P,dmg:true,min:0})}break}
-  case'close':closeM();break;
+  case'close':RESTOREBACKUP=null;closeM();break;
   case'custom':customForm(null);break;
   case'sadj':{const l=+k,d=+b.dataset.d;act(`${ORD[l]}-level slots ${d>0?'added':'removed'}`,()=>{S.slotAdj[l]=(S.slotAdj[l]||0)+d;const mx=slotMax()[l-1];S.used[l]=Math.min(S.used[l],mx)});break}
   case'padj':{const d=+b.dataset.d;act(`Pact slot ${d>0?'added':'removed'}`,()=>{S.pactAdj=(S.pactAdj||0)+d;S.pactUsed=Math.min(S.pactUsed,pact().n)});break}
@@ -1885,7 +1908,7 @@ document.addEventListener('pointerup',end);document.addEventListener('pointercan
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.drag')){e.stopImmediatePropagation();e.preventDefault()}},true);
 
 function libPut(d,quiet){R.lib=R.lib||{};const L=R.lib[d.k]=R.lib[d.k]||[];const c=JSON.parse(JSON.stringify(d));delete c.on;delete c.own;c.custom=1;if(!quiet||!c._t)c._t=Date.now();const i=L.findIndex(x=>x.n.toLowerCase()===c.n.toLowerCase());if(i>=0)L[i]=c;else L.push(c);if(!quiet)saveMeta();else persist()}
-for(const ch of Object.values(R.chars))for(const inf of[ch.raceInfo,ch.bgInfo])if(inf&&inf.def&&inf.def.custom&&inf.def.n&&!(R.lib&&(R.lib[inf.def.k]||[]).some(x=>x.n.toLowerCase()===inf.def.n.toLowerCase())))libPut(inf.def,true);
+if(!R.charHomebrewExcluded)for(const ch of Object.values(R.chars))for(const inf of[ch.raceInfo,ch.bgInfo])if(inf&&inf.def&&inf.def.custom&&inf.def.n&&!(R.lib&&(R.lib[inf.def.k]||[]).some(x=>x.n.toLowerCase()===inf.def.n.toLowerCase())))libPut(inf.def,true);
 
 let SCAN=null;
 function mergeLib(){if(!SP)return;if(!SPLBASE)SPLBASE=SPL.filter(s=>!s.lib).slice();SPL=SPLBASE.slice();SP=Object.fromEntries(SPL.map(s=>[s.n,s]));for(const sp of(R.lib&&R.lib.spell)||[]){const c={...sp,lib:1,cl:sp.cl||[]},i=SPL.findIndex(s=>s.n===c.n);if(i>=0)SPL[i]=c;else SPL.push(c);SP[c.n]=c}}

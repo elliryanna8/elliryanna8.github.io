@@ -12,9 +12,13 @@ Then open `http://localhost:8000` in a modern browser. Load the app once while o
 
 ## PDF character import
 
-Use **New / save / load → Import a filled PDF sheet**. The current importer supports fillable PDFs with AcroForm fields, including the supplied 2014-style three-page sheet. It resolves spell and equipment names against bundled and user-imported compendia, retains unmatched/custom entries, and presents a summary before adding the character.
+Open the menu and choose **Import a filled PDF sheet**. The current importer supports fillable PDFs with AcroForm fields, including the supplied 2014-style three-page sheet. It resolves spell and equipment names against bundled and user-imported compendia, retains unmatched/custom entries, and presents a summary before adding the character.
 
 Scanned/flattened character sheets without form fields are not yet supported by this character importer; OCR is currently used by the separate book-import workflow.
+
+## Local backups
+
+Open the menu and choose **Export local backup** to save the roster, app settings, layout preferences, and character pictures in one ZIP file. Choose whether to include the homebrew library. **Restore from backup** can merge the backup with this browser's data or replace its roster and settings; existing characters and homebrew entries with matching IDs or names are kept when merging. Built-in SRD 5.1 and 5.2 datasets ship with the app and are independent of this option. Kept source-book PDFs are not included in the backup.
 
 ## Resource detection
 
