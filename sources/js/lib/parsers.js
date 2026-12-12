@@ -28,12 +28,22 @@ function parseSpell(txt){const T=txt.replace(/\r/g,'').replace(/[‐-–—]/g,'
   const FIELD=/^(casting time|range|components?|duration|level|school|classes?|source)\b\s*:/i;
   const c={n:'',l:1,sc:'Evocation',ct:'1 action',r:'',c:'',m:'',du:'Instantaneous',co:0,ri:0,d:'',h:'',rolls:[],custom:1};
   let i=0;if(L[0]&&!FIELD.test(L[0])&&!/level|cantrip/i.test(L[0]))c.n=L[i++].replace(/[*#_]/g,'').trim();
-  const head=L.slice(0,8).join(' \n ');
-  let m=head.match(/(\d)(?:st|nd|rd|th)[- ]level\s+(\w+)/i)||head.match(/level\s*(\d)\s+(\w+)/i);
-  if(m){c.l=+m[1];c.sc=m[2]}else if((m=head.match(/(\w+)\s+cantrip/i))){c.l=0;c.sc=m[1]}
-  c.sc=SCHOOLS.find(s=>s.toLowerCase()===c.sc.toLowerCase())||'Evocation';
-  if(/\britual\b/i.test(head))c.ri=1;
   const fld=k=>{const x=L.find(l=>new RegExp('^'+k+'\\s*:','i').test(l));return x?x.replace(/^[^:]*:\s*/,'').trim():''};
+  // Spell headers can be separated from the casting fields by page furniture or
+  // extra layout lines. Read the whole header, stopping at the first real field,
+  // instead of assuming its metadata is among the first eight extracted lines.
+  const fieldStart=L.findIndex(l=>/^(casting time|range|components?|duration)\b\s*:/i.test(l));
+  const meta=L.slice(0,fieldStart<0?Math.min(L.length,24):fieldStart);
+  const head=meta.join(' \n '), schoolName=t=>SCHOOLS.find(s=>s.toLowerCase()===String(t||'').trim().toLowerCase());
+  let m=head.match(/(\d+)\s*(?:st|nd|rd|th)[- ]*level\s+([A-Za-z]+)/i)||head.match(/level\s*(\d+)\s+([A-Za-z]+)/i);
+  if(m){c.l=+m[1];if(schoolName(m[2]))c.sc=schoolName(m[2])}
+  else if(/\bcantrips?\b/i.test(head))c.l=0;
+  const labeledSchool=fld('school');
+  const foundSchool=schoolName(labeledSchool)||schoolName((head.match(/\b(abjuration|conjuration|divination|enchantment|evocation|illusion|necromancy|transmutation)\b/i)||[])[1]);
+  if(foundSchool)c.sc=foundSchool;
+  const labeledLevel=fld('level');
+  if(labeledLevel){const lm=labeledLevel.match(/\b(\d+)\s*(?:st|nd|rd|th)\b|\b(\d+)\b/i);if(lm)c.l=+(lm[1]||lm[2]);else if(/cantrip/i.test(labeledLevel))c.l=0}
+  if(/\britual\b/i.test(head+' '+fld('casting time')))c.ri=1;
   let v=fld('casting time');if(v)c.ct=v.replace(/\s*\(?ritual\)?/i,'').replace(/^(\d+) (action|bonus action|reaction|minute|hour)s?\b/i,(a,n,u)=>`${n} ${u.toLowerCase()}${+n>1&&/minute|hour/i.test(u)?'s':''}`).replace(/^action$/i,'1 action').replace(/^bonus action$/i,'1 bonus action');
   v=fld('range');if(v){const a=v.match(/\((\d+)[- ]?(?:foot|feet|ft\.?)[- ]?(?:radius\s+)?(cone|cube|cylinder|emanation|line|sphere)\)/i);if(a){c.ae=`${a[1]}-ft ${a[2].toLowerCase()}`;v=v.replace(a[0],'').trim()}c.r=v.replace(/\bft\.?$/,'feet')}
   v=fld('components?');if(v){const mm=v.match(/\(([^)]*)\)/);if(mm){c.m=mm[1].trim();v=v.replace(mm[0],'')}c.c=['V','S','M'].filter(x=>new RegExp('\\b'+x+'\\b').test(v.toUpperCase())).join('')}
