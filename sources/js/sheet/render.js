@@ -2,7 +2,7 @@ function render(){PRFC=undefined;
   syncGrants();try{renderTraitSug()}catch(e){}try{renderArmW()}catch(e){}try{renderPic()}catch(e){}try{renderUnits()}catch(e){}
   $('samp').hidden=!S.isSample;
   renderWho();
-  {const mc=((R.lib&&R.lib.class)||[]).map(d=>d.n).filter(n=>!CL[n]);$('cls').innerHTML=Object.keys(CL).map(c=>`<option${c===S.cls?' selected':''}>${c}</option>`).join('')+(mc.length?`<optgroup label="Your own">${mc.map(c=>`<option${c===S.cls?' selected':''}>${esc(c)}</option>`).join('')}</optgroup>`:'')+(S.cls&&!CL[S.cls]&&!mc.includes(S.cls)?`<option selected>${esc(S.cls)}</option>`:'');}
+  {const mc=((R.lib&&R.lib.class)||[]).map(d=>d.n).filter(n=>!CL[n]);$('cls').innerHTML=Object.keys(CL).map(c=>`<option${c===S.cls?' selected':''}>${c}</option>`).join('')+(mc.length?`<optgroup label="Homebrew">${mc.map(c=>`<option${c===S.cls?' selected':''}>${esc(c)}</option>`).join('')}</optgroup>`:'')+(S.cls&&!CL[S.cls]&&!mc.includes(S.cls)?`<option selected>${esc(S.cls)}</option>`:'');}
   setF();
   $('lv').textContent=S.level;renderMc();$('ldn').disabled=S.level<=1;$('lup').disabled=S.level>=20;
   const E=!!ui.ed.abil;queueMicrotask(applyEd);

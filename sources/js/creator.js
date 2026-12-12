@@ -13,7 +13,7 @@ function ccPreset(c){const P=ccPri(c);if(CC.m==='pb'||CC.m==='man'){let v=CCA.ma
 function ccNew(){return{st:0,m:'arr',pool:[...CCARR],as:{str:0,dex:1,con:2,int:3,wis:4,cha:5},pb:{str:8,dex:8,con:8,int:8,wis:8,cha:8},race:null,bg:null,cls:'',sub:'',pick:[],xp:{},abx:[],swap:{},eq:{},fill:{},bio:{}}}
 async function ccOpenI(){if(!CC)CC=ccNew();CC.xp=CC.xp||{};CC.abx=CC.abx||[];const[rb,lv,cc,it]=await Promise.all([rbData(),lvlData(),DL.json('data/cc.json').catch(()=>({})),DL.json('data/item.json').catch(()=>[])]);const I=new Map();for(const r of[...(((R.lib||{}).item)||[]).map(x=>({...x,own:1})),...it.filter(x=>x.v!==2024),...it])if(r&&r.n&&!I.has(r.n.toLowerCase()))I.set(r.n.toLowerCase(),r);CCD={rb,lv:clsMerge(lv),cc,items:I};openM('<div id="ccw"></div>');ccDraw()}
 // ---- data helpers
-const ccList=k=>[...CCD.rb.filter(d=>d.k===k).map(d=>({d,g:String(d.v||2014)})),...(((R.lib||{})[k])||[]).map(d=>({d,g:'Your own'}))];
+const ccList=k=>[...CCD.rb.filter(d=>d.k===k).map(d=>({d,g:String(d.v||2014)})),...(((R.lib||{})[k])||[]).map(d=>({d,g:'Homebrew'}))];
 const ccGet=k=>{const v=CC[k];return v?ccList(k).find(x=>x.g+'|'+x.d.n===v)?.d||null:null};
 function ccBase(){const o={};if(CC.m==='pb'||CC.m==='man')for(const a of CCA)o[a]=+CC.pb[a]||0;else for(const a of CCA)o[a]=+CC.pool[CC.as[a]]||0;return o}
 function ccSkInfo(c){const C=CCD.cc[c];if(C&&C.sk)return C.sk;const m=myCls(c);if(m&&m.sk)return m.sk;return{n:2,from:SK.map(x=>x[0])}}

@@ -2,18 +2,57 @@
 let CQ={q:'',k:'all',src:'all'},CRES=[];
 // type and source filters: dropdowns of checkboxes ('all' = everything ticked)
 const CKN={monster:'Monsters',spell:'Spells',item:'Equipment',magicitem:'Magic items',feat:'Feats',condition:'Conditions',race:'Races & species',bg:'Backgrounds',class:'Classes',subclass:'Subclasses',table:'Tables'};
-function cfOpts(w){if(w==='ck')return Object.entries(CKN);const L=R.lib||{},all=Object.values(L).flat(),srcs=[...new Set(all.map(d=>d&&d.src).filter(Boolean))].sort();return[['2014','SRD 5.1 (2014)'],['2024','SRD 5.2 (2024)'],...srcs.map(x=>['own:'+x,'Your own · '+x]),...(all.some(d=>d&&!d.src)?[['own:','Your own · No source']]:[])]}
+function cfOpts(w){if(w==='ck')return Object.entries(CKN);const L=R.lib||{},all=Object.values(L).flat(),srcs=[...new Set(all.map(d=>d&&d.src).filter(Boolean))].sort();return[['2014','SRD 5.1 (2014)'],['2024','SRD 5.2 (2024)'],...srcs.map(x=>['own:'+x,'Homebrew · '+x]),...(all.some(d=>d&&!d.src)?[['own:','Homebrew · No source']]:[])]}
 function cfRender(){for(const w of['ck','cs']){const o=cfOpts(w),key=w==='ck'?'k':'src';let cur=CQ[key];if(typeof cur==='string'&&cur!=='all')cur=cur==='own'?o.map(x=>x[0]).filter(v=>v.startsWith('own:')):[cur];if(Array.isArray(cur)){cur=cur.filter(v=>o.some(x=>x[0]===v));if(cur.length===o.length)cur='all'}if(cur!==CQ[key])CQ={...CQ,[key]:cur};const on=v=>cur==='all'||cur.includes(v);
     const p=$(w+'p');if(p)p.innerHTML=`<label class="cfa"><input type="checkbox" data-cfall="${w}"${cur==='all'?' checked':''}> <b>${w==='ck'?'Everything':'All sources'}</b></label>`+o.map(([v,t])=>`<label><input type="checkbox" data-cf="${w}" value="${esc(v)}"${on(v)?' checked':''}> ${esc(t)}</label>`).join('');
-    const n=cur==='all'?o.length:cur.length,lab=cur==='all'?(w==='ck'?'Everything':'All'):n===0?'None':n<=2?cur.map(v=>(o.find(x=>x[0]===v)||[,v])[1].replace(/^Your own · /,'')).join(', '):`${n} selected`;
+    const n=cur==='all'?o.length:cur.length,lab=cur==='all'?(w==='ck'?'Everything':'All'):n===0?'None':n<=2?cur.map(v=>(o.find(x=>x[0]===v)||[,v])[1].replace(/^Homebrew · /,'')).join(', '):`${n} selected`;
     const b=$(w+'b');if(b)b.textContent=`${w==='ck'?'Type':'Source'}: ${lab} ▾`}}
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;const w=t.dataset.cf||t.dataset.cfall;if(!w||!(w==='ck'||w==='cs'))return;const key=w==='ck'?'k':'src',o=cfOpts(w);
   let v;if(t.dataset.cfall)v=t.checked?'all':[];else{v=[...document.querySelectorAll(`[data-cf="${w}"]`)].filter(x=>x.checked).map(x=>x.value);if(v.length===o.length)v='all'}
   CQ={...CQ,[key]:v};cfRender();renderComp()});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.cf'))return;document.querySelectorAll('.cfp').forEach(p=>{if(!p.hidden){p.hidden=true;const b=p.previousElementSibling;if(b)b.setAttribute('aria-expanded','false')}})});
-const SRCN=r=>r.own||r.lib||r.custom?'Your own'+(r.src?' · '+r.src:''):r.v===2024?'SRD 5.2 · 2024':'SRD 5.1 · 2014';
+const SRCN=r=>r.own||r.lib||r.custom?'Homebrew'+(r.src?' · '+r.src:''):r.v===2024?'SRD 5.2 · 2024':'SRD 5.1 · 2014';
 const CRF=c=>c==null?'—':({0.125:'1/8',0.25:'1/4',0.5:'1/2'}[c]||c);
 const CSUM={spell:r=>`${r.l?ORD[r.l]+' level':'Cantrip'} ${(r.sc||'').toLowerCase()}`,monster:r=>`CR ${CRF(r.cr)} ${r.ty||''}`,item:r=>[r.cat,r.cost,r.wt?r.wt+' lb':''].filter(Boolean).join(' · '),magicitem:r=>[r.rar,r.att?'attunement':''].filter(Boolean).join(' · '),feat:r=>r.pre?'Prereq: '+r.pre:'',condition:()=>'',race:r=>Object.entries(r.ab||{}).map(([a,n])=>`+${n} ${a.toUpperCase()}`).join(' '),bg:r=>(r.sk||[]).join(', '),class:r=>r.own||r.custom?clsSum(r):`d${r.hd} hit die`,subclass:r=>subSum(r)};
+// homebrew entry editor fields (compendium popup): every field of a homebrew spell, item, magic item or feat is editable
+var RARS=['Common','Uncommon','Rare','Very rare','Legendary','Artifact'];
+var CEDF={spell:[['n','Name'],['l','Level','lvl'],['sc','School','sch'],['ct','Casting time','dl',()=>CTS],['r','Range','dl',()=>RANGES],['ae','Area','t','e.g. 20-ft cone'],['c','Components','cmp'],['m','Material','t','e.g. a drop of water'],['du','Duration','dl',()=>DURS],['co','Concentration','chk'],['ri','Ritual','chk'],['cl','Classes','list','e.g. Wizard, Sorcerer'],['h','At higher levels','ta']],
+  item:[['n','Name'],['cat','Category','t','e.g. Martial Melee'],['cost','Cost','t','e.g. 15 gp'],['wt','Weight (lb)','num'],['dmg','Damage','t','e.g. 1d8'],['dt','Damage type','t','e.g. slashing'],['two','Two-handed','t','e.g. 1d10'],['acs','Armor class','t','e.g. 11 + Dex modifier'],['pr','Properties','t','e.g. Finesse, Light']],
+  magicitem:[['n','Name'],['cat','Category','t','e.g. Wondrous item'],['rar','Rarity','dl',()=>RARS],['att','Requires attunement','chk']],
+  feat:[['n','Name'],['pre','Prerequisite','t','e.g. STR 13'],['ty','Category','t','e.g. Origin']]};
+function cEdHTML(k,r){const F=CEDF[k];if(!F)return'';const id=f=>`id="cf_${f}" data-cf="${f}"`;
+  return`<div id="cedf">${F.map(([f,lab,ty,x])=>{const v=r[f],sv=v==null?'':String(v);
+    if(ty==='chk')return`<label class="rbr"><input type="checkbox" ${id(f)}${v&&v!=='0'?' checked':''}> ${lab}</label>`;
+    if(ty==='cmp')return`<div class="rbr"><b>${lab}</b>${['V','S','M'].map(c=>`<label class="row" style="gap:4px"><input type="checkbox" data-cf="c:${c}" id="cf_c${c}"${sv.toUpperCase().includes(c)?' checked':''}> ${({V:'Verbal',S:'Somatic',M:'Material'})[c]}</label>`).join('')}</div>`;
+    let inp;if(ty==='lvl')inp=`<select ${id(f)} style="width:auto">${ORD.map((o,i)=>`<option value="${i}"${i==(+v||0)?' selected':''}>${i?o+' level':'Cantrip'}</option>`).join('')}</select>`;
+    else if(ty==='sch'){const L=SCHOOLS.slice();const cur=L.find(s=>s.toLowerCase()===sv.toLowerCase());if(sv&&!cur)L.push(sv);inp=`<select ${id(f)} style="width:auto"><option value=""${sv?'':' selected'}>None</option>${L.map(s=>`<option${s===(cur||sv)?' selected':''}>${esc(s)}</option>`).join('')}</select>`}
+    else if(ty==='ta')inp=`<textarea ${id(f)} rows="2" style="flex:1 1 100%">${esc(sv)}</textarea>`;
+    else if(ty==='num')inp=`<input type="number" min="0" step="any" ${id(f)} value="${esc(sv)}" style="width:110px">`;
+    else if(ty==='dl')inp=`<input ${id(f)} value="${esc(sv)}" list="cfl_${f}"><datalist id="cfl_${f}">${x().map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`;
+    else inp=`<input ${id(f)} value="${esc(ty==='list'&&Array.isArray(v)?v.join(', '):sv)}"${f==='n'?' required':''}${x?` placeholder="${esc(x)}"`:''}>`;
+    return`<div class="rbr"><b>${lab}</b>${inp}</div>`}).join('')}</div>`}
+// read the form (V: field → string or boolean) into a patch; '' means "remove the field"
+function cEdRead(k,V){const F=CEDF[k];if(!F)return{};const o={},S2=x=>String(x==null?'':x).trim();
+  for(const[f,,ty]of F){if(ty==='cmp'){o.c=['V','S','M'].filter(c=>V['c:'+c]).join('');continue}const v=V[f];
+    if(ty==='chk')o[f]=f==='att'?!!v:(v?1:0);else if(ty==='lvl')o[f]=Math.max(0,Math.min(9,parseInt(v,10)||0));else if(ty==='num'){const n=parseFloat(v);o[f]=isFinite(n)&&n>0?n:0}
+    else if(ty==='list')o[f]=S2(v).split(/\s*,\s*/).filter(Boolean);else o[f]=S2(v)}
+  if(k==='spell'&&!o.c.includes('M'))o.m='';return o}
+function cEdApply(d,k,V){const p=cEdRead(k,V);for(const f in p){if(p[f]===''&&!['n','sc','ct','r','c','m','du'].includes(f))delete d[f];else d[f]=p[f]}return d}
+function cEdVals(){const V={};document.querySelectorAll('#cedf [data-cf]').forEach(e=>{V[e.dataset.cf]=e.type==='checkbox'?e.checked:e.value});return V}
+// a renamed or changed homebrew spell flows into characters that use it: their stored copy and their spell list
+var CSPF=['n','l','sc','ct','r','ae','c','m','du','co','ri','cl','h','d','src','pg'];
+function cSpSync(chars,old,d){let cnt=0;for(const ch of chars){let hit=0;for(const s of ch.spells||[])if(s.n===old){s.n=d.n;hit=1}
+    for(const c of ch.custom||[])if(c.n===old){for(const f of CSPF){if(d[f]==null)delete c[f];else c[f]=Array.isArray(d[f])?d[f].slice():d[f]}hit=1}
+    if(hit){cnt++;ch.savedAt=Date.now()}}return cnt}
+// save a homebrew compendium entry from the popup: all fields, source, description. on = its name when the popup opened
+function cSave(k,r,on){const L=(R.lib&&R.lib[k])||[],d0=L.find(x=>x.n===on),dfl=k==='spell'?'d':'text';const V=$('cedf')?cEdVals():null;
+  const d=JSON.parse(JSON.stringify(d0||{...r,k}));delete d.own;delete d.lib;delete d._on;if(V)cEdApply(d,k,V);d.k=k;
+  if(!d.n){toast('Give it a name first.',false);return false}
+  if(d.n!==on&&L.some(x=>x!==d0&&x.n.toLowerCase()===d.n.toLowerCase())){toast(`There's already a homebrew entry called ${d.n}.`,false);return false}
+  d.src=$('csrcin')?$('csrcin').value.trim():d.src||'';if($('cdesc'))d[dfl]=$('cdesc').value;d._t=Date.now();
+  if(d0){const j=L.indexOf(d0);L[j]={...d,custom:1};saveMeta()}else libPut(d);
+  let nc=0;if(k==='spell'){mergeLib();nc=cSpSync(Object.values(R.chars||{}),on,d);if(nc)persist();try{renderSpells()}catch(e){}try{render()}catch(e){}}
+  closeM();renderComp();toast(`Saved ${d.n}.`+(nc?` Updated ${nc} character${nc>1?'s':''} using it.`:''),false)}
 async function renderComp(){const box=$('cres');if(!box)return;cfRender();box.innerHTML='<p class="note">Loading…</p>';const want=CQ;
   CRES=(Array.isArray(CQ.k)&&!CQ.k.length)||(Array.isArray(CQ.src)&&!CQ.src.length)?[]:await DL.query(CQ.k,{q:CQ.q,src:CQ.src,limit:CQ.q?200:120});if(want!==CQ)return;
   box.innerHTML=CRES.length?CRES.map(({k,r},i)=>`<div class="hit"><button class="lnk nm" data-a="cshow" data-k="${i}">${esc(r.n)}</button><span class="tag">${esc(DL.KINDS[k]||k)}</span><span class="note">${esc((CSUM[k]||(()=>''))(r))}</span><span class="tag ${r.own||r.lib||r.custom?'':r.v===2024?'v24':'v14'}">${SRCN(r)}</span></div>`).join('')+(CRES.length>=(CQ.q?200:120)?'<p class="note">Showing the first results. Type to narrow it down.</p>':''):'<p class="note">Nothing matches.</p>';
@@ -44,7 +83,7 @@ function kindConv(x,ok,nk){const fe=o=>{if(o.lv){const f=[];for(const L of Objec
   else y={text:tx};
   return Object.assign(y,keep)}
 function rimType(nk){if(!RIM||nk===RIM.k)return;const{i,k:ok,n:on}=RIM;let x;
-  if(CE&&$('cen'))x=JSON.parse(JSON.stringify(ceRead()));else if(RBE&&$('rbn'))x=JSON.parse(JSON.stringify(rbRead()));else{x=JSON.parse(JSON.stringify(CRES[i].r));x.src=$('csrcin')?$('csrcin').value.trim():x.src;if($('cdesc'))x[ok==='spell'?'d':'text']=$('cdesc').value}
+  if(CE&&$('cen'))x=JSON.parse(JSON.stringify(ceRead()));else if(RBE&&$('rbn'))x=JSON.parse(JSON.stringify(rbRead()));else{x=JSON.parse(JSON.stringify(CRES[i].r));x.src=$('csrcin')?$('csrcin').value.trim():x.src;if($('cedf'))cEdApply(x,ok,cEdVals());if($('cdesc'))x[ok==='spell'?'d':'text']=$('cdesc').value}
   delete x.on;delete x.own;const y=kindConv(x,ok,nk);CRES[i]={k:nk,r:{...y,own:1,custom:1}};cShow(i);
   const s0=SF&&SF.save;SF={el:SF?SF.el:'cen',save:()=>{const r0=s0&&s0();if(r0===false||!$('ov').hidden)return r0;const O=(R.lib&&R.lib[ok])||[];const j=O.findIndex(e=>e.n===on);if(j>=0){O.splice(j,1);saveMeta();try{mergeLib()}catch(e){}renderComp()}return r0}};sfShow();toast(`Changed to ${KINDN[nk]}. Check it, then Save changes.`,false)}
 function rimPrep(){return impLoad().then(()=>WORDS.load()).catch(()=>{})}
@@ -57,8 +96,7 @@ function reimp(t){if(typeof scanCur==='function'&&scanCur()){if((t||'').trim())p
   else if(k==='feat'){let T=t.split('\n');if(T[0].trim().toLowerCase().replace(/[^a-z]/g,'')===n.toLowerCase().replace(/[^a-z]/g,''))T.shift();T=T.join('\n').trim();const pm=T.match(/^Prerequisites?:\s*(.+)\n?/i);p={text:pm?T.slice(pm[0].length).trim():T};if(pm)p.pre=pm[1].trim()}
   else{let T=t.split('\n');if(T[0].trim().toLowerCase()===n.toLowerCase())T.shift();const q=k==='item'?(parseItem(t)||{}):{};p={text:T.join('\n').trim()};for(const f of['cost','wt'])if(q[f])p[f]=q[f]}
   const d2=JSON.parse(JSON.stringify(d));for(const f in p)if(f!=='n'&&f!=='src'&&rimSet(f,p[f]))d2[f]=p[f];{const nn=k==='spell'?p.n:t.split('\n').map(x=>x.trim()).find(Boolean);if(nn&&nn.length<40&&!/[.:]$/.test(nn))d2.n=nn===nn.toUpperCase()?nn.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()).replace(/ (Of|The|And|A|An|To|In|On)\b/g,w=>w.toLowerCase()):nn}
-  const x=CRES[i];CRES[i]={k,r:{...x.r,...d2}};cShow(i);
-  SF={el:'csrcin',save:()=>{const v=$('csrcin').value.trim();d2.src=v;if($('cdesc'))d2[k==='spell'?'d':'text']=$('cdesc').value;const j=L.indexOf(d);if(j>=0)L[j]=d2;saveMeta();if(k==='spell')mergeLib();closeM();renderComp();toast(`Saved ${d2.n}.`,false)}};sfShow();toast('Re-imported. Check it, then Save changes.',false)}
+  const x=CRES[i];CRES[i]={k,r:{...x.r,...d2,_on:n}};cShow(i);sfShow();toast('Re-imported. Check it, then Save changes.',false)}
 function bookBtn(x){if(!x)return;const r=x.r;if(!(r.own||r.lib||r.custom)||!r.src)return;pdfOp('readonly',st=>st.getKey('pdf:'+r.src)).then(v=>{if(!v)return;const h=$('mb')&&$('mb').querySelector('h3');if(!h||$('bkpgb'))return;if($('rimfx'))$('rimfx').hidden=false;h.insertAdjacentHTML('afterend',`<button class="sm2" id="bkpgb" data-a="bkpg" data-k="${r.pg||1}" data-src="${esc(r.src)}" title="Show the book page beside this entry">${r.pg?'Book page '+r.pg:'Open the book'}</button>`)})}
 async function bookSide(book,p){const v=await pdfGet(book);if(!v||!v.bytes){toast('That book’s PDF isn’t saved on this device.',false);return}await impLoad();BKV={book,buf:v.bytes};if(IMP===undefined||IMP===null){}pgOpen(p)}
 var BKZ=null;async function bookPage(book,p){let z=$('bkz');if(!BKZ||BKZ.book!==book){const v=await pdfGet(book);if(!v||!v.bytes){toast('That book’s PDF isn’t saved on this device.',false);return}const lib=await loadPdf();BKZ={book,doc:await lib.getDocument({data:v.bytes.slice?v.bytes.slice(0):v.bytes}).promise}}
@@ -76,7 +114,8 @@ function cShow0(i){const x=CRES[+i];if(!x)return;const{k,r}=x;const mine=r.own||
   else if(k==='class')body=`<p><b>Hit die</b> d${r.hd}</p><p><b>Saving throws</b> ${esc(r.sv)}</p><p><b>Proficiencies</b> ${esc(r.pf)}</p>${r.sc?`<p><b>Spellcasting</b> ${esc(r.sc)}</p>`:''}${r.sub?`<p><b>SRD subclass</b> ${esc(r.sub)}</p>`:''}${r.v!==2024&&CL[r.n]?`<p>${clsBtn(r.n,'',`${r.n} table`)}</p>`:''}`;
   else if(k==='spell'){body=`<p class="note">${r.l?ORD[r.l]+'-level '+(r.sc||'').toLowerCase():(r.sc||'')+' cantrip'}${r.ri?' (ritual)':''}</p><dl class="meta"><dt>Casting time</dt><dd>${esc(r.ct||'')}</dd><dt>Range</dt><dd>${esc(r.r||'')}${r.ae?' ('+esc(r.ae)+')':''}</dd><dt>Components</dt><dd>${esc((r.c||'').split('').join(', '))}${r.m?' ('+esc(r.m)+')':''}</dd><dt>Duration</dt><dd>${r.co?'Concentration, ':''}${esc(r.du||'')}</dd>${r.cl&&r.cl.length?`<dt>Classes</dt><dd>${esc(r.cl.join(', '))}</dd>`:''}</dl>${P(r.d)}${r.h?`<p><b>At higher levels.</b> ${esc(r.h)}</p>`:''}`;btn=S.spells.some(s=>s.n===r.n)?'':'Add to my spells'}
   else body=P(r.text);
-  openM(`<h3>${esc(r.n)}</h3><p class="note" style="margin:0">${SRCN(r)}</p><div class="ctext">${body}</div>${mine?`<div class="rbr" style="margin-top:8px"><b>Source</b><input id="csrcin" value="${esc(r.src||'')}" placeholder="Book or homebrew name" aria-label="Source"></div>${k!=='monster'?`<div class="rbr"><b>Description</b><textarea id="cdesc" rows="6" aria-label="Description">${esc(r[dfl]||'')}</textarea></div>`:''}`:''}${btn?`<div class="row" style="margin-top:10px"><button class="go" data-a="cadd" data-k="${i}">${btn}</button></div>`:''}`);if(mine)SF={el:'csrcin',save:()=>{const L=(R.lib&&R.lib[k])||[];const d=L.find(x=>x.n===r.n);const v=$('csrcin').value.trim(),dv=$('cdesc')?$('cdesc').value:null;if(d){d.src=v;if(dv!=null)d[dfl]=dv;d._t=Date.now();saveMeta();if(k==='spell')mergeLib()}else{libPut({...r,k,src:v,...(dv!=null?{[dfl]:dv}:{})});saveMeta();if(k==='spell')mergeLib()}closeM();renderComp();toast(v?`Source set to ${v}.`:'Source cleared.',false)}}}
+  if(mine&&CEDF[k])body=cEdHTML(k,r);
+  openM(`<h3>${esc(r.n)}</h3><p class="note" style="margin:0">${SRCN(r)}</p><div class="ctext">${body}</div>${mine?`<div class="rbr" style="margin-top:8px"><b>Source</b><input id="csrcin" value="${esc(r.src||'')}" placeholder="Book or homebrew name" aria-label="Source"></div>${k!=='monster'?`<div class="rbr"><b>Description</b><textarea id="cdesc" rows="6" aria-label="Description">${esc(r[dfl]||'')}</textarea></div>`:''}`:''}${btn?`<div class="row" style="margin-top:10px"><button class="go" data-a="cadd" data-k="${i}">${btn}</button></div>`:''}`);if(mine)SF={el:'csrcin',save:()=>cSave(k,r,r._on||r.n)}}
 function cAdd(i){const{k,r}=CRES[+i];closeM();if(k==='spell'){addSpellN(r.n);return}if(k==='feat'){act(`Added ${r.n} to features`,()=>S.feats.push({id:nid(),title:r.n,source:r.own?'Homebrew feat':'Feat',text:r.text||'',grant:null}));return}
   if(k==='item'&&packOf(r)){packAdd(r);return}addItem(itemOf(k,r))}
 function itemOf(k,r){const it={name:r.n,cost:r.cost||'',wt:r.wt||0,src:r.own?'Homebrew':r.v===2024?'SRD 5.2':'SRD 5.1',text:[k==='magicitem'?[r.rar,r.att?'requires attunement':''].filter(Boolean).join(', '):'',r.dmg?`${r.dmg} ${r.dt}${r.two?`, ${r.two} two-handed`:''}`:'',r.pr,r.acs,r.text].filter(Boolean).join('\n')};
