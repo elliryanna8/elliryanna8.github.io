@@ -33,6 +33,7 @@ select{background:var(--paper)}
 .ico{width:32px;padding:0;min-height:32px}
 .bar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:nowrap;padding:8px max(2vw,10px)}
 .bar .sp{flex:1}
+.toplinks{display:flex;align-items:center;gap:2px;min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none}.toplinks::-webkit-scrollbar{display:none}.toplinks a{flex:none;padding:7px 10px;border-radius:7px;text-decoration:none;color:var(--ink);font:700 15px "Alegreya Sans SC",sans-serif;white-space:nowrap}.toplinks a[aria-current]{background:var(--ink);color:var(--paper)}
 .bar select{width:auto;max-width:220px;border:1px solid var(--line);border-radius:7px;padding:5px 8px;min-height:34px}
 .menu{position:relative}
 .menu>div{position:absolute;right:0;top:40px;background:var(--paper);border:1px solid var(--bd);border-radius:10px;padding:6px;display:grid;gap:4px;min-width:230px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
@@ -293,9 +294,10 @@ body.dice [data-roll],body.dice li[data-tip^="sk:"],body.dice li[data-tip^="sv:"
 </head>
 <body>
 <nav class="bar">
+  <nav class="toplinks" aria-label="Pages"><a href="#character" data-tab="character">Character</a><a href="#details" data-tab="details">Bio</a><a href="#spells" data-tab="spells">Spells</a><a href="#compendium" data-tab="compendium">Compendium</a></nav>
+  <span class="sp"></span>
   <button class="go" data-a="short">Short rest</button>
   <button class="go" data-a="long">Long rest</button>
-  <span class="sp"></span>
   <div class="menu" id="savem"><button class="burger" id="menub" data-a="menu" aria-label="Open menu" title="Menu" aria-haspopup="true" aria-expanded="false">☰</button>
     <div id="menu" hidden>
       <div class="menuchars" id="whom"><b>Characters</b><div id="wholist"></div></div>
