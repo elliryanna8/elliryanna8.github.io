@@ -25,12 +25,16 @@ function sandbox(opts = {}) {
     R: { lib: { table: opts.lib || [] } }, DRAC: { Red: ['fire', '15 ft. cone', 'dex'] }, ORD: {},
     esc: s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'),
     ST: k => k === 'dice', pdfHas: () => false, tblLoc: () => opts.loc || null,
-    $: id => (id === 'ov' ? { querySelector: () => modal } : null),
+    $: id => (id === 'ov' ? ov : id === 'ov2' ? ov2 : id === 'mb2' ? mb2 : null),
+    document: { activeElement: null },
     opened: null, cls,
   };
+  const ov = { hidden: !opts.under, querySelector: () => modal };
+  const mb2 = { innerHTML: '' }, ov2 = { hidden: true, querySelector: () => ({ focus() {} }) };
+  ctx.ov2 = ov2; ctx.mb2 = mb2;
   ctx.openM = h => { ctx.opened = h; cls.delete('mwide'); };
   vm.createContext(ctx);
-  vm.runInContext(pick(['tblSRD', 'tblLib', 'tblNames', 'tblRows', 'tblRollB', 'tblHtml', 'tblGet', 'tblShow', 'tblFor']), ctx);
+  vm.runInContext(pick(['tblSRD', 'tblLib', 'tblNames', 'tblRows', 'tblRollB', 'tblHtml', 'tblGet', 'tblShow', 'tblOpen', 'tblX', 'tblFor']), ctx);
   return ctx;
 }
 
@@ -69,4 +73,105 @@ test('unknown table name opens nothing', () => {
   const c = sandbox();
   c.tblShow('Nope', '');
   assert.equal(c.opened, null);
+});
+
+test('opened over another popup (creator, level up), the table goes on the second layer', () => {
+  const T = { n: 'Trinkets', src: 'My Book', h: ['d6', 'Trinket'], r: [['1', 'A key']] };
+  const c = sandbox({ under: true, lib: [T] });
+  c.tblShow('Beast Shapes', '');
+  assert.equal(c.opened, null); // the popup underneath is left alone
+  assert.equal(c.ov2.hidden, false);
+  assert.match(c.mb2.innerHTML, /Giant eagle/);
+  c.tblShow('Trinkets', 'My Book');
+  assert.doesNotMatch(c.mb2.innerHTML, /data-a="tbledit"/); // editing would replace the popup underneath
+  assert.equal(c.tblX(), true);
+  assert.equal(c.ov2.hidden, true);
+  assert.equal(c.tblX(), false);
+});
+
+// class progression tables, from the real lvl.json
+function pickFrom(file, names) {
+  const L = fs.readFileSync(path.join(__dirname, '../js/sheet', file), 'utf8').split('\n');
+  return names.map(n => {
+    const i = L.findIndex(l => l.startsWith(`function ${n}(`) || l.startsWith(`const ${n}=`));
+    assert.ok(i >= 0, `missing ${n} in ${file}`);
+    let j = i + 1; while (j < L.length && L[j].startsWith('  ')) j++;
+    return L.slice(i, j).join('\n');
+  }).join('\n');
+}
+function clsBox(own = []) {
+  const ctx = {
+    R: { lib: { table: [], class: own } }, S: { sub: '' }, DRAC: {},
+    LVD: JSON.parse(fs.readFileSync(path.join(__dirname, '../data/lvl.json'), 'utf8')),
+    esc: s => String(s), toast: () => {},
+  };
+  vm.createContext(ctx);
+  vm.runInContext([
+    pickFrom('core.js', ['CL', 'FULL', 'ORD']).replace(/^const /gm, 'var '),
+    pickFrom('classes.js', ['myCls', 'mySubs', 'reEsc', 'subHit', 'clsLv', 'clsMerge']),
+    pickFrom('rules.js', ['clsInfo', 'slotsOne', 'pactAt']),
+    pickFrom('level.js', ['subsFor']),
+    pick(['tblSRD', 'lvOrd', 'clsTbl', 'clsBtn']),
+  ].join('\n'), ctx);
+  return ctx;
+}
+const col = (T, h) => T.h.indexOf(h);
+const J = x => JSON.parse(JSON.stringify(x)); // vm arrays come from another realm
+
+test('class table: levels 1 to 20 with proficiency, features and class columns', () => {
+  const c = clsBox(), T = c.clsTbl('Barbarian');
+  assert.equal(T.r.length, 20);
+  assert.deepEqual(J(T.h.slice(0, 3)), ['Level', 'Prof.', 'Features']);
+  assert.deepEqual(J(T.r.map(r => r[0]).slice(0, 4)), ['1st', '2nd', '3rd', '4th']);
+  assert.equal(T.r[10][0], '11th'); assert.equal(T.r[11][0], '12th'); assert.equal(T.r[19][0], '20th');
+  assert.equal(T.r[0][1], '+2'); assert.equal(T.r[4][1], '+3'); assert.equal(T.r[16][1], '+6');
+  assert.match(T.r[0][2], /Rage/);
+  assert.equal(T.r[0][col(T, 'Rage count')], '2');
+  assert.ok(T.h.includes('Rage count'));
+  assert.ok(!T.h.includes('1st')); // no spell slots for a barbarian
+  assert.equal(T.sl, 0);
+});
+
+test('class table: full caster gets cantrips and slots, matching the slot rules', () => {
+  const c = clsBox(), T = c.clsTbl('Wizard');
+  assert.equal(T.sl, 9);
+  assert.deepEqual(J(T.h.slice(-9)), ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th']);
+  assert.equal(T.r[0][col(T, 'Cantrips')], '3');
+  assert.equal(T.r[0][col(T, '1st')], '2');
+  assert.equal(T.r[0][col(T, '2nd')], '—');
+  assert.equal(T.r[4][col(T, '3rd')], '2');
+  assert.equal(T.r[19][col(T, '9th')], '1');
+  const B = c.clsTbl('Bard');
+  assert.equal(B.r[4][col(B, 'Bardic inspiration die')], 'd8'); // die columns read as dice
+});
+
+test('class table: half caster has no slots at 1st level, warlock shows pact slots', () => {
+  const c = clsBox(), P = c.clsTbl('Paladin');
+  assert.equal(P.r[0][col(P, '1st')], '—');
+  assert.equal(P.r[1][col(P, '1st')], '2');
+  assert.equal(col(P, '6th'), -1); // paladins top out at 5th-level slots
+  assert.equal(P.sl, 5); // the popup note says 1st to 5th, not 1st to 9th
+  const W = c.clsTbl('Warlock');
+  assert.deepEqual(J([W.r[0][col(W, 'Pact slots')], W.r[0][col(W, 'Slot level')]]), ['1', '1st']);
+  assert.deepEqual(J([W.r[10][col(W, 'Pact slots')], W.r[10][col(W, 'Slot level')]]), ['3', '5th']);
+  assert.equal(col(W, '1st'), -1);
+});
+
+test('class table: a picked subclass adds its features, marked', () => {
+  const c = clsBox(), T = c.clsTbl('Barbarian', 'Path of the Berserker');
+  assert.equal(T.sub, 'Berserker');
+  assert.match(T.r[2][2], /Frenzy \(Berserker\)/);
+  assert.doesNotMatch(c.clsTbl('Barbarian').r[2][2], /Frenzy/);
+  assert.equal(c.clsTbl('Barbarian', 'Zealot').sub, ''); // unknown subclass: class features only
+});
+
+test('class table: your own class, unknown class, and "the X table" in feature text', () => {
+  const own = { n: 'Witch', hd: 6, prog: 'full', lv: { 1: { f: [['Hex Craft', '']], c: 3 }, 2: { f: [['Familiar', '']] } } };
+  const c = clsBox([own]), T = c.clsTbl('Witch');
+  assert.equal(T.r.length, 20);
+  assert.equal(T.r[0][2], 'Hex Craft'); assert.equal(T.r[1][2], 'Familiar');
+  assert.equal(T.r[0][col(T, '1st')], '2');
+  assert.equal(c.clsTbl('Nope'), null);
+  assert.equal(c.tblSRD('Sorcerer').h[0], 'Level'); // feature text naming a class table still finds it
+  assert.match(c.clsBtn('Bard', 'Lore'), /data-a="clstbl" data-k="Bard" data-sub="Lore"/);
 });
