@@ -1,6 +1,7 @@
-let RBD=null,RBE=null;
+let RBD=null,RBE=null,RBEBASE=null;
 function rbData(){return RBD?Promise.resolve(RBD):Promise.all(['data/races.json','data/backgrounds.json'].map(f=>DL.json(f).catch(()=>[]))).then(([a,b])=>RBD=[...a,...b])}
 const RBN={race:'Race',bg:'Background'};
+function migrateRaceVariants(){const L=R.lib&&R.lib.race||[];let changed=false;for(let i=L.length-1;i>=0;i--){const d=L[i],m=String(d.n||'').match(/^(.*?)\s+\(Variant\)$/i);if(!m)continue;const base=L.find(x=>x!==d&&String(x.n||'').toLowerCase()===m[1].toLowerCase()&&(x.src||'')===(d.src||''));if(!base)continue;base.variants=base.variants||[];if(!base.variants.some(v=>String(v.n).toLowerCase()==='variant'))base.variants.push({n:'Variant',ab:d.ab||{},sp:d.sp,sk:d.sk||[],tl:d.tl||[],lang:d.lang||[],note:d.note||[],t:d.t||[]});L.splice(i,1);changed=true}if(changed)saveMeta()}
 const CHN={pt:['Personality traits','traits',2],id:['Ideals','ideals',1],bo:['Bonds','bonds',1],fl:['Flaws','flaws',1]};
 function chHtml(d){const ch=d.ch||{};
   if(d._scanI!=null)return`<h4 class="luh">Characteristics</h4>`+Object.entries(CHN).map(([k,[l]])=>`<div class="rbr"><b>${l}</b><textarea data-rbch="${k}" placeholder="One per line" style="flex:1;min-height:60px">${esc((ch[k]||[]).join('\n'))}</textarea></div>`).join('');
@@ -23,16 +24,17 @@ function chParse(T){const H=/\bd(4|6|8|10|12|20)\s*\|?\s*(Personality Traits?|Id
     const key=/^p/i.test(h[2])?'pt':/^i/i.test(h[2])?'id':/^b/i.test(h[2])?'bo':'fl';if(items.filter(Boolean).length>=2)ch[key]=items.filter(Boolean);
     if(j===hs.length-1)rest+=seg.slice(pos)});
   return{ch:Object.keys(ch).length?ch:null,rest:rest.replace(/^.*Suggested Characteristics.*$/gim,'')}}
-function rbPick(kind){rbData().then(D=>{const cur=kind==='race'?S.raceInfo:S.bgInfo;const L=v=>D.map((d,i)=>[d,i]).filter(([d])=>d.k===kind&&d.v===v).map(([d,i])=>`<button data-a="rbsel" data-k="${i}">${esc(d.n)}</button>`).join('');
+function rbPick(kind){rbData().then(D=>{if(kind==='race')migrateRaceVariants();const cur=kind==='race'?S.raceInfo:S.bgInfo;const L=v=>D.map((d,i)=>[d,i]).filter(([d])=>d.k===kind&&d.v===v).map(([d,i])=>`<button data-a="rbsel" data-k="${i}">${esc(d.n)}</button>`).join('');
   openM(`<h3>${RBN[kind]}</h3>${cur?`<div class="rbl"><button class="go" data-a="rbsel" data-k="cur" data-kind="${kind}">Edit ${esc(cur.def.n)}</button></div>`:''}${(R.lib&&R.lib[kind]||[]).length?`<h4 class="luh">Your own</h4><div class="rbl">${R.lib[kind].map((d,i)=>`<span class="rbo"><button data-a="rbsel" data-k="lib:${i}" data-kind="${kind}">${esc(d.n)}</button><button class="ico" data-a="rblibdel" data-k="${kind}:${i}" aria-label="Remove ${esc(d.n)} from your list" title="Remove from your list">✕</button></span>`).join('')}</div>`:''}<h4 class="luh">SRD 5.1 (2014)</h4><div class="rbl">${L(2014)}</div><h4 class="luh">SRD 5.2 (2024)</h4><div class="rbl">${L(2024)}</div><div class="rbl"><button data-a="rbsel" data-k="new" data-kind="${kind}">+ Create your own</button></div>`)})}
-function rbEdit(d){RBE=d;d.t=d.t||[];const race=d.k==='race',ab=d.ab||{};
+function rbEffective(d){const v=(d.variants||[]).find(x=>x.n===d.variant);return v?{...d,...v,n:d.n,variants:d.variants,variant:v.n}:d}
+function rbEdit(base){RBEBASE=JSON.parse(JSON.stringify(base));const d=base.variant?rbEffective(JSON.parse(JSON.stringify(base))):base;RBE=d;d.t=d.t||[];const race=d.k==='race',ab=d.ab||{};
   const abIn=AB.map(a=>`<label>${a.toUpperCase()}<input type="number" data-rbab="${a}" value="${ab[a]||''}" placeholder="0"></label>`).join('');
   const notes=[...(d.note||[]),...(d.abc&&d.abc.length?[`Ability scores: +2 and +1, or +1 to all three, among ${d.abc.map(a=>ABN[a]).join(', ')}`]:[]),...(d.alt?[d.alt]:[]),...(d.sz?[`Size: ${d.sz}`]:[])];
   const row=(id,label,val,on=true)=>`<div class="rbr"><input type="checkbox" id="rbc-${id}"${on?' checked':''} aria-label="Apply ${label}"><b>${label}</b><input id="rbv-${id}" value="${esc(val)}" aria-label="${label}"></div>`;
   const prev=race?S.raceInfo:S.bgInfo,mine=new Set(((prev&&prev.applied.feats)||[])),have=new Set(S.feats.filter(f=>!mine.has(f.id)).map(f=>(f.title||'').toLowerCase()));
   openM(`<h3>${d.n?esc(d.n):'Create your own'}</h3>${d.v?`<p class="note" style="margin:2px 0 0">SRD ${d.v===2024?'5.2 (2024)':'5.1 (2014)'}</p>`:''}
 <div class="lu">${d.custom&&d._scanI==null?`<div class="rbr"><textarea id="rbpaste" placeholder="Paste ${race?'race or species':'background'} text here to fill this in" style="flex:1;min-height:70px!important"></textarea><button data-a="rbfill">Fill in</button></div>`:''}
-<div class="rbr"><b>Name</b><input id="rbn" value="${esc(d.n||'')}" aria-label="Name"></div>${d._scanI!=null?catSel(d.k):''}${d.custom?`<div class="rbr"><b>Source</b><input id="rbsrc" value="${esc(d.src||(d._scanI!=null&&SCAN?SCAN.book:'')||'')}" placeholder="Book or homebrew name" aria-label="Source"></div>`:''}${d.custom||d.desc?`<div class="rbr"><b>Description</b><textarea id="rbdesc" rows="3" placeholder="Flavor text that comes before the traits" aria-label="Description">${esc(d.desc||'')}</textarea></div>`:''}
+<div class="rbr"><b>Name</b><input id="rbn" value="${esc(d.n||'')}" aria-label="Name"></div>${race&&!d._scanI&&(d.variants||[]).length?`<div class="rbr"><b>Variant</b><select id="rbvar" aria-label="Optional race variant"><option value="">Base ${esc(d.n)}</option>${d.variants.map(v=>`<option value="${esc(v.n)}"${d.variant===v.n?' selected':''}>${esc(v.n)}</option>`).join('')}</select><span class="note">Applies the variant changes; traits with matching names replace the base version.</span></div>`:''}${d._scanI!=null?catSel(d.k):''}${d.custom?`<div class="rbr"><b>Source</b><input id="rbsrc" value="${esc(d.src||(d._scanI!=null&&SCAN?SCAN.book:'')||'')}" placeholder="Book or homebrew name" aria-label="Source"></div>`:''}${d.custom||d.desc?`<div class="rbr"><b>Description</b><textarea id="rbdesc" rows="3" placeholder="Flavor text that comes before the traits" aria-label="Description">${esc(d.desc||'')}</textarea></div>`:''}
 <div class="rbr"><input type="checkbox" id="rbc-ab"${Object.values(ab).some(Boolean)||d.abc&&d.abc.length?' checked':''} aria-label="Apply ability scores"><b>Ability scores</b><div class="rbab">${abIn}</div></div>
 ${race?row('sp','Speed',d.sp??''):''}
 ${row('sk','Skills',(d.sk||[]).join(', '))}
@@ -49,13 +51,14 @@ function rbRead(){const d=RBE,v=id=>($('rbv-'+id)||{}).value||'',L=x=>x.split(/[
   d.t=d.t.map((_,i)=>[($('mb').querySelector(`[data-rbtn="${i}"]`)||{}).value||'',($('mb').querySelector(`[data-rbtt="${i}"]`)||{}).value||'']);
   if(document.querySelector('#mb [data-rbch]')){d.ch={};document.querySelectorAll('#mb [data-rbch]').forEach(e=>{const v=e.value.split('\n').map(x=>x.trim()).filter(Boolean);if(v.length)d.ch[e.dataset.rbch]=v});if(!Object.keys(d.ch).length)delete d.ch}
   const och={};document.querySelectorAll('#mb [data-rbcs]').forEach(e=>{if(e.checked){const[k,i]=e.dataset.rbcs.split(':');(och[k]=och[k]||[]).push(+i)}});
-  d.on={ch:och,ab:$('rbc-ab').checked,sp:$('rbc-sp')?.checked,sk:$('rbc-sk').checked,tl:$('rbc-tl').checked,lang:$('rbc-lang').checked,eq:$('rbc-eq')?.checked,gp:$('rbc-gp')?.checked,t:d.t.map((_,i)=>$('mb').querySelector(`[data-rbt="${i}"]`)?.checked)};return d}
+  d.on={ch:och,ab:$('rbc-ab').checked,sp:$('rbc-sp')?.checked,sk:$('rbc-sk').checked,tl:$('rbc-tl').checked,lang:$('rbc-lang').checked,eq:$('rbc-eq')?.checked,gp:$('rbc-gp')?.checked,t:d.t.map((_,i)=>$('mb').querySelector(`[data-rbt="${i}"]`)?.checked)};d.variant=$('rbvar')?.value||'';return d}
+document.addEventListener('change',e=>{if(e.target.id==='rbvar'&&RBEBASE)rbEdit({...RBEBASE,variant:e.target.value})});
 function rbUndo(info){const a=info.applied||{};for(const k in a.ab||{})S.abil[k]-=a.ab[k];for(const n of a.sk||[])if(S.skills[n]===1)delete S.skills[n];
   if(a.pl)S.profLang=S.profLang.split('\n').filter(l=>!a.pl.includes(l)).join('\n');const fi=new Set(a.feats||[]);if(a.hid&&S.featHide){const hh=new Set(a.hid);S.featHide=S.featHide.filter(k=>!hh.has(k))}S.res=S.res.filter(r=>!fi.has(r.feat));S.feats=S.feats.filter(f=>!fi.has(f.id));
   const ii=new Set(a.items||[]);const atk=new Set(S.items.filter(i=>ii.has(i.id)).flatMap(i=>i.atk||[]));S.attacks=S.attacks.filter(x=>!atk.has(x.id));S.items=S.items.filter(i=>!ii.has(i.id));if(a.gp)S.coins.gp=Math.max(0,(+S.coins.gp||0)-a.gp);if(a.sp!=null)S.speed=a.sp;for(const f in a.ch||{})S[f]=String(S[f]||'').split('\n').filter(l=>!a.ch[f].includes(l.trim())).join('\n')}
 function rbOk(){const d=rbRead(),race=d.k==='race',on=d.on;if(!d.n){toast('Give it a name first.',false);$('rbn').focus();return}
   if(d._scanI!=null){delete d._scanI;delete d.on;delete d._chk;delete d._was;delete d._fx;delete d._fxp;d._ok=1;d.t=d.t.filter((_,i)=>on.t[i]);scanReview();return}
-  const src=race?d.n:`${d.n} (background)`;delete d.on;const def=JSON.parse(JSON.stringify(d));
+  const src=race?(d.variant?`${d.n} (${d.variant})`:d.n):`${d.n} (background)`;delete d.on;const def=JSON.parse(JSON.stringify(RBEBASE||d));if(d.custom){const target=d.variant?(def.variants||[]).find(v=>v.n===d.variant):def;if(target)for(const k of['ab','sp','sk','tl','lang','note','t'])if(d[k]!==undefined)target[k]=JSON.parse(JSON.stringify(d[k]));def.n=d.n;if(d.src)def.src=d.src;if(d.desc)def.desc=d.desc}def.variant=d.variant||'';
   closeM();act(`${RBN[d.k]} set to ${d.n}`,()=>rbApply(d,on,def,src,race))}
 function rbApply(d,on,def,src,race,noLib){const prev=race?S.raceInfo:S.bgInfo;if(prev)rbUndo(prev);const a={ab:{},sk:[],pl:[],feats:[],items:[],gp:0};
     if(on.ab)for(const k in d.ab){S.abil[k]=(+S.abil[k]||0)+d.ab[k];a.ab[k]=d.ab[k]}
@@ -67,5 +70,5 @@ function rbApply(d,on,def,src,race,noLib){const prev=race?S.raceInfo:S.bgInfo;if
     if(on.gp&&d.gp){S.coins.gp=(+S.coins.gp||0)+d.gp;a.gp=d.gp}
     if(ST('autoFeat')){a.hid=[];const h=new Set(S.featHide||[]);d.t.forEach(([n],i)=>{const k=src+'|'+n;if(!on.t[i]&&n&&!h.has(k)){h.add(k);a.hid.push(k)}});S.featHide=[...h]}else d.t.forEach(([n,t],i)=>{if(on.t[i]&&(n||t)){const id=nid();S.feats.push({id,title:n,source:src,text:t,grant:null});a.feats.push(id)}});
     a.ch={};for(const k in on.ch||{}){const f=CHN[k]&&CHN[k][1],add=on.ch[k].map(i=>((d.ch||{})[k]||[])[i]).filter(Boolean);if(f&&add.length){S[f]=[String(S[f]||'').trim(),...add].filter(Boolean).join('\n');a.ch[f]=add}}
-    if(race)S.race=d.n;else S.background=d.n;if(def.custom&&!noLib)libPut(def);
-    const info={def,applied:a};if(race)S.raceInfo=info;else S.bgInfo=info}
+    if(race)S.race=def.variant?`${d.n} (${def.variant})`:d.n;else S.background=d.n;if(def.custom&&!noLib)libPut(def);
+    const info={def,view:JSON.parse(JSON.stringify(d)),applied:a};if(race)S.raceInfo=info;else S.bgInfo=info}
