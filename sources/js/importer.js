@@ -112,10 +112,11 @@ function scanParas(paras){const out={race:[],bg:[],spell:[]};const until=(i,z)=>
   const trZ=(()=>{const z=blocks.filter(b=>/traits$/i.test(paras[b.i].t)).map(b=>paras[b.i].z).sort((x,y)=>x-y);return z.length?z[Math.floor(z.length/2)]:null})();
   const bases=[];for(const b of blocks){const w=b.name.split(' ');const base=w.length>1&&bases.find(x=>x.name.toLowerCase()===w[w.length-1].toLowerCase());if(base){(base.subs=base.subs||[]).push({...b,sub:w.slice(0,-1).join(' '),vr:!!CH&&(/^variant\b/i.test(b.name)||trZ!=null&&/traits$/i.test(paras[b.i].t)&&paras[b.i].z<trZ-2)})}else bases.push(b)}
   const clean=d=>{d.note=(d.note||[]).filter(n=>/^(size|creature type|ability scores|or instead|tool)/i.test(n));d.t=(d.t||[]).filter(t=>!/^(age|alignment)$/i.test(t[0]));return d};
-  for(const b of bases){const d=parseRB(b.name+'\n'+b.body,'race');if(!d)continue;d.n=b.name;d._pg=paras[b.i].pn+1;
+  for(const b of bases){const d=parseRB(b.name+'\n'+b.body,'race');if(!d)continue;d.n=b.name;d._pg=paras[b.i].pn+1;const variants=[];
     if(b.subs)for(const s of b.subs){const e=parseRB(s.name+'\n'+s.body,'race')||{ab:{},t:[],sk:[],tl:[],lang:[],note:[]};const ab=s.vr?{}:{...d.ab};for(const k in e.ab)ab[k]=(ab[k]||0)+e.ab[k];
-      out.race.push(clean({...d,k:'race',_pg:paras[s.i].pn+1,n:`${b.name} (${s.sub})`,ab,sp:e.sp||d.sp,sk:[...d.sk,...e.sk],tl:[...d.tl,...e.tl],lang:[...d.lang,...e.lang],note:[...d.note,...e.note],t:[...d.t.filter(x=>!e.t.some(y=>y[0].toLowerCase()===x[0].toLowerCase())),...e.t]}))}
-    if(!b.subs||b.subs.every(s=>s.vr))out.race.push(clean({...d,k:'race'}))}
+      const profile=clean({...d,k:'race',_pg:paras[s.i].pn+1,n:b.name,ab,sp:e.sp||d.sp,sk:[...d.sk,...e.sk],tl:[...d.tl,...e.tl],lang:[...d.lang,...e.lang],note:[...d.note,...e.note],t:[...d.t.filter(x=>!e.t.some(y=>y[0].toLowerCase()===x[0].toLowerCase())),...e.t]});
+      if(s.vr)variants.push({n:s.sub,ab:profile.ab,sp:profile.sp,sk:profile.sk,tl:profile.tl,lang:profile.lang,note:profile.note,t:profile.t});else out.race.push(clean({...profile,n:`${b.name} (${s.sub})`}))}
+    if(!b.subs||b.subs.every(s=>s.vr)||variants.length)out.race.push(clean({...d,k:'race',...(variants.length?{variants}:{})}))}
   // backgrounds
   const bgHs=[];paras.forEach((p,i)=>{if(/^Skill Proficiencies\s*:/i.test(p.t)){const h=prevH(i);if(h>=0&&!bgHs.includes(h))bgHs.push(h)}});
   paras.forEach((p,i)=>{if(!/^Skill Proficiencies\s*:/i.test(p.t))return;const h=prevH(i);if(h<0||out.bg.some(x=>x._h===h)||CH&&CH.has('bg')&&!CH.inK(h,'bg'))return;let e=until(h,paras[h].z);const nb=bgHs.find(x=>x>h);if(nb!=null&&nb<e)e=nb;const d=parseRB(paras[h].t+'\n'+txt(h+1,e),'bg');if(d){d.n=paras[h].t;d.k='bg';d._h=h;d._pg=paras[h].pn+1;out.bg.push(clean(d))}});
