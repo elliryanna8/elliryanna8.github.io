@@ -1,0 +1,45 @@
+# Publishes the app in sources/ to GitHub Pages (https://elliryanna8.github.io/).
+# Runs the tests first, so a failing change never goes live.
+# Does nothing on push until Pages is switched on (Settings > Pages > Source: GitHub Actions);
+# after that every push to main updates the site. "Run workflow" on the Actions tab publishes by hand.
+name: Publish web app
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || github.event.repository.has_pages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Tests
+        working-directory: sources
+        run: |
+          node --test tests/parsers.test.js tests/resourceDetector.test.js tests/pdfCharacterImporter.test.js tests/tablePopup.test.js tests/rtip.test.js tests/homebrewEdit.test.js
+          node tests/importer.test.js
+      - name: Check every precached file exists
+        working-directory: sources
+        run: node -e "const s=require('fs').readFileSync('service-worker.js','utf8');const l=JSON.parse(s.match(/PRECACHE = (\[[\s\S]*?\]);/)[1]);const m=l.filter(f=>!require('fs').existsSync(f));if(m.length){console.error('Missing:',m);process.exit(1)}console.log(l.length+' files ok')"
+      - name: Copy the app (without tests)
+        run: rsync -a --exclude tests --exclude README.md sources/ _site/
+      - uses: actions/upload-pages-artifact@v3
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

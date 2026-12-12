@@ -12,6 +12,12 @@ python -m http.server 8000
 
 Then open `http://localhost:8000` in a modern browser. Load the app once while online if you want the service worker to install its offline cache. On subsequent visits, the app and bundled data are served locally.
 
+## Use it on a tablet or phone
+
+The app is published to **https://elliryanna8.github.io/** by `.github/workflows/pages.yml` once GitHub Pages is switched on (Settings > Pages > Source: GitHub Actions). Every push to `main` runs the tests and, if they pass, updates the site.
+
+Open the address once while online, then add it to the home screen (Safari: Share > Add to Home Screen; Chrome: menu > Install app). After that it opens like an app and works offline. Characters and homebrew are saved on that device only, so use **Export local backup** / **Restore from backup** to move them between devices.
+
 ## Layout
 
 No build step: the page loads plain script files in order, and they share one global scope like the single inline script used to.

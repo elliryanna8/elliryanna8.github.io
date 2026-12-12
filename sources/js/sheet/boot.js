@@ -25,5 +25,7 @@ for(const k of['cpLines','doCast','tags','howSpell']){const f=window[k];if(typeo
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('Offline support could not be registered:', err)));
 }
+// Ask the browser to keep saved characters even when storage runs low or the site goes unused for a while.
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>p||navigator.storage.persist()).catch(()=>{});
 document.getElementById('picf').addEventListener('change',e=>picLoad(e.target.files));{const b=document.getElementById('apbox');b.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files')){e.preventDefault();b.classList.add('picdrop')}});b.addEventListener('dragleave',()=>b.classList.remove('picdrop'));b.addEventListener('drop',e=>{const f=e.dataTransfer.files;b.classList.remove('picdrop');if(f.length){e.preventDefault();picLoad(f)}})}
 
