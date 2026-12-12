@@ -287,3 +287,17 @@ body.dice [data-roll],body.dice li[data-tip^="sk:"],body.dice li[data-tip^="sv:"
 .setbox{max-width:860px}.setgroups{display:grid;gap:14px}.setgroup{border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:10px 14px}.setgroup h3{margin:0 0 2px;font-size:16px;color:var(--spell)}.setgroup .setrow:last-child{border-bottom:0}.af .aflabel{display:inline}
 
 .setsearch{margin:8px 0 14px;padding:9px 10px;border:1px solid var(--line);border-radius:7px}.setgroup[hidden],.setrow[hidden]{display:none!important}
+
+/* clickable rules terms (js/sheet/rtip.js) */
+.lk{text-decoration:underline dotted;text-underline-offset:2px;text-decoration-thickness:1px;cursor:help;border-radius:3px}
+.lk:hover,.lk:focus-visible{text-decoration-style:solid;outline:none;background:color-mix(in srgb,currentColor 12%,transparent)}
+.col .lk{text-decoration:none;cursor:inherit;background:none}
+#tip.lki{pointer-events:auto;cursor:pointer}
+.rtip{position:fixed;max-width:min(360px,calc(100vw - 12px));max-height:min(60vh,480px);overflow:auto;overscroll-behavior:contain;background:var(--ink);color:var(--paper);font:400 13px/1.4 "Alegreya Sans",sans-serif;padding:8px 28px 9px 11px;border-radius:7px;border:1px solid color-mix(in srgb,var(--paper) 22%,transparent);box-shadow:0 4px 18px rgba(0,0,0,.35);text-align:left;letter-spacing:0;text-transform:none}
+.rtip:focus{outline:none}.rtip b{font-weight:700}
+.rtip .rtx{position:absolute;top:3px;right:3px;width:24px;height:24px;min-height:24px;padding:0;border:0;background:transparent;color:inherit;font-size:13px;line-height:1;cursor:pointer;opacity:.75}.rtip .rtx:hover{opacity:1}
+.rtip .rtm{font-size:12px;opacity:.75}.rtip .rtb{margin-top:4px}.rtip .rtb p{margin:6px 0 0}.rtip .rtb i{opacity:.8;font-style:normal}
+.rtip .rtf{margin-top:8px}.rtip .rtv{background:transparent;color:inherit;border:1px solid currentColor;border-radius:6px;padding:2px 8px;font-size:12px;min-height:0}
+.ftx{white-space:pre-wrap;font-size:14px;line-height:1.35;padding:3px 2px;overflow-wrap:anywhere}
+.pnl.editing .ftx.ftx,.box.col .ftx{display:none}
+.pnl[data-p="feats"]:not(.editing) #feats .ft>textarea[data-f]{display:none}
