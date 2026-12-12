@@ -279,3 +279,5 @@ body.dice [data-roll],body.dice li[data-tip^="sk:"],body.dice li[data-tip^="sv:"
 .impm{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit;cursor:pointer;white-space:normal;height:auto}
 .impm:hover:not(:disabled){border-color:var(--ink,#222)}.impm.rec{border-width:2px}.impm:disabled{opacity:.55;cursor:default}.impm b{font-size:16px}
 #atk input,#items .itm input[data-f$=".name"],#items .itm input[data-f$=".cost"],.ft .ftt,.ft .fts{text-overflow:ellipsis;white-space:nowrap;overflow:hidden;min-width:0}.ft span.ftt{display:block}
+
+.fch-edit{border:0;background:transparent;color:var(--act);padding:0 3px;min-height:0;text-decoration:underline;font-size:13px;font-weight:700}.fch-edit:hover{background:var(--soft)}
