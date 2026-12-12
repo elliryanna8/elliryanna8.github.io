@@ -1,4 +1,4 @@
-/* Character Creator wizard: loaded on demand by ccOpen() in index.html. Uses the main script's globals. */
+/* Character Creator wizard: loaded on demand by ccOpen() in js/sheet/library.js. Uses the sheet scripts' globals. */
 const CCS=['Scores','Race','Class','Background','Skills','Equipment','Bio','Spells','Summary'];
 const CCA=['str','dex','con','int','wis','cha'],CCN={str:'Strength',dex:'Dexterity',con:'Constitution',int:'Intelligence',wis:'Wisdom',cha:'Charisma'};
 const CCPB={8:0,9:1,10:2,11:3,12:4,13:5,14:7,15:9},CCARR=[15,14,13,12,10,8];
