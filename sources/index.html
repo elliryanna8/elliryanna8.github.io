@@ -8,7 +8,6 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <title>D&amp;D 5e Character Sheet</title>
-<meta name="claude:search" content="An interactive Dungeons &amp; Dragons 5th edition character sheet laid out like the classic three-page paper sheet: character, details and spells. Level up or down and proficiency, saves and skills update; cast spells by slot level and see the dice to roll; track resources and take short or long rests. Keep several characters, save or load them as files, browse a compendium of free-rules monsters, items and feats, and import homebrew books.">
 <!-- System font fallbacks keep the app fully offline; no external font requests. -->
 <style>
 /* VOICE: the paper sheet players know, but live: quiet greys, black ink, buttons where pencils used to go.
@@ -548,8 +547,9 @@ if(!R||!R.chars){R={cur:null,chars:{}};try{const o=JSON.parse(localStorage.getIt
 for(const k in R.chars)R.chars[k]=norm(R.chars[k]);
 if(!Object.keys(R.chars).length){const s=sample();R.chars[s.id]=s;R.cur=s.id}
 if(!R.chars[R.cur])R.cur=Object.keys(R.chars)[0];
+ for(const k of['del','metaT','libSeen','libDel','picUp'])delete R[k];
 let S=R.chars[R.cur];
-let SP=null,SPL=[],SPLBASE=null;const ui={edit:false,ed:{}};const hist=[],fut=[];let snapK='',snapT=0;let col=null,downloads=null;const dbT={};
+let SP=null,SPL=[],SPLBASE=null;const ui={edit:false,ed:{}};const hist=[],fut=[];let snapK='',snapT=0;
 
 /* ---------- Data layer: SRD datasets (bundled, synced at build time from 5e-bits) + your own homebrew ---------- */
 const DL=(()=>{const mem=new Map(),st={},IDB='dnd5e-data';let man=null,manP=null,dbP=null;
@@ -635,7 +635,7 @@ const FT=(()=>{const SCH={A:'Abjuration',C:'Conjuration',D:'Divination',E:'Encha
 const SETS=[['dice','Roll dice in the app','Off by default, for playing with real dice. When on, the attack and cast popups get 🎲 roll buttons, and clicking a skill, saving throw, ability or the Death saves box rolls it and shows the breakdown. Death save rolls mark the circles for you.',false],
  ['autoFeat','Show race, background and class features automatically','Features & traits lists your race and background traits and every class and subclass feature up to your level, updating as you level up. Features with limited uses, like Rage or Channel Divinity, also get a resource. Hide any with ✎, or click ✎ on one to make your own editable copy. Turn this off to only keep the cards you add yourself.',true],
  ['xdmg','Extra damage in attack popups','Features like Sneak Attack, Rage, Divine Smite or Hunter’s Mark show as tickboxes when you click an attack. Tick the ones that apply to this hit and they’re added to the damage.',true],
- ['keepPdf','Keep imported PDFs','Saves each imported book PDF in this browser (not your account), so Custom sources → Edit can reopen the import review with the page view. Turn off to save space; PDFs already kept stay until their source is removed.',true],
+ ['keepPdf','Keep imported PDFs','Saves each imported book PDF in this browser, so Custom sources → Edit can reopen the import review with the page view. Turn off to save space; PDFs already kept stay until their source is removed.',true],
 ['ccPreCls','Creator: recommended scores pick the class','In the Character Creator, choosing “Recommended for <class>” on the Scores step also selects that class on the Class step (switching from another class clears its skill and equipment picks).',true],
 ['equip','Equip armor and weapons','Item circles have three states: not carried, carried, and equipped (click again to cycle). Only equipped weapons show their attacks, and equipped armor and shield set your Armor Class. One body armor and one shield at a time.',true],
  ['spAtk','Show prepared spells in Attacks & spellcasting','Cantrips and prepared spells appear in the Attacks & spellcasting box on the Character tab, with their attack bonus or save DC and damage. Preparing a spell adds it, unpreparing removes it. You can hide single spells there with ✎. The Spells tab isn’t affected.',true],
@@ -687,7 +687,7 @@ function usesFields(o){return`<label>Uses<select id="gmt">${USES.map(([k,v])=>`<
 const readUses=()=>({mt:$('gmt').value,max:Math.max(1,parseInt($('gmx').value,10)||1),ma:$('gma').value,mul:Math.max(1,parseInt($('gmul').value,10)||1),add:parseInt($('gadd').value,10)||0,reset:$('grs').value});
 const spell=n=>(S.custom||[]).find(x=>x.n===n)||(SP&&SP[n])||null;
 
-/* ---------- storage: characters + settings in localStorage, homebrew library in IndexedDB, everything mirrored to the cloud ---------- */
+/* ---------- Local storage: characters and settings in localStorage, homebrew and images in IndexedDB ---------- */
 let STW={};const stWarn=(k,m)=>{if(STW[k])return;STW[k]=1;toast(m,false)};
 function persist(){const o={...R};if(LIBDB.ok)delete o.lib;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){stWarn('ls','Your browser’s storage is full, so changes aren’t being saved on this device. Export your characters to files to keep them safe.')}if(LIBDB.ready)LIBDB.save()}
 // known SRD limited-use features: (class level, character) → {max, reset, name}
@@ -711,23 +711,20 @@ function syncAuto(){let rows;try{rows=featAutoRows()}catch(e){return false}if(!A
   let ch=false;const n0=S.res.length;S.res=S.res.filter(x=>!x.af||want.has(x.af));if(S.res.length!==n0)ch=true;
   for(const[k,g]of want){const mx=effMax({mt:g.mt||'fixed',max:g.max,ma:g.ma,mul:g.mul,add:g.add});let r=S.res.find(x=>x.af===k);if(!r){S.res.push({id:nid(),af:k,name:g.name,mt:g.mt||'fixed',max:mx,ma:g.ma||'cha',mul:g.mul,add:g.add,reset:g.reset||'long',cur:mx,desc:''});ch=true}else if(r.max!==mx||r.reset!==(g.reset||'long')){const full=r.cur>=r.max;r.max=mx;r.cur=full?mx:Math.min(r.cur,mx);r.reset=g.reset||'long';r.mt=g.mt||'fixed';ch=true}}
   try{if(trSkSync(rows))ch=true}catch(e){}try{if(trPrSync(rows))ch=true}catch(e){}return ch}
-function save(){try{fxSync()}catch(e){}syncGrants();syncAuto();S.savedAt=Date.now();delete S.isSample;R.chars[S.id]=S;if(R.del)delete R.del[S.id];persist();const c=S;clearTimeout(dbT[c.id]);dbT[c.id]=setTimeout(()=>{if(col)col.doc('c_'+c.id).set({state:JSON.stringify(c),savedAt:c.savedAt}).catch(cloudErr)},700)}
-const cloudErr=e=>{console.error(e);stWarn('cloud','Couldn’t save to your account just now. Your changes are still saved on this device.')};
+function save(){try{fxSync()}catch(e){}syncGrants();syncAuto();S.savedAt=Date.now();delete S.isSample;R.chars[S.id]=S;persist()}
 // homebrew library in IndexedDB (localStorage is only ~5 MB and a book import can fill it)
 const LIBDB={ok:false,ready:false,db:null,t:null,
   open(){return new Promise(r=>{try{const q=indexedDB.open('dnd5e-lib',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{this.db=q.result;r(this.db)};q.onerror=()=>r(null)}catch(e){r(null)}})},
   async load(){const db=await this.open();if(!db)return null;return new Promise(r=>{try{const g=db.transaction('kv').objectStore('kv').get('lib');g.onsuccess=()=>{this.ok=true;r(g.result||null)};g.onerror=()=>r(null)}catch(e){r(null)}})},
-  save(){clearTimeout(this.t);this.t=setTimeout(()=>{if(!this.db)return;try{const tx=this.db.transaction('kv','readwrite');tx.objectStore('kv').put({lib:R.lib||{},seen:R.libSeen||[],libDel:R.libDel||{}},'lib');tx.onerror=()=>stWarn('idb','Your browser’s storage is full, so your homebrew library isn’t being saved on this device.')}catch(e){stWarn('idb','Your browser’s storage is full, so your homebrew library isn’t being saved on this device.')}},300)}};
+  save(){clearTimeout(this.t);this.t=setTimeout(()=>{if(!this.db)return;try{const tx=this.db.transaction('kv','readwrite');tx.objectStore('kv').put({lib:R.lib||{}},'lib');tx.onerror=()=>stWarn('idb','Your browser’s storage is full, so your homebrew library isn’t being saved on this device.')}catch(e){stWarn('idb','Your browser’s storage is full, so your homebrew library isn’t being saved on this device.')}},300)}};
 // imported PDFs are kept on this device only (never synced) so imports can be edited later with the page view
 function pdfOp(mode,fn){return LIBDB.open().then(db=>new Promise(r=>{if(!db)return r(null);try{const tx=db.transaction('kv',mode),st=tx.objectStore('kv');const q=fn(st);tx.oncomplete=()=>r(mode==='readonly'?(q&&q.result!==undefined?q.result:null):true);tx.onerror=tx.onabort=()=>r(null)}catch(e){r(null)}}))}
 const pdfGet=src=>pdfOp('readonly',st=>st.get('pdf:'+src)),pdfPut=(src,bytes)=>pdfOp('readwrite',st=>st.put({bytes,at:Date.now()},'pdf:'+src)),pdfDel=src=>pdfOp('readwrite',st=>st.delete('pdf:'+src));
 async function pdfMove(a,b){if(a===b)return;const v=await pdfGet(a);if(v&&v.bytes){await pdfPut(b,v.bytes);await pdfDel(a)}}
-// character picture: resized to ≤640 px and JPEG-compressed to ~150 KB so it fits in browser storage and the account copy
-// pictures live outside the character: IndexedDB 'pic:<id>' on this device + one private cloud doc each (data/users/<id>/pics/all/<picId>); S.pics holds ids
-const PICMAX=100,PICM=new Map();let PCOL=null;
-function picStore(id,d){PICM.set(id,d);pdfOp('readwrite',st=>st.put(d,'pic:'+id)).then(r=>{if(!r)stWarn('idb','Your browser’s storage is full, so a picture isn’t saved on this device.')});picUp(id,d)}
-function picUp(id,d){if(!PCOL)return;R.picUp=R.picUp||[];if(R.picUp.includes(id))return;PCOL.doc(id).set({d}).then(()=>{if(!R.picUp.includes(id)){R.picUp.push(id);persist()}}).catch(cloudErr)}
-async function picData(id){if(PICM.has(id))return PICM.get(id);let d=await pdfOp('readonly',st=>st.get('pic:'+id));if(!d&&PCOL){try{const x=await PCOL.doc(id).get();if(x.exists){d=x.data().d;pdfOp('readwrite',st=>st.put(d,'pic:'+id))}}catch(e){}}if(d)PICM.set(id,d);return d||null}
+// Character pictures stay in this device's IndexedDB and can be included in exports.
+const PICMAX=100,PICM=new Map();
+function picStore(id,d){PICM.set(id,d);pdfOp('readwrite',st=>st.put(d,'pic:'+id)).then(r=>{if(!r)stWarn('idb','Your browser’s storage is full, so a picture isn’t saved on this device.')})}
+async function picData(id){if(PICM.has(id))return PICM.get(id);const d=await pdfOp('readonly',st=>st.get('pic:'+id));if(d)PICM.set(id,d);return d||null}
 function picsOf(){if(S.pic){S.pics=[S.pic,...(S.pics||[])];delete S.pic;S.picI=0}let a=S.pics||[];if(a.some(x=>String(x).startsWith('data:'))){a=S.pics=a.map(x=>{if(!String(x).startsWith('data:'))return x;const id='p'+nid();picStore(id,x);return id});save()}if(!(S.picI>=0&&S.picI<a.length))S.picI=0;return a}
 let PICL=null;function picLoadAll(){const a=picsOf(),miss=a.filter(id=>!PICM.has(id));if(!miss.length||PICL)return;PICL=Promise.all(miss.map(picData)).then(()=>{PICL=null;if(miss.some(id=>PICM.has(id)))renderPic()})}
 function picNav(n){const a=picsOf();if(a.length<2)return'';const N=a.length,roll=S.picRoll?(ST('dice')?`<button class="sm2" data-a="picroll" title="Roll 1d${N} and show that picture">🎲 1d${N}</button>`:`<span class="note" title="Roll it yourself, then use ‹ › to pick that picture">Roll 1d${N}</span>`):'';return`<div class="picn"><button class="sm2" data-a="picmv" data-k="-1" aria-label="Previous picture">‹</button><span>${S.picI+1} / ${N}</span><button class="sm2" data-a="picmv" data-k="1" aria-label="Next picture">›</button>${roll}</div>`}
@@ -776,21 +773,9 @@ function libSync(kind,o,n){let cnt=0;const chg=[];const ok=t=>String(t||'').trim
   if(inf&&inf.def){const ot=inf.def.t||[];const src0=kind==='race'?o.n:`${o.n} (background)`,src1=kind==='race'?n.n:`${n.n} (background)`;
     for(const id of(inf.applied&&inf.applied.feats)||[]){const c=(ch.feats||[]).find(f=>f.id===id);if(!c)continue;const i=ot.findIndex(x=>x[0]===c.title);if(i<0||!n.t[i])continue;if(ok(c.text)===ok(ot[i][1])&&c.title===ot[i][0]){c.title=n.t[i][0];c.text=n.t[i][1]}if(c.source===src0)c.source=src1}
     inf.def=JSON.parse(JSON.stringify(n))}
-  ch.savedAt=Date.now();chg.push(ch)}if(cnt){persist();for(const ch of chg)if(col)col.doc('c_'+ch.id).set({state:JSON.stringify(ch),savedAt:ch.savedAt}).catch(cloudErr)}return cnt}
-// a removed library entry leaves a dated note so other devices remove it too
-const lkey=d=>d.k+'|'+String(d.n||'').toLowerCase();
-function libTomb(){R.libDel=R.libDel||{};const now=new Set();for(const k of LIBK)for(const d of(R.lib&&R.lib[k])||[])now.add(lkey(d));for(const x of R.libSeen||[])if(!now.has(x))R.libDel[x]=Date.now();for(const x of now)delete R.libDel[x];R.libSeen=[...now];const old=Date.now()-1000*60*60*24*180;for(const x in R.libDel)if(R.libDel[x]<old)delete R.libDel[x]}
-let metaT=null;const LIBW={};let LIBIDS=new Set();
-function saveMeta(){libTomb();R.metaT=Date.now();persist();if(!col)return;clearTimeout(metaT);metaT=setTimeout(cloudMeta,600)}
-addEventListener('pagehide',()=>{if(metaT&&col){clearTimeout(metaT);metaT=null;try{cloudMeta()}catch(e){}}});
-// the library goes to the cloud in chunks (one doc per ~150 KB per kind), only writing chunks that changed
-async function cloudMeta(){if(!col)return;const ids=new Set();try{
-  for(const k of LIBK){const a=(R.lib&&R.lib[k])||[];let ch=[],sz=0,n=0;const put=()=>{const id=`lib_${k}_${n++}`,j=JSON.stringify(ch);ids.add(id);if(LIBW[id]!==j){LIBW[id]=j;col.doc(id).set({k,items:j}).catch(e=>{delete LIBW[id];cloudErr(e)})}ch=[];sz=0};
-    for(const d of a){const j=JSON.stringify(d).length;if(ch.length&&sz+j>150000)put();ch.push(d);sz+=j}if(ch.length)put()}
-  for(const id of LIBIDS)if(!ids.has(id)){delete LIBW[id];col.doc(id).delete().catch(()=>{})}LIBIDS=ids;
-  await col.doc('meta').set({cur:R.cur,set:R.set||{},del:R.del||{},libDel:R.libDel||{},t:R.metaT||Date.now(),v:2})}catch(e){cloudErr(e)}}
-var BOOT;const BOOTED=new Promise(r=>BOOT=r);
-const LIBREADY=Promise.all([LIBDB.load(),BOOTED]).then(([v])=>{const leg=R.lib||{};if(v){R.lib=v.lib||{};R.libSeen=v.seen||R.libSeen;R.libDel=v.libDel||R.libDel;for(const k in leg)for(const d of leg[k]||[])if(!(R.lib[k]||[]).some(x=>x.n.toLowerCase()===d.n.toLowerCase()))(R.lib[k]=R.lib[k]||[]).push(d)}LIBDB.ready=LIBDB.ok;if(!R.libSeen)libTomb();persist();try{mergeLib();render()}catch(e){}});
+  ch.savedAt=Date.now();chg.push(ch)}if(cnt)persist();return cnt}
+function saveMeta(){persist()}
+const LIBREADY=LIBDB.load().then(v=>{if(v){const leg=R.lib||{};R.lib=v.lib||{};for(const k in leg)for(const d of leg[k]||[])if(!(R.lib[k]||[]).some(x=>x.n.toLowerCase()===d.n.toLowerCase()))(R.lib[k]=R.lib[k]||[]).push(d)}LIBDB.ready=LIBDB.ok;persist();try{mergeLib();render()}catch(e){}});
 function snap(k){const t=Date.now();if(k&&k===snapK&&t-snapT<1500){snapT=t;return}snapK=k||'';snapT=t;hist.push(JSON.stringify(S));if(hist.length>100)hist.shift();fut.length=0;unre()}
 function unre(){const u=document.getElementById('undob'),r=document.getElementById('redob');if(u)u.disabled=!hist.length;if(r)r.disabled=!fut.length}
 function restore(j){S=JSON.parse(j);R.chars[S.id]=S;save();render();unre()}
@@ -1161,6 +1146,7 @@ $('fpdf').addEventListener('change',async e=>{const f=e.target.files[0];e.target
 function fgrantM(id,suggest=false){const f=S.feats.find(f=>f.id===id);if(!f)return;const d=suggest?ResourceDetector.detect(f.title,f.text):null;const g=f.grant||(d&&d.resource)||{mt:'fixed',max:1,reset:'long'};openM(`<h3>Resource from ${esc(f.title||'this feature')}</h3><p class="note">The resource appears under Resources, and its ⓘ shows this feature's text.</p><label class="row" style="margin-top:10px;font-size:16px"><input type="checkbox" id="gon" style="width:auto" checked> This feature grants a resource</label><div class="fgrid"><label class="w">Resource name<input id="gnm" value="${esc(g.name||'')}" placeholder="${esc(f.title||'Name')}"></label>${usesFields(g)}</div><div class="row" style="margin-top:10px"><button class="go" data-a="fgrantok" data-k="${f.id}">Save</button></div>`)}
 let pendDel=null;
 function renderWho(){const cs=Object.values(R.chars).sort((a,b)=>(a.name||'').localeCompare(b.name||''));$('wholist').innerHTML=cs.map(c=>pendDel===c.id?`<div class="who-r del"><span style="flex:1;padding:6px 8px">Remove <b>${esc(c.name||'Unnamed')}</b>? This can't be undone.</span><button class="go" data-a="cdelyes" data-k="${esc(c.id)}">Remove</button><button data-a="cdelno">Cancel</button></div>`:`<div class="who-r${c.id===S.id?' cur':''}"><button class="who-n" data-a="pick" data-k="${esc(c.id)}"><b>${esc(c.name||'Unnamed')}${c.isSample?' (sample)':''}</b><span>${esc([c.race,c.sub,c.cls].filter(Boolean).join(' '))} · level ${c.level}</span></button><button class="ico" data-a="cdelask" data-k="${esc(c.id)}" aria-label="Remove ${esc(c.name||'character')}">✕</button></div>`).join('')+`<hr><button data-a="ccw">+ Character Creator</button><button data-a="new">+ New blank character</button>`}
+function saveFile(name,data,type='application/octet-stream'){const blob=data instanceof Blob?data:new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function showText(){openM(`<h3>Your character as text</h3><p class="note">Copy all of this and keep it somewhere safe. Load it again with “Paste character text”.</p><textarea id="packbox" style="width:100%;min-height:260px" readonly>${esc(pack(S))}</textarea>`);$('packbox').select()}
 
 document.addEventListener('click',async e=>{if(!e.target.closest('#savem'))$('menu').hidden=true;if(!e.target.closest('#whom')&&e.target.isConnected){$('wholist').hidden=true;$('whob').setAttribute('aria-expanded','false');pendDel=null}
@@ -1171,7 +1157,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('#savem'))$('me
   case'pick':$('wholist').hidden=true;$('whob').setAttribute('aria-expanded','false');if(k!==S.id)switchTo(k);break;
   case'cdelask':pendDel=k;renderWho();break;
   case'cdelno':pendDel=null;renderWho();break;
-  case'cdelyes':{const c=R.chars[k];delete R.chars[k];(R.del=R.del||{})[k]=Date.now();saveMeta();pendDel=null;if(col)col.doc('c_'+k).delete().catch(()=>{});if(!Object.keys(R.chars).length){const s=sample();R.chars[s.id]=s}if(k===S.id)switchTo(Object.keys(R.chars)[0]);else{persist();render()}renderWho();toast(`Removed ${c&&c.name||'character'}`,false);break}
+  case'cdelyes':{const c=R.chars[k];delete R.chars[k];saveMeta();pendDel=null;if(!Object.keys(R.chars).length){const s=sample();R.chars[s.id]=s}if(k===S.id)switchTo(Object.keys(R.chars)[0]);else{persist();render()}renderWho();toast(`Removed ${c&&c.name||'character'}`,false);break}
   case'subpick':{const p=b.nextElementSibling,open=p.hidden,i=b.dataset.i;document.querySelectorAll('.cfp').forEach(x=>x.hidden=true);if(!open)break;lvlData().then(D=>{p.innerHTML=subMenu(D,i);p.hidden=false;fitPop(p)});break}
   case'subset':{const i=b.dataset.i;document.querySelectorAll('.subp').forEach(x=>x.hidden=true);act(k?`Subclass set to ${k}`:'Subclass cleared',()=>{if(i!=null&&i!==''&&S.mc[+i])S.mc[+i].sub=k;else S.sub=k});break}
   case'cfm':{const p=$(k+'p'),open=p.hidden;document.querySelectorAll('.cfp').forEach(x=>x.hidden=true);p.hidden=!open;b.setAttribute('aria-expanded',String(open));fitPop(p);break}
@@ -1180,8 +1166,8 @@ document.addEventListener('click',async e=>{if(!e.target.closest('#savem'))$('me
   case'ccw':$('menu').hidden=true;ccOpen();break;
   case'dup':{const c=JSON.parse(JSON.stringify(S));c.id=nid();c.name=(c.name||'Character')+' (copy)';addChar(c,'Duplicated');break}
   case'del':openM(`<h3>Delete ${esc(S.name||'this character')}?</h3><p>This removes the character from this sheet. Save it to a file first if you might want it back.</p><div class="row"><button class="go" data-a="delyes">Delete</button><button data-a="close">Cancel</button></div>`);break;
-  case'delyes':{const id=S.id;delete R.chars[id];(R.del=R.del||{})[id]=Date.now();if(col)col.doc('c_'+id).delete().catch(()=>{});if(!Object.keys(R.chars).length){const s=sample();R.chars[s.id]=s}closeM();switchTo(Object.keys(R.chars)[0]);toast('Character deleted',false);break}
-  case'export':{const zp=picsOf().some(id=>PICM.has(id)),fn=((S.name||'character').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'character')+(zp?'.zip':'.json');if(downloads){try{await downloads.save({filename:fn,data:zp?packZip(S):pack(S)});toast('Saved '+fn,false)}catch(err){if(!err||err.code!=='declined')showText()}}else showText();break}
+  case'delyes':{const id=S.id;delete R.chars[id];if(!Object.keys(R.chars).length){const s=sample();R.chars[s.id]=s}closeM();switchTo(Object.keys(R.chars)[0]);toast('Character deleted',false);break}
+  case'export':{const zp=picsOf().some(id=>PICM.has(id)),fn=((S.name||'character').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'character')+(zp?'.zip':'.json');saveFile(fn,zp?packZip(S):pack(S),zp?'application/zip':'application/json');toast('Saved '+fn,false);break}
   case'copy':try{await navigator.clipboard.writeText(pack(S));toast('Character copied. Paste it anywhere to keep it.',false)}catch(err){showText()}break;
   case'importfile':$('fjson').click();break;
   case'importpdf':$('fpdf').click();break;
@@ -1247,9 +1233,9 @@ document.addEventListener('click',async e=>{if(!e.target.closest('#savem'))$('me
   case'srcren':srcView({ren:+k});break;
   case'srcrenok':{const o=SRCG[+k],v=$('srcnm').value.trim();for(const kd of LIBK)for(const d of(R.lib&&R.lib[kd])||[])if((d.src||'')===o){if(v)d.src=v;else delete d.src}srcRefresh();pdfMove(o,v);toast(v?`Renamed to ${v}.`:'Source name cleared.',false);break}
   case'srcshow':{const s=SRCG[+k];closeM();CQ={...CQ,src:['own:'+s],k:'all'};renderComp();break}
-  case'srcpack':{const s=SRCG[+k],fn=(s||'homebrew').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').toLowerCase()+'-pack.json',t=packOut(s);if(downloads){try{await downloads.save({filename:fn,data:t});toast('Saved '+fn,false)}catch(err){if(!err||err.code!=='declined')openM(`<h3>${esc(s||'Homebrew')} pack</h3><textarea style="width:100%;min-height:200px">${esc(t)}</textarea>`)}}else openM(`<h3>${esc(s||'Homebrew')} pack</h3><p class="note">Copy this and save it as a .json file.</p><textarea style="width:100%;min-height:200px">${esc(t)}</textarea>`);break}
+  case'srcpack':{const s=SRCG[+k],fn=(s||'homebrew').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').toLowerCase()+'-pack.json',t=packOut(s);saveFile(fn,t,'application/json');toast('Saved '+fn,false);break}
   case'srcdel':{const s=SRCG[+k],L=R.lib||{},gone={};let n=0;for(const kd of LIBK){const a=L[kd]||[];gone[kd]=a.filter(d=>(d.src||'')===s);n+=gone[kd].length;L[kd]=a.filter(d=>(d.src||'')!==s)}srcRefresh();toast(`Removed ${s||'unsourced entries'} (${n}). Characters keep what they added.`,true);LIBU=gone;setTimeout(()=>{if(LIBU!==gone&&!LIBK.some(kd=>((R.lib||{})[kd]||[]).some(d=>(d.src||'')===s)))pdfDel(s)},6500);break}
-  case'exportpack':{const fn='homebrew-pack.json',t=packOut();if(downloads){try{await downloads.save({filename:fn,data:t});toast('Saved '+fn,false)}catch(err){if(!err||err.code!=='declined')openM(`<h3>Your homebrew pack</h3><textarea style="width:100%;min-height:200px">${esc(t)}</textarea>`)}}else openM(`<h3>Your homebrew pack</h3><p class="note">Copy this and save it as a .json file.</p><textarea style="width:100%;min-height:200px">${esc(t)}</textarea>`);break}
+  case'exportpack':{const fn='homebrew-pack.json',t=packOut();saveFile(fn,t,'application/json');toast('Saved '+fn,false);break}
   case'scanok':scanOk();break;
   case'cshow':cShow(k);break;
   case'cadd':cAdd(k);break;
@@ -1378,25 +1364,6 @@ function route(){const t=(location.hash||'#character').slice(1);if(lastTab!==nul
 addEventListener('hashchange',route);route();
 render();
 Promise.all([DL.json('spells.json'),DL.json('spells24.json').catch(()=>[])]).then(([a,b])=>{const d=a.concat(b);SPL=d;SP=Object.fromEntries(d.map(s=>[s.n,s]));mergeLib();spellsOk();renderSpells();hits()}).catch(()=>{$('hits').innerHTML='<p class="note">The spell list could not load. Reload the page to try again.</p>'});
-
-(async()=>{await LIBREADY;try{if(!window.claude)return;claude.use('downloads').then(d=>{downloads=d}).catch(()=>{});const db=await claude.use('db'),user=await claude.use('user');if(!db||!user)return;const id=await user.id();const c=db.collection('data/users/'+id);PCOL=db.collection('data/users/'+id+'/pics/all');setTimeout(()=>{for(const ch of Object.values(R.chars))for(const pid of ch.pics||[])if(!String(pid).startsWith('data:')&&!(R.picUp||[]).includes(pid))picData(pid).then(d=>d&&picUp(pid,d))},3000);
-  let snap;try{snap=await Promise.race([c.get(),new Promise((_,j)=>setTimeout(()=>j('timeout'),10000))])}catch(e){stWarn('cloud','Couldn’t reach your saved data, so this device is working on its own copy for now. Reload to try again.');return}
-  let changed=false,meta=null;const rlib={},rd={};
-  for(const d of snap.docs){const v=d.data();if(d.id==='meta'){meta=v;continue}if(d.id.startsWith('lib_')){LIBIDS.add(d.id);LIBW[d.id]=v.items;try{for(const x of JSON.parse(v.items||'[]'))(rlib[x.k||v.k]=rlib[x.k||v.k]||[]).push(x)}catch(e){}continue}if(!v||!v.state)continue;let ch;try{ch=JSON.parse(v.state)}catch(e){continue}if(d.id==='sheet'){if(ch.isSample)continue;ch.id='v1'}rd[ch.id]=1;ch=norm(ch);const loc=R.chars[ch.id];if(!loc||(loc.savedAt||0)<(v.savedAt||0)){R.chars[ch.id]=ch;changed=true}}
-  if(meta&&meta.lib)for(const k in meta.lib)for(const x of meta.lib[k]||[])(rlib[k]=rlib[k]||[]).push(x);
-  // characters deleted on another device
-  R.del=R.del||{};for(const[i,t]of Object.entries((meta&&meta.del)||{}))R.del[i]=Math.max(R.del[i]||0,t);
-  for(const[i,t]of Object.entries(R.del)){const ch=R.chars[i];if(ch&&(ch.savedAt||0)<=t){delete R.chars[i];changed=true}else if(ch)delete R.del[i]}
-  // library: newest copy of each entry wins, removals spread by their date
-  R.lib=R.lib||{};R.libDel=R.libDel||{};for(const[x,t]of Object.entries((meta&&meta.libDel)||{}))R.libDel[x]=Math.max(R.libDel[x]||0,t);
-  for(const k in rlib){const L=R.lib[k]=R.lib[k]||[];for(const x of rlib[k]){if(!x||!x.n)continue;x.k=x.k||k;const i=L.findIndex(y=>y.n.toLowerCase()===x.n.toLowerCase());if(i<0)L.push(x);else if((x._t||0)>(L[i]._t||0))L[i]=x}}
-  for(const k in R.lib)R.lib[k]=R.lib[k].filter(d=>{const t=R.libDel[lkey({k,n:d.n})];return!(t&&(d._t||0)<=t)});
-  if(Object.keys(R.chars).length===0){const s0=sample();R.chars[s0.id]=s0}
-  if(changed&&R.chars.sample&&R.chars.sample.isSample&&Object.keys(R.chars).length>1)delete R.chars.sample;
-  col=c;const mNew=meta&&(meta.t||1)>=(R.metaT||0);if(mNew&&meta.set)R.set=meta.set;if(mNew&&meta.cur&&R.chars[meta.cur])R.cur=meta.cur;if(mNew&&meta.t)R.metaT=meta.t;if(!R.chars[R.cur])R.cur=Object.keys(R.chars)[0];S=R.chars[R.cur];mergeLib();render();
-  for(const ch of Object.values(R.chars)){if(ch.isSample||!ch.savedAt||rd[ch.id])continue;col.doc('c_'+ch.id).set({state:JSON.stringify(ch),savedAt:ch.savedAt}).catch(cloudErr)}
-  for(const i in R.del)if(rd[i])col.doc('c_'+i).delete().catch(()=>{});
-  saveMeta()}catch(e){console.error(e)}})();
 
 const SKD={Acrobatics:'Keeping your balance, tumbling, staying on your feet.','Animal Handling':'Calming, controlling or reading an animal.',Arcana:'Knowing about magic, spells, magic items and the planes.',Athletics:'Climbing, jumping, swimming, grappling and shoving.',Deception:'Lying convincingly or hiding the truth.',History:'Recalling past events, kingdoms, wars and legends.',Insight:'Reading someone: are they lying, what do they want?',Intimidation:'Getting your way through threats or force of presence.',Investigation:'Searching for clues and working out how things fit together.',Medicine:'Stabilizing a dying friend or diagnosing an illness.',Nature:'Knowing about terrain, plants, animals and weather.',Perception:'Noticing things with your senses: spotting, hearing.',Performance:'Entertaining with music, dance, acting or storytelling.',Persuasion:'Convincing someone with tact, charm or good faith.',Religion:'Knowing about gods, rites, holy symbols and cults.','Sleight of Hand':'Picking pockets, palming objects, quick hand tricks.',Stealth:'Sneaking and hiding without being noticed.',Survival:'Tracking, hunting, finding your way and reading the wild.'};
 const ABD={str:'Physical power. Used for Athletics, Strength saves and most melee weapon attacks.',dex:'Agility and reflexes. Used for AC, Initiative, finesse and ranged weapons, Stealth and Acrobatics.',con:'Health and stamina. Adds to your hit points every level and to Concentration checks.',int:'Memory and reasoning. Used for knowledge skills like Arcana and History.',wis:'Awareness and intuition. Used for Perception, Insight and many saves against mind magic.',cha:'Force of personality. Used for social skills, and is the casting stat for sorcerers, bards, warlocks and paladins.'};
@@ -1917,7 +1884,7 @@ const end=()=>{if(!dr)return;const d=dr;dr=null;d.row.classList.remove('dragging
 document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end)})();
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.drag')){e.stopImmediatePropagation();e.preventDefault()}},true);
 
-function libPut(d,quiet){R.lib=R.lib||{};const L=R.lib[d.k]=R.lib[d.k]||[];const c=JSON.parse(JSON.stringify(d));delete c.on;delete c.own;c.custom=1;if(!quiet||!c._t)c._t=Date.now();if(R.libDel)delete R.libDel[lkey(c)];const i=L.findIndex(x=>x.n.toLowerCase()===c.n.toLowerCase());if(i>=0)L[i]=c;else L.push(c);if(!quiet)saveMeta();else persist()}
+function libPut(d,quiet){R.lib=R.lib||{};const L=R.lib[d.k]=R.lib[d.k]||[];const c=JSON.parse(JSON.stringify(d));delete c.on;delete c.own;c.custom=1;if(!quiet||!c._t)c._t=Date.now();const i=L.findIndex(x=>x.n.toLowerCase()===c.n.toLowerCase());if(i>=0)L[i]=c;else L.push(c);if(!quiet)saveMeta();else persist()}
 for(const ch of Object.values(R.chars))for(const inf of[ch.raceInfo,ch.bgInfo])if(inf&&inf.def&&inf.def.custom&&inf.def.n&&!(R.lib&&(R.lib[inf.def.k]||[]).some(x=>x.n.toLowerCase()===inf.def.n.toLowerCase())))libPut(inf.def,true);
 
 let SCAN=null;
@@ -2091,7 +2058,7 @@ function ceOk(){const x=ceRead();if(!x.n){toast('Give it a name first.',false);$
 function ceUse(){const x=ceRead();if(ceOk()===false)return;if(x.k==='class'){act(`Class set to ${x.n}: saves, hit die and spellcasting updated`,()=>applyClass(x.n))}else act(`Subclass set to ${x.n}`,()=>{S.sub=x.n;if(x.cls&&S.cls!==x.cls&&(CL[x.cls]||myCls(x.cls)))applyClass(x.cls)})}
 for(const k of['cpLines','doCast','tags','howSpell']){const f=window[k];if(typeof f==='function')window[k]=(sp,...a)=>withAb(sp,()=>f(sp,...a))}
 {const f=castPanel;castPanel=n=>withAb(spell(n),()=>f(n))}
-try{BOOT()}catch(e){}
+
 
 // Offline support: service workers require HTTPS (or localhost). The app remains usable
 // without one when served locally, but won't be installable/offline-cached automatically.
