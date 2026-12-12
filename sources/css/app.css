@@ -30,7 +30,8 @@ select{background:var(--paper)}
 .burger{width:42px;height:38px;padding:0;font-size:23px;line-height:1}
 #menu{width:min(360px,calc(100vw - 16px));max-height:calc(100vh - 64px);overflow:auto;overscroll-behavior:contain}
 #menu>button{white-space:normal;min-height:36px}
-.menuchars{display:grid;gap:4px;padding:4px}.menuchars>b{font:700 14px "Alegreya Sans SC",sans-serif;letter-spacing:.04em}
+.menuchars{display:grid;gap:4px;padding:4px}.menuchars>b{font:700 14px "Alegreya Sans SC",sans-serif;letter-spacing:.04em;display:flex;justify-content:space-between}.menuchars>b span{font:500 12px system-ui;color:var(--mute)}#whofilter{font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:6px}.who-r[hidden],#whoempty[hidden]{display:none!important}
+.menu-group{display:grid;gap:2px;padding:6px 4px;border-top:1px solid var(--line)}.menu-group>b{font:700 12px "Alegreya Sans SC",sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);padding:2px 6px 3px}.menu-group button,.menu-group .menu-settings{min-height:34px}
 #wholist{display:grid;gap:2px;max-height:38vh;overflow:auto}
 .menu-settings{display:block;padding:7px 9px;border-radius:6px;text-decoration:none;color:var(--ink);font-weight:600}.menu-settings:hover{background:var(--soft)}.menu-settings[aria-current]{background:var(--ink);color:var(--paper)}
 .unre{display:flex;gap:4px;padding:4px 2px}.unre button{width:36px;padding:0;font-size:18px;line-height:1}

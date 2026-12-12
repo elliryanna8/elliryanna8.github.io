@@ -20,24 +20,27 @@
   <button class="go" data-a="long">Long rest</button>
   <div class="menu" id="savem"><button class="burger" id="menub" data-a="menu" aria-label="Open menu" title="Menu" aria-haspopup="true" aria-expanded="false">☰</button>
     <div id="menu" hidden>
-      <div class="menuchars" id="whom"><b>Characters</b><div id="wholist"></div></div>
-      <hr>
-      <button data-a="ccw">Character Creator…</button>
-      <button data-a="new">New blank character</button>
-      <button data-a="dup">Duplicate this character</button>
-      <hr>
-      <button data-a="export">Save to a file (.json, or .zip with pictures)</button>
-      <button data-a="backupall">Export local backup…</button>
-      <button data-a="copy">Copy as text</button>
-      <hr>
-      <button data-a="importfile">Load from a file (.json or .zip)</button>
-      <button data-a="restoreall">Restore from backup (.zip)</button>
-      <button data-a="importpdf">Import a filled PDF sheet</button>
-      <button data-a="importbook">Import homebrew (book PDF or pack)</button>
-      <button data-a="exportpack">Save your homebrew as a pack</button>
-      <button data-a="paste">Paste character text</button>
-      <hr>
-      <button data-a="del">Delete this character</button>
+      <div class="menuchars" id="whom"><b>Characters <span id="whocount"></span></b><input id="whofilter" type="search" placeholder="Find a character…" aria-label="Find a character" title="Filter the character list by name, class, race or level"><div id="wholist"></div><p class="note" id="whoempty" hidden>No matching characters.</p></div>
+      <div class="menu-group"><b>Manage characters</b>
+        <button data-a="ccw" title="Build a character step by step">Create with Character Creator…</button>
+        <button data-a="new" title="Start with an empty character sheet">Create a blank character</button>
+        <button data-a="dup" title="Make a separate copy of the character you’re viewing">Duplicate this character</button>
+        <button data-a="del" title="Permanently remove the character you’re viewing">Delete this character…</button>
+      </div>
+      <div class="menu-group"><b>Character files</b>
+        <button data-a="export" title="Download only this character as JSON, or ZIP if it has pictures">Save this character to a file…</button>
+        <button data-a="importfile" title="Add a character saved as JSON or ZIP">Load a character file…</button>
+        <button data-a="importpdf" title="Read a fillable character sheet PDF and add it as a character">Import a filled character sheet PDF…</button>
+        <button data-a="paste" title="Load character data copied as text">Paste character text…</button>
+        <button data-a="copy" title="Copy this character as portable text">Copy this character as text</button>
+        <button data-a="backupall" title="Download all characters and settings in one backup ZIP">Back up all characters and settings…</button>
+        <button data-a="restoreall" title="Restore or merge characters and settings from a backup ZIP">Restore a full backup…</button>
+      </div>
+      <div class="menu-group"><b>Homebrew content</b>
+        <button data-a="importbook" title="Import homebrew entries from a book PDF or a compatible JSON pack">Import homebrew from a book or pack…</button>
+        <button data-a="exportpack" title="Download your homebrew content as a pack to reuse or share">Save homebrew as a pack…</button>
+        <a class="menu-settings" href="#compendium" data-tab="compendium" title="Browse built-in and imported spells, monsters, items and more">Browse the compendium</a>
+      </div>
       <hr>
       <a class="menu-settings" href="#settings" data-tab="settings">Settings</a>
     </div>
