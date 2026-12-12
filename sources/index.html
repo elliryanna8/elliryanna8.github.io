@@ -1207,7 +1207,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('#savem')){$('m
   case'impcur':IMPNEXT=null;closeM();if(IMP){IMP.min=0;if(IMP.reading||IMP.choose||IMP.ocrAsk)bkOpen();else scanReview()}break;
   case'impswap':{const f=IMPNEXT;IMPNEXT=null;pgClose();if(IMP)IMP.cancel=1;IMP=null;SCAN=null;impChip();closeM();if(f)loadBook0(f);break}
   case'impnx':IMPNEXT=null;closeM();break;
-  case'impocr':{const c=IMP&&IMP.choose;if(!c)break;delete IMP.choose;IMP.ocrAsk={from:1,to:c.n,n:c.n,PB:c.PB,fn:c.fn,title:c.title,noText:c.cpp<20};IMP.t='choose pages to read';ocrAskOpen();break}
+  case'impocr':{const c=IMP&&IMP.choose;if(!c)break;scanRangeRead();const r=c.range||{from:1,to:c.n};delete IMP.choose;IMP.ocrAsk={from:r.from,to:r.to,n:c.n,PB:c.PB,fn:c.fn,title:c.title,noText:c.cpp<20,rangeDetected:!!r.detected};IMP.t='choose pages to read';ocrAskOpen();break}
   case'chroll':{if(!ST('dice'))break;const bx=[...document.querySelectorAll(`#mb [data-rbcs^="${k}:"]`)];bx.forEach(c=>c.checked=false);const n=Math.min(CHN[k][2],bx.length),pick=new Set();while(pick.size<n)pick.add(Math.floor(Math.random()*bx.length));pick.forEach(i=>bx[i].checked=true);break}
   case'pgopen':if(IMP)IMP.pgOff=0;pgOpen(+k);break;
   case'pgtog':if($('pgv')&&PGV&&PGV.p===+k){pgClose();if(IMP)IMP.pgOff=1}else{if(IMP)IMP.pgOff=0;pgOpen(+k)}break;
