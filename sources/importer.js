@@ -8,6 +8,11 @@ const OCR=(()=>{let V=null,TOT=1,D=new Map();const C=new Map();
     try{walk(SPL.filter(s=>!s.lib))}catch(e){}
     for(const k of['monster','item','magicitem','feat','condition','class'])try{walk(await DL.load(k))}catch(e){}
     for(const w of['a','i','you','your','yours','the','of','to','and','or','in','on','at','by','for','with','as','is','it','be','an','if','so','no','up','we','us','he','she','they','them','their','this','that','these','those'])M.set(w,(M.get(w)||0)+50);
+    for(const w of['born','was','were','are','has','have','had','not','but','from','into','which','while','would','can','must','each','its','also','when','where','then','than','there','who','been','being'])if((M.get(w)||0)<5)M.set(w,5);
+    // the bundled text has its own typos ("thecreature", "savingthrow", "tbe"); words like that must not count as real words
+    const FW=new Set(['the','your','you','and','from','while','that','this','which','would','has','must','can','into','where','with','each','its']),PFX=/^(in|un|re|dis|else|any|some|no|every|with)$/;
+    for(const[w,n]of[...M])if(n<=2){let bad=false;if(w.length>=7)for(let i=2;i<=w.length-2&&!bad;i++){const a=w.slice(0,i),b=w.slice(i),ca=M.get(a)||0,cb=M.get(b)||0;if(!PFX.test(a)&&ca>=20&&cb>=20&&(FW.has(a)||FW.has(b)||(n<=1&&ca>=500&&cb>=500)))bad=true}
+      if(!bad)for(const x of variants(w))if((M.get(x)||0)>=3000){bad=true;break}if(bad)M.delete(w)}
     V=M;TOT=[...M.values()].reduce((a,b)=>a+b,0);return V}
   function variants(w){const o=new Set();for(const[a,b]of SUB){let i=w.indexOf(a);while(i>=0){o.add(w.slice(0,i)+b+w.slice(i+a.length));i=w.indexOf(a,i+1)}}return o}
   function fix1(w){if(V.has(w))return w;if(C.has(w))return C.get(w);let best=null,bf=0;const v1=variants(w);
@@ -17,23 +22,27 @@ const OCR=(()=>{let V=null,TOT=1,D=new Map();const C=new Map();
   function seg(w){const n=w.length,B=new Array(n+1).fill(null);B[0]={s:0,p:[]};
     for(let i=1;i<=n;i++)for(let j=Math.max(0,i-18);j<i;j++){if(!B[j])continue;const p=w.slice(j,i);if(p.length===1&&p!=='a'&&p!=='i')continue;let f=V.has(p)?p:null,pen=0;if(!f&&p.length>=4){const x=fix1(p);if(x&&V.has(x)){f=x;pen=3}}if(!f)continue;const sc=B[j].s+Math.log(V.get(f)/TOT)-pen-1;if(!B[i]||sc>B[i].s)B[i]={s:sc,p:[...B[j].p,f]}}
     return B[n]&&B[n].p.length>1&&B[n].p.length<=5?B[n].p:null}
+  const SMALL=new Set(['the','a','an','your','you','if','when','at','as','on','in','of','to','this','that','each','it','its','for','with','and','or']);
   const caseLike=(orig,r)=>orig.length>1&&orig===orig.toUpperCase()&&/[A-Z]/.test(orig)?r.toUpperCase():/^[A-Z]/.test(orig)?r[0].toUpperCase()+r.slice(1):r;
   function word(t){const lw=t.toLowerCase();if(V.has(lw))return t;const k='w:'+t;if(C.has(k))return C.get(k);let r=null;
     const dn=D.get(lw)||0;let kv=false;if(dn>=3){for(const x of variants(lw))if(V.has(x)&&V.get(x)>dn){kv=true;break}if(!kv){C.set(k,t);return t}}
-    if(lw.length>=4&&/[a-z][A-Z]/.test(t)){const parts=t.split(/(?<=[a-z])(?=[A-Z])/).map(word);r=parts.join(' ')}
-    if(!r){const s=lw.length>=4?seg(lw):null;if(s){let pos=0;r=s.map(p=>{const o=t.slice(pos,pos+p.length);pos+=p.length;return o.toLowerCase()===p?o:caseLike(o,p)}).join(' ')}}
+    if(lw.length>=4&&/[a-z][A-Z]/.test(t)&&!/^(?:Mc|Mac|De|Di|Da|Du|La|Le|Van|Von|O)[A-Z]/.test(t)){const parts=t.split(/(?<=[a-z])(?=[A-Z])/).map(word);r=parts.join(' ')}
+    if(!r){let s=lw.length>=4?seg(lw):null;if(s&&/^[A-Z][a-z]/.test(t)&&!SMALL.has(s[0]))s=null;if(s){let pos=0;r=s.map(p=>{const o=t.slice(pos,pos+p.length);pos+=p.length;return o.toLowerCase()===p?o:caseLike(o,p)}).join(' ')}}
     if(!r){const f=fix1(lw);if(f&&f!==lw)r=caseLike(t,f)}
     r=r||t;C.set(k,r);return r}
   function line(s){s=pre(s);return words(s)}
-  function pre(s){return s.replace(/\b(\d{1,2})[1lI]h(?=\s*-?\s*le[vy]e)/g,'$1th').replace(/\bA[IlL1]\s+(?=\d{1,2}(?:st|nd|rd|th)\b)/g,'At ').replace(/(\d(?:st|nd|rd|th))(?=le[vy]e)/g,'$1 ').replace(/\ble[vy]e[iI1!](?=[\s.,;:]|$)/g,'level').replace(/\bleve [Il!]\b/g,'level').replace(/\bleve Is\b/g,'levels').replace(/\b(?:let|lst|Ist|1 st)(?=[ .-]?level)/g,'1st').replace(/\b([\dIlOS]{1,2})(st|nd|rd|th)\b/g,(m,a,b)=>{if(/^\d+$/.test(a))return m;const n=parseInt(a.replace(/[Il]/g,'1').replace(/O/g,'0').replace(/S/g,'5'));return n>=1&&n<=20?n+b:m}).replace(/\bU([il])[!t]\b/g,'Hit').replace(/\bUigher\b/g,'Higher').replace(/\bleve [Il!]\b/g,'level').replace(/\bAbi\w{1,3}ty Sc\w{2}e In\w{2,4}ase/gi,'Ability Score Increase').replace(/\b(by|increases? by|increase by) I\b/g,'$1 1').replace(/\b[lI](st|d\d+)\b/g,'1$1').replace(/([A-Za-z])1(?=[a-z])/g,'$1l').replace(/\b1(?=[a-z]{2})(?!st\b)/g,'l').replace(/([a-z])0(?=[a-z])/g,'$1o').replace(/\b0&0\b|\bO&O\b/g,'D&D').replace(/\b(\d+)d[lI](\d)/g,'$1d1$2').replace(/\bI(?= (?:action|bonus action|reaction|minute|hour|round|day|mile|foot|inch|turn|week|year)s?\b)/g,'1').replace(/\b([A-Za-z]+)(\d+)\b/g,(m,a,b)=>V&&a.length>1&&V.has(a.toLowerCase())?a+' '+b:m).replace(/\b(\d)([a-z]{3,})\b/g,(m,a,b)=>V&&V.has(b)?a+' '+b:m)}
+  function pre(s){return s.replace(/\b(\d{1,2})d([\dlIOo]{1,2})\b/g,(m,a,b)=>{const n=b.replace(/[lI]/g,'1').replace(/[Oo]/g,'0');return/^(4|6|8|10|12|20|100)$/.test(n)?a+'d'+n:m}).replace(/\b(\d{1,2})[1lI]h(?=\s*-?\s*le[vy]e)/g,(m,a)=>a==='1'?'11th':/[23]$/.test(a)&&!/1[23]$/.test(a)?m:a+'th').replace(/\bA[IlL1]\s+(?=\d{1,2}(?:st|nd|rd|th)\b)/g,'At ').replace(/(\d(?:st|nd|rd|th))(?=le[vy]e)/g,'$1 ').replace(/\ble[vy]e[iI1!](?=[\s.,;:]|$)/g,'level').replace(/\bleve [Il!]\b/g,'level').replace(/\bleve Is\b/g,'levels').replace(/\b(?:let|lst|Ist|1 st)(?=[ .-]?level)/g,'1st').replace(/\b([\dIlOS]{1,2})(st|nd|rd|th)\b/g,(m,a,b)=>{if(/^\d+$/.test(a))return m;const n=parseInt(a.replace(/[Il]/g,'1').replace(/O/g,'0').replace(/S/g,'5'));return n>=1&&n<=20?n+b:m}).replace(/\bU(?:[il1][!t]|!t)(?=[\s:]|$)/g,'Hit').replace(/\bUigher\b/g,'Higher').replace(/\bleve [Il!]\b/g,'level').replace(/\bAbi\w{1,3}ty Sc\w{2}e [Il1]n\w{2,4}ase/gi,'Ability Score Increase').replace(/\b(by|increases? by|increase by) I\b/g,'$1 1').replace(/\b[lI](st|d\d+)\b/g,'1$1').replace(/([A-Za-z])1(?=[a-z])/g,'$1l').replace(/\b1(?=[a-z]{2})(?!(?:st|nd|rd|th)\b)/g,'l').replace(/([a-z])0(?=[a-z])/g,'$1o').replace(/\b0&0\b|\bO&O\b/g,'D&D').replace(/\b(\d+)d[lI](\d)/g,'$1d1$2').replace(/\bI(?= (?:action|bonus action|reaction|minute|hour|round|day|mile|foot|inch|turn|week|year)s?\b)/g,'1').replace(/\b([A-Za-z]+)(\d+)\b/g,(m,a,b)=>V&&a.length>1&&V.has(a.toLowerCase())?a+' '+b:m).replace(/\b(\d)([a-z]{3,})\b/g,(m,a,b)=>V&&V.has(b)?a+' '+b:m)}
   function words(s){return s.replace(/[A-Za-z][A-Za-z']*/g,m=>{if(m.length<2)return m;const ap=m.match(/^(.*?)('[a-z]+)$/);if(ap)return word(ap[1])+ap[2];return word(m)})}
   // decide whether a document looks OCR'd and remember its own word counts
   function learn(texts){D=new Map();C.clear();let n=0,bad=0;for(const t of texts){const m=t.toLowerCase().match(/[a-z]+/g);if(!m)continue;for(const w of m){D.set(w,(D.get(w)||0)+1)}}
     for(const t of texts){const m=t.toLowerCase().match(/[a-z]{3,}/g);if(!m)continue;for(const w of m){n++;if(!V.has(w)){for(const x of variants(w))if(V.has(x)){bad++;break}}}}
     return n?bad/n:0}
   function join(a,b){const m=a.match(/([A-Za-z]+)$/),k=b.match(/^([a-z]+)/);if(m&&k&&V&&!V.has(m[1].toLowerCase())&&!V.has(k[1])&&V.has((m[1]+k[1]).toLowerCase()))return a+b;return a+' '+b}
-  return{vocab,learn,line,pre,join,has:w=>!!V&&V.has(w),cnt:w=>D.get(w)||0,fix:w=>{if(!V)return null;const f=fix1(w.toLowerCase());return f?caseLike(w,f):null},known:w=>!!V&&(V.has(w)||(D.get(w)||0)>=2)}})();
-function fragFix(t){const w=t.split(' ');for(let i=0;i<w.length-1;i++){const a=w[i],b=w[i+1];if(!/^[A-Za-z]{2,}$/.test(a)||!/^[A-Za-z]{2,}$/.test(b))continue;const m=(a+b).toLowerCase();if(OCR.known(m)&&(!OCR.has(a.toLowerCase())||!OCR.has(b.toLowerCase())||/^(ing|ion|ions|ed|er|ers|ly|age|ness|ment)$/i.test(b))){w.splice(i,2,a+b.toLowerCase());i--}}for(let i=1;i<w.length;i++){if(/^[A-Za-z]$/.test(w[i])&&!/^(a|A|I)$/.test(w[i])&&/[A-Za-z]$/.test(w[i-1])&&OCR.known((w[i-1]+w[i]).toLowerCase())){w.splice(i-1,2,w[i-1]+w[i].toLowerCase());i--}}for(let i=0;i<w.length-1;i++){if(/^[A-Za-z]$/.test(w[i])&&!/^(a|A|I)$/.test(w[i])&&/^[A-Za-z]/.test(w[i+1])){const m=(w[i]+w[i+1]);if(OCR.known(m.toLowerCase())){w.splice(i,2,w[i]+w[i+1].toLowerCase());i--}}}return w.join(' ')}
+  return{vocab,learn,line,pre,join,seg:w=>V?seg(String(w).toLowerCase()):null,vc:w=>V&&V.get(w)||0,has:w=>!!V&&V.has(w),cnt:w=>D.get(w)||0,fix:w=>{if(!V)return null;const f=fix1(w.toLowerCase());return f?caseLike(w,f):null},known:w=>!!V&&(V.has(w)||(D.get(w)||0)>=2)}})();
+function fragFix(t){t=t.replace(/\b([A-Za-z]+)- ([A-Za-z]+)/g,'$1-$2');const w=t.split(' ');const SUF=/^(ing|ion|ions|ed|er|ers|ly|age|ness|ment)$/i;
+  for(let i=0;i<w.length-1;i++){for(let k=Math.min(4,w.length-i);k>=2;k--){const ps=w.slice(i,i+k),la=ps[k-1].match(/^([A-Za-z]{2,})([,.;:!?)]*)$/);if(!la||!ps.slice(0,-1).every(x=>/^[A-Za-z]{2,}$/.test(x)))continue;
+    const core=[...ps.slice(0,-1),la[1]],lo=core.map(x=>x.toLowerCase()),m=lo.join('');if(!OCR.known(m))continue;
+    if(lo.some(x=>!OCR.has(x))||SUF.test(lo[k-1])||(k===2&&OCR.vc(m)>=5&&OCR.vc(m)>=OCR.vc(lo[1]))){w.splice(i,k,core[0]+lo.slice(1).join('')+la[2]);i--;break}}}for(let i=1;i<w.length;i++){if(/^[A-Za-z]$/.test(w[i])&&!/^(a|A|I)$/.test(w[i])&&/[A-Za-z]$/.test(w[i-1])&&OCR.known((w[i-1]+w[i]).toLowerCase())){w.splice(i-1,2,w[i-1]+w[i].toLowerCase());i--}}for(let i=0;i<w.length-1;i++){if(/^[A-Za-z]$/.test(w[i])&&!/^(a|A|I)$/.test(w[i])&&/^[A-Za-z]/.test(w[i+1])){const m=(w[i]+w[i+1]);if(OCR.known(m.toLowerCase())){w.splice(i,2,w[i]+w[i+1].toLowerCase());i--}}}return w.join(' ')}
 function nmFix(t){const o=t;t=fragFix(t);t=t.replace(/\b(of|the|and)([a-z]{3,})\b/gi,(m,a,b)=>OCR.has(m.toLowerCase())||!OCR.known(b.toLowerCase())?m:a+' '+b);
   t=t.replace(/\b([A-Za-z]{2,}) ([A-Za-z])\b/g,(m,a,b)=>/^(a|i)$/i.test(b)||OCR.known(a.toLowerCase())||!OCR.known((a+b).toLowerCase())?m:a+b.toLowerCase());
   t=t.replace(/^([^()]+?) \(([^()]*) \(([^()]+)\)\)$/,(m,a,b,c)=>b.toLowerCase().includes(a.toLowerCase())?a+' ('+c+')':m);
@@ -55,7 +64,15 @@ async function bookParas(buf,onp,opt){const lib=await loadPdf();const doc=await 
   lines.forEach(l=>{l.t=l.t.replace(/\s+/g,' ').trim();if(!l.z)l.z=body});
   // scanned (OCR) books: repair common misreads using the SRD text as a dictionary
   window.__dbgLines=lines.map(l=>({t:l.t,y:l.y,z:l.z,col:l.col,pn:l.pn}));
-  await OCR.vocab();const bad=OCR.learn(lines.map(l=>l.t));const ocr=bad>0.01;if(onp)onp(doc.numPages,doc.numPages,ocr);
+  await OCR.vocab();
+  // a word split at a line end ("spell-"/"casting", soft hyphen, "Half-"/"Elf", "1st-"/"level") is rejoined on the first line
+  const hyJoin=(a,h,b)=>h==='\u00ad'?a+b:/\d/.test(a)||/^[A-Z]/.test(b)?a+'-'+b:OCR.has((a+b).toLowerCase())?a+b:OCR.has(a.toLowerCase())&&OCR.has(b)?a+'-'+b:a+b;
+  const skipL=l=>!l.t||(l.H&&l.t.length<70&&(l.y<l.H*0.05||l.y>l.H*0.95))||/^\d{1,3}$/.test(l.t);
+  for(let i=0;i<lines.length;i++){const a=lines[i];if(skipL(a))continue;const m=a.t.match(/(?:^|\s)([A-Za-z0-9]*[A-Za-z])([-\u00ad\u2010\u2011])$/)||a.t.match(/(?:^|\s)(\d+(?:st|nd|rd|th)?)(-)$/);if(!m)continue;let j=i+1;while(j<lines.length&&skipL(lines[j]))j++;const b=lines[j];if(!b||Math.abs(b.z-a.z)>0.6)continue;
+    const k=b.t.match(/^([A-Za-z]+)([^\sA-Za-z]*)(?:\s+|$)/);if(!k)continue;const pre=a.t.slice(0,a.t.length-m[1].length-1);
+    if(/^[A-Z]/.test(k[1])&&a.z>body*1.08){a.t=pre+m[1]+'-'+b.t;b.t='';continue}
+    a.t=pre+hyJoin(m[1],m[2],k[1])+k[2];b.t=b.t.slice(k[0].length).trim()}
+  const bad=OCR.learn(lines.map(l=>l.t));const ocr=bad>0.01;if(onp)onp(doc.numPages,doc.numPages,ocr);
   if(ocr)for(const l of lines)l.t=OCR.line(l.t);
   const rk=t=>t.replace(/^\d+(?:\s+\|?\s*|\s*\|\s*)|(?:\s*\|?\s+|\s*\|\s*)\d+$/g,'').trim();const seen={};lines.forEach(l=>{(seen[rk(l.t)]=seen[rk(l.t)]||new Set()).add(l.pn)});
   const junk=t=>{const w=t.split(' ');return w.filter(x=>x.replace(/[^A-Za-z]/g,'').length<=1).length*2>w.length||!/[A-Za-z]{3,}/.test(t)||t.replace(/[^A-Za-z]/g,'').length<t.length*0.5};
@@ -66,14 +83,14 @@ async function bookParas(buf,onp,opt){const lib=await loadPdf();const doc=await 
   const caps=l=>{const a=letters(l.t);return a.length>=3&&a===a.toUpperCase()&&l.t.length<=60&&!/[.,;]$/.test(l.t)&&l.z>=body*0.65&&!/^\d/.test(l.t)&&!/^(STR|DEX|CON|INT|WIS|CHA)\b/.test(l.t)};
   const isH=l=>!(opt&&opt.ocr&&(/^\d+ |,/.test(l.t)))&&(caps(l)||(l.z>body*1.08&&l.t.length>2&&l.t.length<70&&/^[A-Z0-9]/.test(l.t)&&letters(l.t).length>=3&&!/[.,;]$/.test(l.t)));
   const lead=l=>{let t='';for(const i of l.items){if(i.f===bf&&Math.abs(i.z-body)<0.6)break;t+=i.s}t=t.trim();if(t.length>1&&t.length<50&&/[.:]$/.test(t))return true;const f0=l.items.find(i=>i.s.trim());return!!(f0&&f0.f!==bf&&/^[A-Z][\w'’-]*(?: [A-Za-z][\w'’()-]*){0,5}[.:](?:\s|$)/.test(l.t))};
-  const FLD=/^(Casting Time|Range|Components?|Duration|Skill Proficiencies|Tool Proficiencies|Languages|Equipment|Feat|Feature|Ability Scores|Creature Type|Size|Speed|Hit Dice|Hit Point Die|Hit Points at 1st Level|Hit Points at Higher Levels|Armor|Weapons|Tools|Saving Throws|Skills|Prerequisite)\s*:/i;
+  const FLD=/^(Casting Time|Range|Components?|Duration|Skill Proficiencies|Tool Proficiencies|Languages|Equipment|Feat|Feature|Ability Scores|Creature Type|Size|Speed|Hit Dice|Hit Point Die|Hit Points at 1st Level|Hit Points at Higher Levels|Armor|Weapons|Tools|Saving Throws|Skills|Prerequisite|Cost|Weight)\s*:/i;
   const paras=[];let P=null,prev=null;
   for(const l of keep){const h=isH(l);if(h)l.t=fragFix(caps(l)||(()=>{const a=letters(l.t);return a.length>=4&&a.replace(/[^A-Z]/g,'').length>=a.length*0.6})()?titleCase(l.t):l.t).replace(/(\w)- (\w)/g,'$1-$2');let brk=!P||h||P.h||lead(l)||FLD.test(l.t);
-    if(!brk&&P.fld&&/^[A-Z]/.test(l.t))brk=true;
+    if(!brk&&P.fld&&/^[A-Z]/.test(l.t)&&!/(?:,|\b(?:and|or|of|the|a|an|to|for|with|from))$/i.test(P.t))brk=true;
     if(!brk&&prev&&prev.pn===l.pn&&prev.col===l.col&&prev.y-l.y>Math.max(prev.z,body)*1.9)brk=true;
     if(brk){P={t:l.t,h,z:l.z,pn:l.pn,fld:FLD.test(l.t)};if(h){const fl={};for(const i of l.items){const n=i.s.replace(/\s/g,'').length;fl[i.f]=(fl[i.f]||0)+n}P.f=(Object.entries(fl).sort((a,b)=>b[1]-a[1])[0]||[''])[0];P.cp=caps(l)?1:0;P.y=Math.round(l.y);P.H=l.H;P.col=l.col}paras.push(P)}else{P.t=/[a-z]-$/.test(P.t)&&/^[a-z]/.test(l.t)?P.t.slice(0,-1)+l.t:ocr?OCR.join(P.t,l.t):P.t+' '+l.t}prev=l}
   // merge a heading split over two lines (same size, consecutive)
-  for(let i=paras.length-1;i>0;i--){const a=paras[i-1],b=paras[i];if(a.h&&b.h&&a.pn===b.pn&&Math.abs(a.z-b.z)<0.3&&a.t.length+b.t.length<50&&/^[a-z(]|^(of|the|and)\b/i.test(b.t)&&!/^(Level \d|\d)/.test(b.t)){a.t=a.t+' '+b.t;paras.splice(i,1)}}
+  for(let i=paras.length-1;i>0;i--){const a=paras[i-1],b=paras[i];if(a.h&&b.h&&a.pn===b.pn&&Math.abs(a.z-b.z)<0.3&&a.t.length+b.t.length<50&&(/^[a-z(]|^(of|the|and)\b/i.test(b.t)||/\b(of|the|and|a|an|to|for|in|with|from)$/i.test(a.t)||/[A-Za-z]-$/.test(a.t))&&!/^(Level \d|\d)/.test(b.t)){a.t=/-$/.test(a.t)?a.t+b.t:a.t+' '+b.t;paras.splice(i,1)}}
   if(opt&&opt.ocr)for(let i=paras.length-1;i>=0;i--){const p=paras[i];if(p.h)continue;const parts=p.t.split(/(?<=[.!?)]) (?=[A-Z][\w'’-]*(?: (?:[A-Z][\w'’-]*|of|the|and|to|in|a)){0,4}\. [A-Z])/);if(parts.length>1)paras.splice(i,1,...parts.map(t=>({...p,t})))}
   if(ocr)for(const p of paras)p.t=OCR.pre(p.t);
   paras.title=String(title).trim();paras.ocr=ocr;paras.chars=lines.reduce((a,l)=>a+l.t.length,0);paras.pages=doc.numPages;return paras}
@@ -82,11 +99,14 @@ function scanParas(paras){const out={race:[],bg:[],spell:[]};const until=(i,z)=>
   const prevH=i=>{for(let j=i;j>=0;j--)if(paras[j].h)return j;return-1};
   // races: "<Name> Traits" headings
   const anyH=i=>{let j=i+1;while(j<paras.length&&!paras[j].h)j++;return j};
+  // feat lines: "Prerequisite: ..." (2014) or "General Feat (Prerequisite: ...)" (2024)
+  const FTL=/^(Origin|General|Fighting Style|Epic Boon|Racial|Dragonmark(?:ed)?)\s+Feat\b\s*(?:\((?:Prerequisites?\s*:\s*)?([^)]*)\))?\s*$/i,PRL=/^Prerequisites?\s*:\s*(.+)$/i;
+  const featAt=i=>{for(let j=i+1;j<paras.length&&j<=i+2&&!paras[j].h;j++)if(FTL.test(paras[j].t)||PRL.test(paras[j].t))return true;return false};
   const asiAt=i=>{for(let j=i+1;j<paras.length&&j<i+8&&!paras[j].h;j++)if(/^Ability Score Increases?\s*[.:]/i.test(paras[j].t))return true;return false};
   const raceEnd=i=>{let j=i+1;for(;j<paras.length&&j<i+80;j++){const q=paras[j];if(!q.h)continue;if(q.z>=paras[i].z-0.3||asiAt(j)||/traits$/i.test(q.t))break}return j};
-  const blocks=[];let lastBase=null,bz=0;paras.forEach((p,i)=>{if(!p.h)return;const m=/^core\s/i.test(p.t)?null:p.t.match(/^(.+?)\s+Traits$/i);if(!m){if(lastBase&&p.z>bz+0.3){lastBase=null;return}if(lastBase){const e=anyH(i);let ok=false;for(let j=i+1;j<e&&j<i+8;j++)if(/^Ability Score Increases?\s*[.:]/i.test(paras[j].t)){ok=true;break}const b=txt(i+1,e);if(ok&&!/hit points|armor class/i.test(b))blocks.push({i,name:new RegExp(lastBase+'$','i').test(p.t.trim())?p.t.trim():p.t.trim()+' '+lastBase,body:b})}return}if(m){const e=raceEnd(i),body=txt(i+1,e),an=body.match(/As an? ([A-Za-z' -]+?),? you have (?:these|the following)/i);bz=p.z;blocks.push({i,name:(an?an[1]:m[1]).trim(),body});const nm=(an?an[1]:m[1]).trim().split(' ');if(nm.length===1)lastBase=nm[0]}});
+  const blocks=[];let lastBase=null,bz=0;paras.forEach((p,i)=>{if(!p.h)return;const m=/^core\s/i.test(p.t)?null:p.t.match(/^(.+?)\s+Traits$/i);if(!m){if(lastBase&&p.z>bz+0.3){lastBase=null;return}if(lastBase&&!featAt(i)){const e=anyH(i);let ok=false;for(let j=i+1;j<e&&j<i+8;j++)if(/^Ability Score Increases?\s*[.:]/i.test(paras[j].t)){ok=true;break}const b=txt(i+1,e);if(ok&&!/hit points|armor class/i.test(b))blocks.push({i,name:new RegExp(lastBase+'$','i').test(p.t.trim())?p.t.trim():p.t.trim()+' '+lastBase,body:b})}return}if(m){const e=raceEnd(i),body=txt(i+1,e),an=body.match(/As an? ([A-Za-z' -]+?),? you have (?:these|the following)/i);bz=p.z;blocks.push({i,name:(an?an[1]:m[1]).trim(),body});const nm=(an?an[1]:m[1]).trim().split(' ');if(nm.length===1)lastBase=nm[0]}});
   const TL=/^(Ability Score Increases?|Creature Type|Size|Speed|Languages|Age|Alignment|Darkvision)\s*[.:]/i;
-  if(!blocks.length)paras.forEach((p,i)=>{if(!p.h)return;const e=anyH(i);let n=0;for(let j=i+1;j<e;j++)if(TL.test(paras[j].t))n++;const b=txt(i+1,e);if(n>=3&&/^(Ability Score Increases?|Creature Type)\s*[.:]/im.test(b)&&/^[A-Za-z' ()-]+$/.test(p.t)&&!/hit points|armor class/i.test(b))blocks.push({i,name:p.t,body:b})});
+  if(!blocks.length)paras.forEach((p,i)=>{if(!p.h||featAt(i))return;const e=anyH(i);let n=0;for(let j=i+1;j<e;j++)if(TL.test(paras[j].t))n++;const b=txt(i+1,e);if(n>=3&&/^(Ability Score Increases?|Creature Type)\s*[.:]/im.test(b)&&/^[A-Za-z' ()-]+$/.test(p.t)&&!/hit points|armor class/i.test(b))blocks.push({i,name:p.t,body:b})});
   // first pass (impProf): races only come from a races chapter when the book has one; a "Variant Human Traits" heading much smaller than the other "X Traits" headings is an alternative, so the base race is kept too
   const CH=ST('impProf')?hChapters(paras):null;if(CH&&CH.has('race'))for(let k=blocks.length-1;k>=0;k--)if(!CH.inK(blocks[k].i,'race'))blocks.splice(k,1);
   const trZ=(()=>{const z=blocks.filter(b=>/traits$/i.test(paras[b.i].t)).map(b=>paras[b.i].z).sort((x,y)=>x-y);return z.length?z[Math.floor(z.length/2)]:null})();
@@ -108,7 +128,38 @@ function scanParas(paras){const out={race:[],bg:[],spell:[]};const until=(i,z)=>
   paras.forEach((p,i)=>{if(!/^Casting Time\s*:/i.test(p.t))return;const h=spH(i);if(h<0||out.spell.some(x=>x._h===h))return;const e=spEnd(h);const c=parseSpell((paras[h].t+'\n'+txt(h+1,e)).replace(/ +(?=(?:Casting Time|Range|Components|Duration)\s*:)/g,'\n'));c.n=spName(paras[h].t);c._h=h;if(c.du){const cc=c.du.match(/^(?!up to)[^,]{6,25}, up to (.*)$/is);if(cc&&/^c/i.test(c.du)){c.co=1;c.du='Up to '+cc[1]}c.du=duNorm(c.du)}if(c.du&&c.du.length>20){const m=c.du.match(/^(Ins\w{8,11}|Conc\w{5,11}[,.]? up to (?:\d+|one) \w+|Up to (?:\d+|one) \w+|\d+ (?:round|minute|hour|day)s?|Until dispelled(?: or triggered)?|Special|Permanent)\b\.?/i);if(m){const rest=c.du.slice(m[0].length).trim();c.du=m[0].replace(/^Ins\w+/i,'Instantaneous').replace(/\.$/,'');if(!c.d||c.d.length<rest.length){const hm=rest.match(/\s*At Higher Levels\.?\s*/i);if(hm&&!c.h){c.d=rest.slice(0,hm.index).trim();c.h=rest.slice(hm.index+hm[0].length).trim()}else c.d=rest}}}c._pg=paras[h].pn+1;
     const cm=txt(h+1,i).match(/\(([^)]+)\)/);c.cl=cm?cm[1].split(/,\s*/).map(x=>x.trim()).filter(x=>CL[x]):[];out.spell.push(c)});
   out.race=out.race.filter(d=>/^[A-Za-z' ()-]+$/.test(d.n)&&d.n.length<45&&!/^(racial|personality|character)\b/i.test(d.n));
-  Object.assign(out,scanClasses(paras));delete out._an;for(const k in out)out[k].forEach(d=>{delete d._h;d.custom=1;if(typeof d.n==='string')d.n=nmFix(d.n);if(k==='race'&&/^[a-z]/.test(d.n))d.n=titleCase(d.n);if(d.cls)d.cls=nmFix(d.cls);if(k==='spell'){d.k='spell';d.lib=1}});if(HPROF&&ST('impProf'))out.prof=HPROF;return out}
+  Object.assign(out,scanClasses(paras));delete out._an;const CR=out._cr||[];delete out._cr;Object.assign(out,scanItems(paras,CR,txt,until,out));for(const k in out)out[k].forEach(d=>{delete d._h;d.custom=1;if(typeof d.n==='string')d.n=nmFix(d.n);if(k==='race'&&/^[a-z]/.test(d.n))d.n=titleCase(d.n);if(d.cls)d.cls=nmFix(d.cls);if(k==='spell'){d.k='spell';d.lib=1}});if(HPROF&&ST('impProf'))out.prof=HPROF;return out}
+// feats, magic items and equipment (paras inside a class chapter, a spell or a background are left alone)
+function scanItems(paras,CR,txt,until,out){const R={feat:[],magicitem:[],item:[]};const inC=i=>CR.some(([a,b])=>i>=a&&i<b);
+  const FTL=/^(Origin|General|Fighting Style|Epic Boon|Racial|Dragonmark(?:ed)?)\s+Feat\b\s*(?:\((?:Prerequisites?\s*:\s*)?([^)]*)\))?\s*$/i,PRL=/^Prerequisites?\s*:\s*(.+)$/i;
+  const FSEC=/^(feats|feat descriptions|(?:origin|general|fighting style|epic boon|racial) feats)$/i;
+  const NOTF=/invocations?|infusions?|maneuvers?|metamagic|pact boons?|options$|fighting styles$/i;
+  const CLN=[...Object.keys(typeof CL!=='undefined'?CL:{}),...((out&&out.class)||[]).map(d=>d.n)].filter(Boolean).map(reEsc);const CLR=CLN.length?new RegExp('\\b(?:'+CLN.join('|')+')\\b','i'):null;
+  const other=h=>{for(let j=h+1;j<paras.length&&j<=h+6&&!(paras[j].h&&j>h+1);j++)if(/^(Casting Time|Skill Proficiencies|Hit Dice|Hit Point Die)\s*:/i.test(paras[j].t))return true;return false};
+  const parent=h=>{for(let j=h-1;j>=0;j--)if(paras[j].h&&paras[j].z>paras[h].z+0.3)return j;return-1};
+  const endAt=(h,lim)=>Math.min(until(h,paras[h].z),lim==null?paras.length:lim);
+  const body=(a,b,skip)=>txt(a,b).split('\n').filter((x,k)=>!(k===0&&skip)).join('\n');
+  // feat headings: every heading of the first entry's size inside a "Feats" section, plus any heading followed by a feat line
+  const F=new Map();
+  paras.forEach((p,s)=>{if(!p.h||!FSEC.test(p.t.trim())||inC(s))return;const e=until(s,p.z);let fz=null;for(let j=s+1;j<e;j++){const q=paras[j];if(!q.h||FSEC.test(q.t.trim()))continue;if(fz==null)fz=q.z;if(Math.abs(q.z-fz)<0.3&&!F.has(j))F.set(j,e)}});
+  paras.forEach((p,h)=>{if(!p.h||F.has(h)||inC(h))return;const q=paras[h+1];if(!q||q.h)return;const ft=FTL.test(q.t),pr=q.t.match(PRL);if(!ft&&!pr)return;
+    if(!ft){if(/\bcantrip\b|\bpact of\b|\binvocation\b/i.test(pr[1])||CLR&&CLR.test(pr[1]))return;const pa=parent(h);if(pa>=0&&NOTF.test(paras[pa].t.trim()))return}F.set(h,null)});
+  for(const[h,lim]of[...F].sort((a,b)=>a[0]-b[0])){const p=paras[h];if(other(h))continue;const e=endAt(h,lim);const q=paras[h+1]&&!paras[h+1].h?paras[h+1].t:'';const ft=q.match(FTL),pr=!ft&&q.match(PRL);
+    const ty=ft?({origin:'origin',general:'general','fighting style':'fighting-style','epic boon':'epic-boon'})[ft[1].toLowerCase()]||'':'';
+    R.feat.push({k:'feat',n:p.t.trim(),v:ft?2024:0,pre:((ft?ft[2]:pr?pr[1]:'')||'').trim(),ty,text:body(h+1,e,!!(ft||pr)).trim(),_pg:p.pn+1})}
+  // magic items: a heading whose next line is "Wondrous item, rare (requires attunement)"
+  const MIL=/^(Armor|Potion|Ring|Rod|Scroll|Staff|Wand|Weapon|Wondrous item|Ammunition)s?\b[^,]{0,60},\s*(common|uncommon|rare|very rare|legendary|artifact|rarity varies|varies)\b/i;
+  paras.forEach((p,h)=>{if(!p.h||F.has(h)||inC(h))return;const q=paras[h+1];if(!q||q.h)return;const m=q.t.match(MIL);if(!m)return;const e=endAt(h);const c=m[1].toLowerCase();
+    R.magicitem.push({k:'magicitem',n:p.t.trim(),v:0,cat:c==='wondrous item'?'Wondrous Items':m[1][0].toUpperCase()+c.slice(1),rar:m[2].toLowerCase()==='rarity varies'?'Varies':titleCase(m[2]),att:/requires attunement/i.test(q.t),text:(q.t+'\n'+body(h+2,e)).trim(),_pg:p.pn+1})});
+  // equipment: 2024 lead-ins "Acid (25 GP). ..." and headings with a "Cost:" line
+  const IL=/^([A-Z][A-Za-z' ,-]{1,40}?) \((\d[\d,]*\s*(?:cp|sp|ep|gp|pp))\)\.\s+(.+)$/i;
+  paras.forEach((p,i)=>{if(inC(i))return;if(!p.h){const m=p.t.match(IL);if(m)R.item.push({k:'item',n:m[1].trim(),v:0,cat:'',cost:m[2],wt:0,text:m[3],_i:i,_pg:p.pn+1});return}
+    if(F.has(i)||other(i))return;let c=null,w=0,j=i+1;const e=endAt(i);for(;j<e&&j<=i+3;j++){const t=paras[j].t;const cm=t.match(/^Cost\s*:\s*(.+?)\.?$/i),wm=t.match(/^Weight\s*:\s*([\d.\/]+)/i);if(cm)c=cm[1];else if(wm)w=+wm[1]||0;else break}
+    if(c)R.item.push({k:'item',n:p.t.trim(),v:0,cat:'',cost:c,wt:w,text:txt(j,e),_i:i,_pg:p.pn+1})});
+  R.item.sort((a,b)=>a._i-b._i).forEach(d=>delete d._i);
+  // a name that is already a race, background or spell is not an item or feat
+  const seen=new Set(['race','bg','spell'].flatMap(k=>((out&&out[k])||[]).map(d=>String(d.n).toLowerCase())));for(const k in R)R[k]=R[k].filter(d=>!seen.has(d.n.toLowerCase()));
+  return R}
 // what the first pass learned, for the review list (collapsed)
 function profHTML(P){const K={class:'classes',race:'races',bg:'backgrounds',spell:'spells'};const ch=(P.chapters||[]).filter(c=>K[c.k]);const pt=z=>z==null?'?':z+' pt';
   return`<details class="note pfd"><summary>How this book was read</summary>${ch.length?`<p>Chapters used: ${ch.map(c=>`${esc(c.t)} (p. ${c.pg}, ${K[c.k]})`).join(' · ')}</p>`:'<p>No chapter headings found, so the whole book was searched.</p>'}${P.classZ!=null?`<p>Heading sizes: class titles ${pt(P.classZ)}, subclass sections ${pt(P.secZ)}, subclasses ${pt(P.subZ)}, their features ${pt(P.featZ)}${P.by==='font'?' (told apart by font)':''}.</p>`:''}${(P.classes||[]).length?`<p>${P.classes.map(c=>`${esc(c.n)} p. ${c.pg}${c.to?'–'+(c.to-1):''}${c.sec?`, subclasses after “${esc(c.sec)}” p. ${c.secPg}`:', no subclass section found'}${c.noHD?' (no Hit Dice line)':''}`).join('<br>')}</p>`:''}</details>`}
@@ -466,7 +517,7 @@ function scanClasses(paras){const out={class:[],subclass:[]};const txt=(a,b)=>{c
   const FEATL=/^(\d{1,2})(?:st|nd|rd|th)[- ]?level ([A-Za-z' -]+?) features?\b\.?\s*/i;const SUBX=/infusions?$|specialists$|spell list|options$|features?$|^optional/i;
   const tc=s=>s.replace(/\b\w/g,c=>c.toUpperCase());
   const AN={strength:'str',dexterity:'dex',constitution:'con',intelligence:'int',wisdom:'wis',charisma:'cha'};
-  const used=new Set();const SKIP=/^(hit points|proficiencies|equipment|(?:[\w' -]+ )?class features|quick build|starting equipment|multiclass|creating an?\b|core .* traits|becoming an?\b|optional class features|spell ?list|.* spell list)/i;
+  const used=new Set();const SECT=/^(feats|feat descriptions|(?:origin|general|fighting style|epic boon|racial) feats|magic items(?: a-z)?|adventuring gear|backgrounds|races|species|spells|spell descriptions)$/i;const SKIP=/^(hit points|proficiencies|equipment|(?:[\w' -]+ )?class features|quick build|starting equipment|multiclass|creating an?\b|core .* traits|becoming an?\b|optional class features|spell ?list|.* spell list)/i;
   const an=[];paras.forEach((p,i)=>{const m=p.t.match(/\b(?:Hit|Ui[!t]|H[il1!]t)\s*(?:D[il1!]ce|Point Die)\s*:?\s*[1lI]?\s*d\s*([\dlIOoS](?: ?[\dlIOoS]){0,2}?)\s*per\s+([A-Za-z][A-Za-z' -]*?)\s+lev/i);if(!m)return;let hd=parseInt(m[1].replace(/ /g,'').replace(/[lI]/g,'1').replace(/[Oo]/g,'0').replace(/S/g,'8'));if(![4,6,8,10,12].includes(hd))hd=8;if(!an.some(a=>a.n.toLowerCase()===m[2].trim().toLowerCase()))an.push({i,hd,n:tc(m[2].trim().toLowerCase())})});
   const CN=new Set([...Object.keys(CL),...an.map(a=>a.n),...((R.lib&&R.lib.class)||[]).map(d=>d.n)].map(x=>x.toLowerCase()));
   // title heading of each class = biggest heading in the 60 paragraphs before its hit-dice line; the class ends at the next heading that big
@@ -475,6 +526,8 @@ function scanClasses(paras){const out={class:[],subclass:[]};const txt=(a,b)=>{c
   const PF=ST('impProf')&&an.length?hProfile(paras,an,CN,SKIP):null;if(PF&&PF.blocks.length){an.length=0;an.push(...PF.blocks)}
   HPROF=PF?{...PF.dbg,classes:an.map(a=>({n:a.n,pg:paras[a.t].pn+1,to:a.pend<paras.length?paras[a.pend].pn+1:null,sec:a.sec>=0?paras[a.sec].t:null,secPg:a.sec>=0?paras[a.sec].pn+1:null,secEnd:a.secE<a.pend?paras[a.secE].t:null,noHD:!!a.noHD}))}:null;
   an.forEach((a,ai)=>{let end=a.pend!=null?a.pend:ai+1<an.length?an[ai+1].t:paras.length;if(a.pend==null)for(let j=a.i+1;j<end;j++)if(paras[j].h&&a.tz<99&&(paras[j].z>Math.max(a.tz,12)+1.5||paras[j].z>=a.tz-1.5&&CN.has(paras[j].t.trim().toLowerCase()))){end=j;break}
+    {const hz=[];for(let j=a.i+1;j<end;j++)if(paras[j].h)hz.push(paras[j].z);hz.sort((x,y)=>x-y);const md=hz.length?hz[Math.floor(hz.length/2)]:99;
+      for(let j=a.i+1;j<end;j++){const p=paras[j];if(p.h&&SECT.test(p.t.trim())&&(p.z>=a.tz-1.5||p.z>=md+2)){end=j;break}}}
     a.end=end;    const block=txt(a.i,end);
     const svm=block.match(/Saving Throws?(?: Proficiencies)?\s*:?\s*([A-Za-z ,]+?)(?:\n|$|\.|Skills)/i);const sv=svm?(svm[1].match(/strength|dexterity|constitution|intelligence|wisdom|charisma/gi)||[]).map(x=>AN[x.toLowerCase()]).slice(0,2):[];
     const prof=[];for(let j=a.i;j<Math.min(end,a.i+40);j++){const t=paras[j].t;const m=t.match(/^(Armor|Weapons|Tools|Skills|Armor Training|Weapon Proficiencies|Tool Proficiencies|Skill Proficiencies)\s*:\s*(.*)$/i);if(m){let v=m[2].trim();if(!v&&j+1<end&&!paras[j+1].h)v=paras[j+1].t.split(/\s+(?=[A-Z][a-z]+ [a-z]+ [a-z]+ )/)[0];prof.push(tc(m[1].toLowerCase())+': '+v.slice(0,160))}if(prof.length>=4)break}
@@ -490,7 +543,7 @@ function scanClasses(paras){const out={class:[],subclass:[]};const txt=(a,b)=>{c
     // heading hierarchy: the class's subclass section ("Sacred Oaths", "Roguish Archetypes") is a heading clearly bigger than its feature headings; inside it, the biggest headings are subclasses and smaller ones their features
     let sec=-1;{const hz=[];for(let j=a.i;j<end;j++)if(paras[j].h)hz.push(paras[j].z);hz.sort((x,y)=>x-y);const fsz=hz.length?hz[Math.floor(hz.length/2)]:0;
       for(let j=a.i+1;j<end;j++){const p=paras[j];if(p.h&&p.z>=fsz+2&&/(archetypes|oaths|traditions|circles|domains|colleges|origins|patrons|schools|paths|conclaves|subclasses|disciplines|orders)$/i.test(p.t.trim()))sec=j}}
-    if(PF)sec=a.sec!=null?a.sec:-1;
+    if(PF)sec=a.sec!=null?a.sec:-1;if(sec>=end)sec=-1;
     const cend=sec>=0&&(PF||ST('impHier'))?sec:end;
     const nq=s=>String(s).toLowerCase().replace(/\([^)]*\)/g,'').replace(/[^a-z]+/g,' ').trim();const TB=PF?clsTable(txt(a.t,cend).replace(/\n/g,' ')):null;
     const tbL=n=>{if(!TB)return null;const k=nq(n);if(k.length<3)return null;for(const L in TB)if((' '+nq(TB[L])+' ').includes(' '+k+' '))return+L;return null};
@@ -520,7 +573,7 @@ function scanClasses(paras){const out={class:[],subclass:[]};const txt=(a,b)=>{c
     for(const x of pend)app(x.nm+'. '+x.body);
     if(cend<end){for(const sb of subs.splice(0))for(const L in sb.lv)for(const f of sb.lv[L].f)((C.lv[L]=C.lv[L]||{f:[]}).f).push(f);
       // subclass features with no level phrase default to the level of the class feature named like the section ("Sacred Oaths" → Sacred Oath, 3rd)
-      const sE=PF&&a.secE!=null?a.secE:end;let L0=3;if(PF){const k=nq(paras[cend].t).replace(/s$/,'');let f0=null;for(const L in C.lv)if(C.lv[L].f.some(f=>nq(f[0])===k)){f0=+L;break}L0=f0||C.subLv||tbL(k)||3}
+      const sE=Math.min(PF&&a.secE!=null?a.secE:end,end);let L0=3;if(PF){const k=nq(paras[cend].t).replace(/s$/,'');let f0=null;for(const L in C.lv)if(C.lv[L].f.some(f=>nq(f[0])===k)){f0=+L;break}L0=f0||C.subLv||tbL(k)||3}
       const H=[];for(let j=cend+1;j<sE;j++)if(paras[j].h)H.push(j);const SZ=Math.max(0,...H.filter(j=>!/spells$|^breaking/i.test(paras[j].t.trim())).map(j=>paras[j].z));
       let cs=null,lastL=L0,inDesc=false;
       // books that tag each subclass feature ("3rd-level Alchemist feature") name the subclass from that line instead of heading size
@@ -556,5 +609,5 @@ function scanClasses(paras){const out={class:[],subclass:[]};const txt=(a,b)=>{c
     const s=loose.get(key),L=+m[1];if(L<1||L>20)return;(s.lv[L]=s.lv[L]||{f:[]}).f.push([name,[p.t.slice(m[0].length),txt(i+1,e)].filter(Boolean).join('\n')])});
   for(const s of loose.values())if(!out.subclass.some(x=>x.n.toLowerCase().replace(/[^a-z]/g,'')===s.n.toLowerCase().replace(/[^a-z]/g,'')))out.subclass.push(s);
   for(const s of out.subclass)for(const L in s.lv)for(const[n,t]of s.lv[L].f)if(/spells$/i.test(n)){for(const m of(t||'').matchAll(/(\d{1,2})(?:st|nd|rd|th)\s+(?:level\s+)?([A-Za-z][A-Za-z' ,]+?)(?=\s+\d{1,2}(?:st|nd|rd|th)\b|\n|$)/g)){const l=+m[1];if(l<1||l>20)continue;const ns=m[2].split(/,\s*|\s+and\s+/).map(z=>tc(z.trim())).filter(z=>z&&z.length>2&&z.length<30);if(ns.length)(s.lv[l]=s.lv[l]||{f:[]}).sp=[...(s.lv[l].sp||[]),...ns]}}
-  return out}
+  out._cr=an.map(a=>[Math.min(a.t,a.i),a.end!=null?a.end:a.i+1]);return out}
 
