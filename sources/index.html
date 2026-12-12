@@ -54,7 +54,7 @@
   <div class="head">
     <div class="banner"><input data-f="name" aria-label="Character name"><span class="lbm">Character name</span></div>
     <div class="info">
-      <div><div class="cl"><input data-f="sub" placeholder="Subclass" aria-label="Subclass"><span class="menu cf"><button class="rbp" data-a="subpick" aria-label="Choose a subclass" aria-haspopup="true">▾</button><div id="subp" class="cfp subp" hidden></div></span><select data-f="cls" aria-label="Class" id="cls"></select></div><div id="mcl" class="mcl" hidden></div><span class="lbm">Class &amp; subclass</span></div>
+      <div><div class="cl"><input data-f="sub" placeholder="Subclass" aria-label="Subclass"><span class="menu cf"><button class="rbp" data-a="subpick" aria-label="Choose a subclass" aria-haspopup="true">▾</button><div id="subp" class="cfp subp" hidden></div></span><select data-f="cls" aria-label="Class" id="cls"></select><button class="rbp" data-a="clstbl" title="Class table" aria-label="Show the class table" aria-haspopup="dialog">▦</button></div><div id="mcl" class="mcl" hidden></div><span class="lbm">Class &amp; subclass</span></div>
       <div><div class="lvl"><button data-a="lvl" data-d="-1" aria-label="Level down" id="ldn">−</button><b id="lv"></b><button data-a="lvl" data-d="1" aria-label="Level up" id="lup">+</button></div><span class="lbm">Level</span></div>
       <div><input data-f="playerName" aria-label="Player name"><span class="lbm">Player name</span></div>
       <div><div class="cl"><input data-f="race" aria-label="Race"><button class="rbp" data-a="rbpick" data-k="race" aria-label="Choose or create a race" title="Choose an SRD race or create your own">▾</button></div><span class="lbm">Race</span></div>
@@ -180,6 +180,7 @@
 
 <div class="ov rov" id="rov" hidden><div class="modal rmod" role="dialog" aria-modal="true"><button class="x" data-a="rclose" aria-label="Close">✕</button><div id="rmb"></div></div></div>
 <div class="ov" id="ov" hidden><div class="modal" role="dialog" aria-modal="true"><button class="x" data-a="close" aria-label="Close">✕</button><div id="mb"></div></div></div>
+<div class="ov" id="ov2" hidden><div class="modal mwide" role="dialog" aria-modal="true"><button class="x" data-a="tblx" aria-label="Close">✕</button><div id="mb2"></div></div></div>
 <div class="impc" id="impc" hidden></div>
 <div class="toast" id="toast" hidden role="status"><span id="tmsg"></span><button data-a="undo" style="min-height:30px">Undo</button></div>
 
