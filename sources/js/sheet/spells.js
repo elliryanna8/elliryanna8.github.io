@@ -42,7 +42,7 @@ function closeM(){
 }
 function info(n){const sp=spell(n);if(!sp)return;const mine=S.spells.some(s=>s.n===n);openM(`<h3>${esc(sp.n)}</h3><p class="note" style="margin:4px 0 0">${sp.l?ORD[sp.l]+'-level ':''}${esc((sp.sc||'').toLowerCase())}${sp.l?'':' cantrip'}${sp.ri?' (ritual)':''}${sp.custom?' · custom spell':''}</p>
 <dl class="meta"><dt>Casting time</dt><dd>${esc(sp.ct)}</dd><dt>Range</dt><dd>${esc(sp.r)}${sp.ae?' ('+esc(sp.ae)+')':''}</dd><dt>Components</dt><dd>${esc((sp.c||'').split('').join(', '))}${sp.m?' ('+esc(sp.m)+')':''}</dd><dt>Duration</dt><dd>${sp.co?'Concentration, ':''}${esc(sp.du)}</dd>${sp.cl&&sp.cl.length?`<dt>Classes</dt><dd>${esc(sp.cl.join(', '))}</dd>`:''}</dl>
-<div class="desc">${(sp.d||'').split('\n\n').map(p=>`<p>${md(p)}</p>`).join('')}${sp.h?`<p><b>At higher levels.</b> ${md(sp.h)}</p>`:''}</div>
+<div class="desc">${(sp.d||'').split('\n\n').map(p=>`<p>${rtLink(p,{md:true,self:'s:'+rtBase(sp.n)})}</p>`).join('')}${sp.h?`<p><b>At higher levels.</b> ${rtLink(sp.h,{md:true,self:'s:'+rtBase(sp.n)})}</p>`:''}</div>
 <div class="row">${mine?`<button class="sp-b" data-a="cast" data-k="${esc(n)}">Cast ${esc(n)}</button>`:`<button data-a="sadd" data-k="${esc(n)}">Add to my spells</button>`}${sp.custom?`<button data-a="cedit" data-k="${esc(n)}">Edit custom spell</button>`:''}</div>`)}
 function castMenu(n){const sp=spell(n);if(!sp)return;if(!sp.l){doCast(sp,0,'cantrip');return}
   const mx=slotMax(),pk=pact();let o='';
