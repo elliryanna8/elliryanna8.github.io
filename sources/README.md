@@ -10,6 +10,21 @@ python -m http.server 8000
 
 Then open `http://localhost:8000` in a modern browser. Load the app once while online if you want the service worker to install its offline cache. On subsequent visits, the app and bundled data are served locally.
 
+## Layout
+
+No build step: the page loads plain script files in order, and they share one global scope like the single inline script used to.
+
+- `index.html`: markup only. The `<script>` tags at the bottom set the load order.
+- `css/app.css`: all styles.
+- `js/sheet/`: the main app, split by area (`core`, `data`, `homebrew`, `settings`, `rules`, `storage`, `fields`, `render`, `traits`, `spells`, `backup`, `events`, `layout`, `tips`, `items`, `attacks`, `level`, `racebg`, `order`, `library`, `compendium`, `classes`). These files only declare things and register event listeners.
+- `js/sheet/boot.js`: start-up (load the roster and homebrew library, first render, spell list, offline cache). It loads last, so every function exists before anything runs. New start-up code goes here, not in the other sheet files.
+- `js/lib/`: pure logic shared with the Node tests (`parsers`, `resourceDetector`, `pdfCharacterImporter`).
+- `js/importer.js`, `js/creator.js`: the book importer and Character Creator, loaded the first time they are needed.
+- `data/`: bundled SRD datasets (spells, races, backgrounds, levels, plus the synced `data/*.json` sets and `manifest.json`).
+- `vendor/`: third-party files (`pdfjs/`, `ocr/` for tesseract.js and its language data).
+- `tests/`: Node tests and fixtures.
+- `service-worker.js`: offline cache. It stays next to `index.html` so it covers the whole app. Add every new app file to `PRECACHE` and bump `CACHE_VERSION`.
+
 ## PDF character import
 
 Open the menu and choose **Import a filled PDF sheet**. The current importer supports fillable PDFs with AcroForm fields, including the supplied 2014-style three-page sheet. It resolves spell and equipment names against bundled and user-imported compendia, retains unmatched/custom entries, and presents a summary before adding the character.
@@ -26,16 +41,16 @@ Open the menu and choose **Export local backup** to save the roster, app setting
 
 ## Tests
 
-Requires Node.js 18 or newer:
+Requires Node.js 18 or newer. Run from this folder:
 
 ```bash
-node --test parsers.test.js resourceDetector.test.js pdfCharacterImporter.test.js
+node --test tests/parsers.test.js tests/resourceDetector.test.js tests/pdfCharacterImporter.test.js
 ```
 
 The book importer has its own fixture runner (71 cases, including feat, magic item and equipment detection):
 
 ```bash
-node importer.test.js
+node tests/importer.test.js
 ```
 
 The PDF importer tests include a sanitized field-data fixture extracted from the supplied Arya character sheet, so they can run without the original PDF or a browser.

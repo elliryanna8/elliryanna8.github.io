@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { parseRB, parseSpell, subParse } = require('./parsers.js');
+const { parseRB, parseSpell, subParse } = require('../js/lib/parsers.js');
 
 test('parseSpell extracts spell metadata and damage rolls', () => {
   const spell = parseSpell([

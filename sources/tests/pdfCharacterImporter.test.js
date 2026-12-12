@@ -1,5 +1,5 @@
 const test=require('node:test');const assert=require('node:assert/strict');
-const {parseEquipment,resolveEntry,resolveSpells}=require('./pdfCharacterImporter.js');
+const {parseEquipment,resolveEntry,resolveSpells}=require('../js/lib/pdfCharacterImporter.js');
 const items=[{n:'Quarterstaff',cost:'2 sp',wt:4,dmg:'1d6',dt:'bludgeoning'},{n:'Dagger',cost:'2 gp',wt:1,dmg:'1d4',dt:'piercing'},{n:"Dungeoneer's Pack",cost:'12 gp',wt:55},{n:'Crowbar',cost:'2 gp',wt:5},{n:'Hammer',cost:'1 gp',wt:3},{n:'Piton',cost:'5 cp',wt:.25},{n:'Torch',cost:'1 cp',wt:1},{n:'Tinderbox',cost:'5 sp',wt:1},{n:'Rations',cost:'5 sp',wt:2},{n:'Waterskin',cost:'2 sp',wt:5},{n:'Hempen Rope',cost:'1 gp',wt:10},{n:'Backpack',cost:'2 gp',wt:5},{n:'Small Knife',cost:'2 gp',wt:1},{n:'Common Clothes',cost:'5 sp',wt:3},{n:'Rope, hempen (50 feet)',cost:'1 gp',wt:10},{n:'Clothes, common',cost:'5 sp',wt:3}];
 test('resolves exact and common typo spellings against compendium',()=>{const r=resolveEntry('Magic Missle',[{n:'Magic Missile'}]);assert.equal(r.entry.n,'Magic Missile');assert.equal(r.match,'fuzzy')});
 test('parses run-on equipment, quantities and preserves custom entries',()=>{const out=parseEquipment("Quarterstaff Iron Coin (Arcane Focus) Dungeoneer's Pack Dagger x2 Backpack Crowbar Hammer Piton x10 Torch x10 Tinderbox Rations x10 Waterskin Hempen Rope Small Knife Map of the City Nibbles (Pet Mouse) Common Clothes Hooded Cloak Tribe Horn",{items,magicitems:[]});
@@ -13,8 +13,8 @@ test('uses real PDF line breaks to resolve Arya-style equipment individually',()
 test('imports the supplied Arya PDF field data against the bundled compendia',()=>{
  const fs=require('node:fs'),path=require('node:path');
  const fields=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/arya-pdf-fields.json'),'utf8'));
- const realItems=require('./data/item.json'),realMagic=require('./data/magicitem.json');
- const realSpells=[...require('./spells.json'),...require('./spells24.json')];
+ const realItems=require('../data/item.json'),realMagic=require('../data/magicitem.json');
+ const realSpells=[...require('../data/spells.json'),...require('../data/spells24.json')];
  const eq=parseEquipment(fields.Equipment,{items:realItems,magicitems:realMagic});
  assert.equal(fields.CharacterName,'Arya');assert.equal(fields.ClassLevel,'Wild Magic Sorcerer 2');
  assert.ok(eq.find(x=>x.name==='Dagger'&&x.qty===2&&x.entry));

@@ -1,10 +1,10 @@
-/* D&D 5e sheet: book importer (PDF scan, OCR, review). Loaded on demand by index.html. */
+/* D&D 5e sheet: book importer (PDF scan, OCR, review). Loaded on demand by js/sheet/library.js. */
 /* ---------- OCR clean-up for scanned books: SRD text (bundled) is the dictionary, plus words the book itself uses often ---------- */
 const OCR=(()=>{let V=null,TOT=1,D=new Map();const C=new Map();
   const SUB=[['e','c'],['c','e'],['i','l'],['l','i'],['l','t'],['t','l'],['rn','m'],['m','rn'],['o','c'],['c','o'],['h','b'],['b','h'],['ii','u'],['li','h'],['f','t'],['n','u'],['u','n'],['s','e'],['a','o'],['o','a'],['lh','th'],['d','cl'],['cl','d'],['v','y'],['fl','ff'],['fi','ff'],['ll','lt'],['ln','in'],['i','r'],['j','i'],['j','l'],['o','d'],['tb','th'],['iu','in']];
   async function vocab(){if(V)return V;const M=new Map();const add=s=>{const m=String(s).toLowerCase().match(/[a-z]+/g);if(m)for(const w of m)M.set(w,(M.get(w)||0)+1)};
     const walk=o=>{if(o==null)return;if(typeof o==='string')add(o);else if(Array.isArray(o))o.forEach(walk);else if(typeof o==='object')for(const k in o)walk(o[k])};
-    for(const f of['lvl.json','races.json','backgrounds.json'])try{walk(await DL.json(f))}catch(e){}
+    for(const f of['data/lvl.json','data/races.json','data/backgrounds.json'])try{walk(await DL.json(f))}catch(e){}
     try{walk(SPL.filter(s=>!s.lib))}catch(e){}
     for(const k of['monster','item','magicitem','feat','condition','class'])try{walk(await DL.load(k))}catch(e){}
     for(const w of['a','i','you','your','yours','the','of','to','and','or','in','on','at','by','for','with','as','is','it','be','an','if','so','no','up','we','us','he','she','they','them','their','this','that','these','those'])M.set(w,(M.get(w)||0)+50);
@@ -207,7 +207,7 @@ ${card('impquick','Use the PDF’s own text',!recO,'Fast. Uses the text already 
 ${card('impocr','Text recognition',recO,'Slow but accurate on scans. Reads the picture of each page, like a person would. Best for scanned or photographed books, or when the fast option gives garbled words. You can pick which pages to read.',`<span id="ocrguess">Roughly ${x}–${y} minutes for ${r.to-r.from+1} selected pages</span>`)}
 </div><div class="row stickb"><button data-a="impdis">Cancel</button></div>`);impOwn()}
 /* ---------- sanity check after a PDF scan: fix misread names, flag entries that look wrong ---------- */
-const WORDS={S:null,async load(){if(this.S)return this.S;try{const r=await fetch('ocr/words-en.wasm');if(!r.ok)throw 0;const t=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text();this.S=new Set(t.split('\n'))}catch(e){this.S=new Set()}return this.S}};
+const WORDS={S:null,async load(){if(this.S)return this.S;try{const r=await fetch('vendor/ocr/words-en.wasm');if(!r.ok)throw 0;const t=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text();this.S=new Set(t.split('\n'))}catch(e){this.S=new Set()}return this.S}};
 const FNW=/^(of|or|the|and|a|an|to|in|on|at|by|for|with|from)$/i;
 function isW(w){const l=String(w).toLowerCase().replace(/['’]s$/,'');if(l.length<2)return/^[ai]$/.test(l);const h=x=>WORDS.S&&WORDS.S.has(x)||OCR.has(x);return h(l)||/s$/.test(l)&&h(l.slice(0,-1))}
 function splitOf(x){const l=x.toLowerCase();let best=null;for(let i=1;i<=l.length-2;i++){const a=l.slice(0,i),b=l.slice(i);if((a.length>1||a==='a')&&isW(a)&&(isW(b)||OCR.cnt(b)>=3)){const fn=FNW.test(a);const sc=(fn?10:0)+Math.min(a.length,b.length);if(!best||sc>best.sc)best={sc,fn,p:[x.slice(0,i),x.slice(i)]}}}return best}
@@ -254,7 +254,7 @@ async function sanity(sc){await WORDS.load();const sq=x=>String(x||'').toLowerCa
     const key=sq(d.n);if(seen.has(key)){why.push('Appears twice in this import');d._off=1}seen.add(key);
     if(empty&&(r.bad.length>=Math.max(1,d.n.split(' ').length/2)||/\d/.test(d.n))){d._off=1;why.unshift('Looks like a scanning mistake, so it starts unticked')}
     if(why.length)d._chk=why}}}
-/* ---------- text recognition for picture-only PDFs (tesseract.js, Apache 2.0, files in ocr/) ---------- */
+/* ---------- text recognition for picture-only PDFs (tesseract.js, Apache 2.0, files in vendor/ocr/) ---------- */
 const OCRSPP=2.2;let OCRW=null;
 const ocrN=()=>Math.max(1,Math.min(3,(navigator.hardwareConcurrency||2)-1));
 const ocrMin=pages=>{const m=pages*OCRSPP/ocrN()/60;return[Math.max(1,Math.round(m)),Math.max(2,Math.round(m*2.5))]};
@@ -272,8 +272,8 @@ document.addEventListener('click',e=>{const z=$('ocrz');if(!z||!e.target.closest
   if(e.target===z||e.target.closest('#ocrz canvas'))z.remove()});
 document.addEventListener('keydown',e=>{const z=$('ocrz');if(!z)return;if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();z.remove()}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();ocrZoom(+z.dataset.p+(e.key==='ArrowRight'?1:-1))}},true);
 (()=>{const st=document.createElement('style');st.textContent='.ocrpv{display:flex;gap:14px;justify-content:center;margin:8px 0}.ocrpv figure{margin:0;text-align:center}.ocrpv canvas{cursor:zoom-in;width:150px;border:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.15);background:#fff;display:block}.ocrpv figcaption{font-size:12px;margin-top:4px}#ocrz{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);overflow:auto;text-align:center;padding:8px}#ocrz canvas{background:#fff;margin:0 auto;display:block;max-width:none}.ocrzh{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;color:#fff;padding:4px 6px 8px;background:rgba(0,0,0,.6)}.ocrzh button:disabled{opacity:.4}.ocrzh button{min-height:0;padding:4px 10px;color:#222;background:#fff;border:0;border-radius:6px;cursor:pointer}#ocrz canvas{cursor:zoom-out}';document.head.appendChild(st)})();
-function tessLoad(){return window.Tesseract?Promise.resolve(window.Tesseract):new Promise((ok,no)=>{const s=document.createElement('script');s.src='ocr/tesseract.min.js';s.onload=()=>ok(window.Tesseract);s.onerror=no;document.head.appendChild(s)})}
-async function ocrPages(doc,from,to,onp){const T=await tessLoad();const base=new URL('ocr/',location.href).href;const ws=[];OCRW=ws;
+function tessLoad(){return window.Tesseract?Promise.resolve(window.Tesseract):new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/ocr/tesseract.min.js';s.onload=()=>ok(window.Tesseract);s.onerror=no;document.head.appendChild(s)})}
+async function ocrPages(doc,from,to,onp){const T=await tessLoad();const base=new URL('vendor/ocr/',location.href).href;const ws=[];OCRW=ws;
   try{for(let i=0;i<ocrN();i++)ws.push(await T.createWorker('eng',1,{workerPath:base+'w.js',corePath:base,langPath:base.replace(/\/$/,''),gzip:true,cacheMethod:'none',workerBlobURL:false}));
     const N=to-from+1,out=new Array(N);let next=from,done=0,stop=false;const t0=Date.now();
     const run=async w=>{while(next<=to&&!stop){const p=next++;const pg=await doc.getPage(p),v1=pg.getViewport({scale:1}),s=2.4,vp=pg.getViewport({scale:s}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;pg.cleanup&&pg.cleanup();
@@ -344,7 +344,7 @@ async function pgLocate(txt){if(!PGV||!PGV.doc||!$('pgv'))return;const fw=pgNorm
   PGV.hl=null;pgHlDraw()}
 function pgHlDraw(){const w=document.querySelector('#pgv .pgw');if(!w)return;w.querySelectorAll('.pghl').forEach(e=>e.remove());const h=PGV&&PGV.hl;if(!h||h.n!==PGV.p||!PGV.vp)return;
   for(const r of h.runs){const[a,b,c,d]=PGV.vp.convertToViewportRectangle([r.x1,r.y1,r.x2,r.y2]);const e=document.createElement('div');e.className='pghl';Object.assign(e.style,{left:Math.min(a,c)-3+'px',top:Math.min(b,d)-3+'px',width:Math.abs(c-a)+6+'px',height:Math.abs(d-b)+6+'px'});e.innerHTML=ZB(h.runs.indexOf(r));w.appendChild(e)}}
-function pgTw(){if(!PGV.tw){const base=new URL('ocr/',location.href).href;PGV.tw=tessLoad().then(T=>T.createWorker('eng',1,{workerPath:base+'w.js',corePath:base,langPath:base.replace(/\/$/,''),gzip:true,cacheMethod:'none',workerBlobURL:false}))}return PGV.tw}
+function pgTw(){if(!PGV.tw){const base=new URL('vendor/ocr/',location.href).href;PGV.tw=tessLoad().then(T=>T.createWorker('eng',1,{workerPath:base+'w.js',corePath:base,langPath:base.replace(/\/$/,''),gzip:true,cacheMethod:'none',workerBlobURL:false}))}return PGV.tw}
 const ZB=k=>`<button type="button" class="pgzb" data-a="pgzoom" data-k="${k}" aria-label="Zoom in on this area" title="Zoom in">🔍</button>`;
 // sharp close-up of one area of the page
 // read the zoomed render with tesseract (much better than a poor built-in text layer)
