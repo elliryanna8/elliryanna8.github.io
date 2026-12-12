@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "D&D 5e Character Sheet",
+  "short_name": "5e Sheet",
+  "description": "Offline-first D&D 5e character sheet and compendium",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#d9d8d6",
+  "theme_color": "#7d1626",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

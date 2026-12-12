@@ -1,0 +1,48 @@
+{
+ "version": "202612091600",
+ "source": "5e-bits/5e-database (SRD 5.1 and 5.2, CC BY 4.0)",
+ "datasets": {
+  "monster": {
+   "file": "data/monster.json",
+   "count": 675,
+   "hash": "acd214ff92fa",
+   "bytes": 792251,
+   "status": "2014:fresh 2024:fresh"
+  },
+  "item": {
+   "file": "data/item.json",
+   "count": 419,
+   "hash": "0246f0bc403a",
+   "bytes": 102007,
+   "status": "2014:fresh 2024:fresh"
+  },
+  "magicitem": {
+   "file": "data/magicitem.json",
+   "count": 624,
+   "hash": "5ad5b46c954c",
+   "bytes": 479552,
+   "status": "2014:fresh 2024:fresh"
+  },
+  "feat": {
+   "file": "data/feat.json",
+   "count": 18,
+   "hash": "f1b317904900",
+   "bytes": 6746,
+   "status": "2014:fresh 2024:fresh"
+  },
+  "condition": {
+   "file": "data/condition.json",
+   "count": 30,
+   "hash": "7b35b9b6cfae",
+   "bytes": 12154,
+   "status": "2014:fresh 2024:fresh"
+  },
+  "class": {
+   "file": "data/class.json",
+   "count": 24,
+   "hash": "4c281af3045a",
+   "bytes": 4313,
+   "status": "2014:fresh 2024:fresh"
+  }
+ }
+}
