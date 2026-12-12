@@ -79,11 +79,8 @@ document.addEventListener('click',async e=>{if(!e.target.closest('#savem')){$('m
   case'pgrep':pgReplace($('pgtx').value);break;
   case'pgnew':pgNew($('pgnk').value,$('pgtx').value);break;
   case'pgmv':if(PGV)pgOpen(PGV.p+(+k));break;
-  case'pgz':if(PGV){PGV.z=Math.max(1,Math.min(3,(PGV.z||1)+(+k)*0.5));pgOpen(PGV.p)}break;
-  case'pgzoom':pgZoom(k==='sel'?PGV&&PGV.selR:PGV&&PGV.hl&&{n:PGV.hl.n,...PGV.hl.runs[+k],el:PGV.hlEl});break;
-  case'pgzread':pgZRead();break;
+  case'pgz':pgZoomBy(+k);break;
   case'pgfld':{const f=PGV&&PGV.zEl;if(!f||!f.isConnected){toast('That box is no longer open.',false);break}let v=$('pgtx').value.trim();const ti=f.dataset.rbtt!=null?document.querySelector(`[data-rbtn="${f.dataset.rbtt}"]`):f.dataset.cet!=null?document.querySelector(`[data-cen="${f.dataset.cet}"]`):null;if(ti&&ti.value.trim()){const nm=ti.value.trim().toLowerCase();const k=v.toLowerCase().indexOf(nm);if(k>=0&&k<4){v=v.slice(k+nm.length).replace(/^[\s.:]+/,'')}}f.value=f.tagName==='TEXTAREA'?v:v.replace(/\s*\n\s*/g,' ');f.dispatchEvent(new Event('input',{bubbles:true}));toast('Replaced the box’s text.',false);break}
-  case'pgzx':{const z=$('pgzv');if(z)z.remove();break}
   case'bkpg':bookSide(b.dataset.src,+k);break;
   case'rimopen':{const x=$('rimbox');if(x){x.hidden=!x.hidden;if(!x.hidden)$('rimt').focus()}break}
   case'rimchk':impLoad().then(()=>pgCheck('rimt'));break;
@@ -93,7 +90,6 @@ document.addEventListener('click',async e=>{if(!e.target.closest('#savem')){$('m
   case'chknx':{const n=b.closest('.chkn');if(n)n.remove();break}
   case'pgrim':rimPrep().then(()=>reimp($('pgtx').value));break;
   case'pgx':pgClose();if(IMP)IMP.pgOff=1;break;
-  case'pgsel':{const v=$('pgv');if(!v)break;const on=!v.classList.contains('sel');v.classList.toggle('sel',on);b.setAttribute('aria-pressed',on?'true':'false');if(!on)$('pgr').hidden=true;break}
   case'pgoutx':$('pgout').hidden=true;$('pgout').innerHTML='';$('pgr').hidden=true;break;
   case'pgcopy':{const t=$('pgtx').value;try{await navigator.clipboard.writeText(t);toast('Copied.',false)}catch(e){$('pgtx').select();document.execCommand&&document.execCommand('copy');toast('Copied.',false)}break}
   case'pgins':{const f=LASTF,t=$('pgtx').value;if(!f||!f.isConnected){toast('Click a field in the editor first.',false);break}if(f.tagName==='TEXTAREA'){const a=f.selectionStart??f.value.length,z=f.selectionEnd??a;f.value=f.value.slice(0,a)+t+f.value.slice(z)}else f.value=t.replace(/\s*\n\s*/g,' ');f.dispatchEvent(new Event('input',{bubbles:true}));f.focus();break}
