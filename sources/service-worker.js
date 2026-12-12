@@ -1,5 +1,5 @@
 /* Generated precache manifest. Bump CACHE_VERSION whenever app assets change. */
-const CACHE_VERSION = 'dnd5e-offline-v23';
+const CACHE_VERSION = 'dnd5e-offline-v24';
 const PRECACHE = [
   "./css/app.css",
   "./data/backgrounds.json",
@@ -13,6 +13,7 @@ const PRECACHE = [
   "./data/manifest.json",
   "./data/monster.json",
   "./data/races.json",
+  "./data/rules.json",
   "./data/spells.json",
   "./data/spells24.json",
   "./icons/icon.svg",
@@ -39,6 +40,7 @@ const PRECACHE = [
   "./js/sheet/order.js",
   "./js/sheet/racebg.js",
   "./js/sheet/render.js",
+  "./js/sheet/rtip.js",
   "./js/sheet/rules.js",
   "./js/sheet/settings.js",
   "./js/sheet/spells.js",
