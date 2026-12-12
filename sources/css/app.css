@@ -283,3 +283,7 @@ body.dice [data-roll],body.dice li[data-tip^="sk:"],body.dice li[data-tip^="sv:"
 .fch-edit{border:0;background:transparent;color:var(--act);padding:0 3px;min-height:0;text-decoration:underline;font-size:13px;font-weight:700}.fch-edit:hover{background:var(--soft)}
 
 .af{border-left-width:4px;border-left-color:var(--spell)}.af .afi{color:var(--spell);background:var(--soft);border:1px solid var(--spell);border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:3px}
+
+.setbox{max-width:860px}.setgroups{display:grid;gap:14px}.setgroup{border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:10px 14px}.setgroup h3{margin:0 0 2px;font-size:16px;color:var(--spell)}.setgroup .setrow:last-child{border-bottom:0}.af .aflabel{display:inline}
+
+.setsearch{margin:8px 0 14px;padding:9px 10px;border:1px solid var(--line);border-radius:7px}.setgroup[hidden],.setrow[hidden]{display:none!important}
