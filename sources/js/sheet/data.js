@@ -11,7 +11,7 @@ const DL=(()=>{const mem=new Map(),st={},IDB='dnd5e-data';let man=null,manP=null
     catch(e){if(c){mem.set(k,c);st[k]='offline copy';return c.data}st[k]='unavailable';throw e}}
   function manifest(){return manP||(manP=json('data/manifest.json').catch(()=>null).then(m=>man=m))}
   const KINDS={spell:'Spells',monster:'Monsters',item:'Equipment',magicitem:'Magic items',feat:'Feats',condition:'Conditions',race:'Races & species',bg:'Backgrounds',class:'Classes',subclass:'Subclasses',table:'Tables'};
-  async function srd(kind){if(kind==='subclass')return[];if(kind==='spell'){await spellsReady;return SPL.filter(s=>!s.lib)}
+  async function srd(kind){if(kind==='subclass'||kind==='table')return[];if(kind==='spell'){await spellsReady;return SPL.filter(s=>!s.lib)}
     if(kind==='race'||kind==='bg')return(await rbData()).filter(d=>d.k===kind);
     const m=await manifest(),ds=m&&m.datasets&&m.datasets[kind];if(!ds||!ds.file){st[kind]='missing';return[]}
     try{const rows=await json(ds.file,ds.hash||m.version);st[kind]=st[ds.file];return rows}catch(e){st[kind]='unavailable';return[]}}
