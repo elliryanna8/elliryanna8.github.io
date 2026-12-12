@@ -18,11 +18,11 @@ No build step: the page loads plain script files in order, and they share one gl
 
 - `index.html`: markup only. The `<script>` tags at the bottom set the load order.
 - `css/app.css`: all styles.
-- `js/sheet/`: the main app, split by area (`core`, `data`, `homebrew`, `settings`, `rules`, `storage`, `fields`, `render`, `traits`, `spells`, `backup`, `events`, `layout`, `tips`, `items`, `attacks`, `level`, `racebg`, `order`, `library`, `compendium`, `classes`). These files only declare things and register event listeners.
+- `js/sheet/`: the main app, split by area (`core`, `data`, `homebrew`, `settings`, `rules`, `storage`, `fields`, `render`, `traits`, `spells`, `backup`, `events`, `layout`, `tips`, `items`, `attacks`, `level`, `racebg`, `order`, `rtip`, `library`, `compendium`, `classes`). These files only declare things and register event listeners.
 - `js/sheet/boot.js`: start-up (load the roster and homebrew library, first render, spell list, offline cache). It loads last, so every function exists before anything runs. New start-up code goes here, not in the other sheet files.
 - `js/lib/`: pure logic shared with the Node tests (`parsers`, `resourceDetector`, `pdfCharacterImporter`).
 - `js/importer.js`, `js/creator.js`: the book importer and Character Creator, loaded the first time they are needed.
-- `data/`: bundled SRD datasets (spells, races, backgrounds, levels, plus the synced `data/*.json` sets and `manifest.json`).
+- `data/`: bundled SRD datasets (spells, races, backgrounds, levels, plus the synced `data/*.json` sets and `manifest.json`). `rules.json` is the short rules glossary for clickable terms, built by `tools/build-rules.py` (in the repo root) from the same SRD source.
 - `vendor/`: third-party files (`pdfjs/`, `ocr/` for tesseract.js and its language data).
 - `tests/`: Node tests and fixtures.
 - `service-worker.js`: offline cache. It stays next to `index.html` so it covers the whole app. Add every new app file to `PRECACHE` and bump `CACHE_VERSION`.
@@ -37,6 +37,10 @@ Scanned/flattened character sheets without form fields are not yet supported by 
 
 Open the menu and choose **Export local backup** to save the roster, app settings, layout preferences, and character pictures in one ZIP file. Choose whether to include the homebrew library. **Restore from backup** can merge the backup with this browser's data or replace its roster and settings; existing characters and homebrew entries with matching IDs or names are kept when merging. Built-in SRD 5.1 and 5.2 datasets ship with the app and are independent of this option. Kept source-book PDFs are not included in the backup.
 
+## Clickable rules terms
+
+Conditions, spells and game terms (advantage, concentration, opportunity attacks, weapon properties, damage types and so on) are underlined in feature and trait text, spell descriptions, compendium entries and the hover tips. Click or tap one to pin its rules text in a tip; terms inside that tip open another tip on top, so you can keep digging. Clicking a term that's already open closes every tip above its first copy, so loops never pile up. A tip never links its own term. Esc or ✕ closes the top tip, clicking elsewhere closes them all, and clicking a hover tip that has terms in it pins it. Linking lives in `js/sheet/rtip.js`.
+
 ## Resource detection
 
 `resourceDetector.js` is a deterministic offline parser. High-confidence limited-use descriptions create linked resources automatically. Ambiguous descriptions are surfaced as suggestions for review. Known class-feature rules (including Font of Magic) continue to use the app's existing explicit rules.
@@ -46,7 +50,7 @@ Open the menu and choose **Export local backup** to save the roster, app setting
 Requires Node.js 18 or newer. Run from this folder:
 
 ```bash
-node --test tests/parsers.test.js tests/resourceDetector.test.js tests/pdfCharacterImporter.test.js tests/tablePopup.test.js
+node --test tests/parsers.test.js tests/resourceDetector.test.js tests/pdfCharacterImporter.test.js tests/tablePopup.test.js tests/rtip.test.js
 ```
 
 The book importer has its own fixture runner (71 cases, including feat, magic item and equipment detection):
