@@ -175,3 +175,14 @@ test('class table: your own class, unknown class, and "the X table" in feature t
   assert.equal(c.tblSRD('Sorcerer').h[0], 'Level'); // feature text naming a class table still finds it
   assert.match(c.clsBtn('Bard', 'Lore'), /data-a="clstbl" data-k="Bard" data-sub="Lore"/);
 });
+
+test('popup table: header row and first column are real headers (pinned by css), long cells get room', () => {
+  const c = sandbox();
+  const h = c.tblRows({ h: ['Level', 'Features'], r: [['1st', 'A very long feature list that goes on and on, past forty characters']] });
+  assert.match(h, /<thead><tr><th scope="col">Level<\/th>/);
+  assert.match(h, /<tbody><tr><th scope="row">1st<\/th>/);
+  assert.match(h, /<td class="lt">A very long/);
+  const css = fs.readFileSync(path.join(__dirname, '../css/app.css'), 'utf8');
+  assert.match(css, /\.tblm \.ftab th:first-child\{position:sticky;left:0/);
+  assert.match(css, /\.ftab thead th\{position:sticky;top:0\}/);
+});
