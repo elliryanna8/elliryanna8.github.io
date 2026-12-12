@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {detect} = require('./resourceDetector.js');
+const {detect} = require('../js/lib/resourceDetector.js');
 
 test('detects fixed uses per long rest', () => {
   const r=detect("Dragon's Wrath", 'You can unleash your draconic fury three times. You regain all expended uses when you finish a long rest.');
