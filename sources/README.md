@@ -46,7 +46,7 @@ Open the menu and choose **Export local backup** to save the roster, app setting
 Requires Node.js 18 or newer. Run from this folder:
 
 ```bash
-node --test tests/parsers.test.js tests/resourceDetector.test.js tests/pdfCharacterImporter.test.js
+node --test tests/parsers.test.js tests/resourceDetector.test.js tests/pdfCharacterImporter.test.js tests/tablePopup.test.js
 ```
 
 The book importer has its own fixture runner (71 cases, including feat, magic item and equipment detection):

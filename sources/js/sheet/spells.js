@@ -27,7 +27,7 @@ function hits(){const q=$('q').value.trim().toLowerCase();if(!SP||!q){$('hits').
   $('hits').innerHTML=r.length?r.map(sp=>`<div class="hit"><span class="nm" data-tip="spi:${esc(sp.n)}">${esc(sp.n)}</span><span class="tag">${sp.l?ORD[sp.l]+' level':'Cantrip'}</span><span class="tag">${esc(sp.sc)}</span>${sp.lib?'<span class="tag">Your own</span>':`<span class="tag ${sp.v===2024?'v24':'v14'}">${sp.v===2024?'SRD 5.2 · 2024':'SRD 5.1 · 2014'}</span>`}${have.has(sp.n)?'<span class="tag">Added</span>':`<button data-a="sadd" data-k="${esc(sp.n)}">Add</button>`}</div>`).join(''):`<p class="note">No free-rules spells match${oc?` for ${esc(classes().map(x=>x.cls).join(' or '))} (untick “Only my class” to search all)`:''}. You can add it as a custom spell.</p>`}
 
 function md(t){return esc(t).replace(/\*\*\*(.+?)\*\*\*/g,'<b>$1</b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
-function openM(h){$('ov').dataset.imp='';$('mb').innerHTML=h;if(SF)queueMicrotask(()=>{if(SF&&!$(SF.el))SF=null;else if(SF&&SF.dirty)sfShow()});$('ov').hidden=false;$('ov').querySelector('.x').focus()}
+function openM(h){$('ov').dataset.imp='';$('ov').querySelector('.modal').classList.remove('mwide');$('mb').innerHTML=h;if(SF)queueMicrotask(()=>{if(SF&&!$(SF.el))SF=null;else if(SF&&SF.dirty)sfShow()});$('ov').hidden=false;$('ov').querySelector('.x').focus()}
 function closeM(){
   SF=null;const im=$('ov').dataset.imp;let returnToScan=false;
   if(im&&SCAN){try{
@@ -36,7 +36,7 @@ function closeM(){
     else if(CE&&CE.ctx&&CE.ctx.scan&&$('cen')){const x=ceRead(),[k,i]=CE.ctx.scan,o=SCAN[k][i];SCAN[k][i]={...x,_off:o._off,_pg:o._pg,_chk:o._chk,_was:o._was,_fx:o._fx,_fxp:o._fxp,_ok:o._ok};CE=null;returnToScan=true}
     else if(RBE&&RBE._scanI!=null&&$('rbn')){rbRead();delete RBE._scanI;RBE=null;returnToScan=true}
   }catch(e){console.warn('Could not preserve homebrew edit before returning to import review:',e)}}
-  $('ov').hidden=true;$('ov').dataset.imp='';
+  $('ov').hidden=true;$('ov').dataset.imp='';$('ov').querySelector('.modal').classList.remove('mwide');
   if(im&&IMP){IMP.min=returnToScan?0:1;if(returnToScan)IMP.ask=0;impChip()}
   if(returnToScan)scanReview();
 }

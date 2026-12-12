@@ -200,6 +200,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('#savem')){$('m
   case'spduex':act('',()=>{S.spDue=null});break;
   case'tblroll':tblRoll(k);break;
   case'tbledit':tblEdit(k);break;
+  case'tblshow':tblShow(k,b.dataset.src);break;
   case'tblpdf':tblView(k,b.dataset.src,b.dataset.pg);break;
   case'tbvmv':if(TBV){TBV.p=Math.max(1,Math.min(TBV.doc.numPages,TBV.p+ +k));tbvDraw()}break;
   case'tblsave':{const T=tblParse($('tbtx').value),n=($('tbnm').value||'').trim()||TBV.name;if(!T||!T.r.length){toast('Add at least a header line and one row.',false);break}libPut({k:'table',n,src:TBV.book||'',h:T.h,r:T.r,pg:TBV.p||undefined});closeM();render();toast(`Saved the ${n} table.`,false);break}
