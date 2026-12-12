@@ -129,12 +129,12 @@ test('class table: levels 1 to 20 with proficiency, features and class columns',
   assert.equal(T.r[0][col(T, 'Rage count')], '2');
   assert.ok(T.h.includes('Rage count'));
   assert.ok(!T.h.includes('1st')); // no spell slots for a barbarian
-  assert.equal(T.sl, false);
+  assert.equal(T.sl, 0);
 });
 
 test('class table: full caster gets cantrips and slots, matching the slot rules', () => {
   const c = clsBox(), T = c.clsTbl('Wizard');
-  assert.ok(T.sl);
+  assert.equal(T.sl, 9);
   assert.deepEqual(J(T.h.slice(-9)), ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th']);
   assert.equal(T.r[0][col(T, 'Cantrips')], '3');
   assert.equal(T.r[0][col(T, '1st')], '2');
@@ -150,6 +150,7 @@ test('class table: half caster has no slots at 1st level, warlock shows pact slo
   assert.equal(P.r[0][col(P, '1st')], '—');
   assert.equal(P.r[1][col(P, '1st')], '2');
   assert.equal(col(P, '6th'), -1); // paladins top out at 5th-level slots
+  assert.equal(P.sl, 5); // the popup note says 1st to 5th, not 1st to 9th
   const W = c.clsTbl('Warlock');
   assert.deepEqual(J([W.r[0][col(W, 'Pact slots')], W.r[0][col(W, 'Slot level')]]), ['1', '1st']);
   assert.deepEqual(J([W.r[10][col(W, 'Pact slots')], W.r[10][col(W, 'Slot level')]]), ['3', '5th']);

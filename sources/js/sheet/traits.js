@@ -28,9 +28,9 @@ function clsTbl(c,sub){let D=null;try{D=LVD}catch(e){}if(!D||!c)return null;cons
   const ft=l=>[...((C[l]||{}).f||[]).map(f=>f[0]),...(sd?(((sd.lv||{})[l]||{}).f||[]).map(f=>`${f[0]} (${sd.name})`):[])].join(', ')||'—';
   return{h:['Level','Prof.','Features',...X,...(hasC?['Cantrips']:[]),...(hasK?['Spells known']:[]),...(pk?['Pact slots','Slot level']:Array.from({length:nS},(_,i)=>ORD[i+1]))],
     r:L.map((l,j)=>[lvOrd(l),'+'+(2+Math.floor((l-1)/4)),ft(l),...X.map(x=>{const v=(C[l].x||{})[x];return!v?'—':/ die$/i.test(x)&&/^\d+$/.test(v)?'d'+v:String(v)}),...(hasC?[String(C[l].c||'—')]:[]),...(hasK?[String(C[l].k||'—')]:[]),...(pk?[String(pactAt(l).n),ORD[pactAt(l).l]]:Array.from({length:nS},(_,i)=>String(sl[j][i]||'—')))]),
-    sub:sd?sd.name:'',sl:nS>0}}
+    sub:sd?sd.name:'',sl:nS}}
 function clsBtn(c,sub,lab){return c?`<button class="sm2" data-a="clstbl" data-k="${esc(c)}" data-sub="${esc(sub||'')}" aria-haspopup="dialog">▦ ${esc(lab||c+' table')}</button>`:''}
-function clsShow(c,sub){const T=clsTbl(c,sub);if(!T){toast(`No level table for ${c}.`,false);return}tblOpen(`${c} table`,T,'',[T.sub?`Includes ${esc(T.sub)} features.`:'',T.sl?'1st to 9th: spell slots per spell level.':''].filter(Boolean).join(' '))}
+function clsShow(c,sub){const T=clsTbl(c,sub);if(!T){toast(`No level table for ${c}.`,false);return}tblOpen(`${c} table`,T,'',[T.sub?`Includes ${esc(T.sub)} features.`:'',T.sl?(T.sl>1?`1st to ${ORD[T.sl]}`:'1st')+': spell slots per spell level.':''].filter(Boolean).join(' '))}
 function tblLib(n,src){const L=((R.lib||{}).table)||[],k=n.toLowerCase();return L.find(x=>x.n.toLowerCase()===k&&(!src||x.src===src))||L.find(x=>x.n.toLowerCase()===k)||null}
 function tblLoc(src){if(!src)return null;const L=R.lib||{},nm=String(src).replace(/ \(background\)$/,'').replace(/ \d+$/,'');for(const k of['race','bg','class','subclass']){const d=(L[k]||[]).find(x=>x.n===nm||x.name===nm);if(d&&d.src)return{book:d.src,pg:d.pg||1}}return null}
 var PDFHAS={};function pdfHas(b){if(b in PDFHAS)return PDFHAS[b];PDFHAS[b]=false;pdfOp('readonly',st=>st.getKey('pdf:'+b)).then(v=>{if(v){PDFHAS[b]=true;render()}});return false}
