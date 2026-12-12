@@ -359,6 +359,14 @@
     t.eq([s.l, s.sc, s.co, s.du, s.m], [1, 'Enchantment', 1, 'Up to 1 minute', 'a sprinkling of holy water']);
     t.has(s.h, 'one additional creature');
   });
+  it('parseSpell', 'spell metadata after extra extracted header lines', async ({ parseSpell }, t) => {
+    const s = parseSpell('Acid Splash\nPlayer’s Handbook\nSchool of Magic\nSpell Details\nHeader line\nHeader line\nHeader line\nHeader line\nCantrip\nConjuration\nCasting Time: 1 action\nRange: 60 feet\nComponents: V, S\nDuration: Instantaneous\nYou hurl a bubble of acid at one creature you can see within range.');
+    t.eq([s.l, s.sc], [0, 'Conjuration']);
+  });
+  it('parseSpell', 'explicit level and school labels', async ({ parseSpell }, t) => {
+    const s = parseSpell('Blight\nLevel: 4th\nSchool: necromancy\nCasting Time: 1 action\nRange: 30 feet\nComponents: V, S\nDuration: Instantaneous\nNecromantic energy washes over a creature of your choice.');
+    t.eq([s.l, s.sc], [4, 'Necromancy']);
+  });
   it('subParse', 'subclass text: name, features, levels', async ({ subParse }, t) => {
     const F = subParse('Path of the Berserker\nFor some barbarians, rage is a means to an end.\nFrenzy\nStarting when you choose this path at 3rd level, you can go into a frenzy when you rage.\nMindless Rage\nBeginning at 6th level, you can\'t be charmed or frightened while raging.', 'Path of the Berserker');
     t.eq(F.name, 'Path of the Berserker');
@@ -466,6 +474,13 @@
   it('scan.spell', 'spells: Fire Bolt (cantrip) and Stoneskin (4th)', async (api, t) => {
     const o = S(api, SPELL());
     t.eq(o.spell.map((s) => [s.n, s.l]), [['Fire Bolt', 0], ['Stoneskin', 4]]);
+  });
+  it('scan.spell', 'correct mismatched level and school from an exact bundled spell match', async (api, t) => {
+    const o = S(api, [pg(31), H('Spells', 22), H('Acid Splash', 12), P('1st-level evocation'), P('Casting Time: 1 action'), P('Range: 60 feet'), P('Components: V, S'), P('Duration: Instantaneous'), P('You hurl a bubble of acid at one creature you can see within range.')]);
+    const s = find(o.spell, 'Acid Splash');
+    t.ok(s, 'Acid Splash should be found');
+    t.eq([s.l, s.sc], [0, 'Conjuration']);
+    t.ok(s._canonFix, 'the correction should be visible for review');
   });
   it('scan.class', 'class (2014): Fighter, d10, features by level', async (api, t) => {
     const o = S(api, FIGHTER());
