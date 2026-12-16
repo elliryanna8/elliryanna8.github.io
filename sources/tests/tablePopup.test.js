@@ -27,14 +27,14 @@ function sandbox(opts = {}) {
     ST: k => k === 'dice', pdfHas: () => false, tblLoc: () => opts.loc || null,
     $: id => (id === 'ov' ? ov : id === 'ov2' ? ov2 : id === 'mb2' ? mb2 : null),
     document: { activeElement: null },
-    opened: null, cls,
+    opened: null, cls, TBLIN: {}, toast: m => { ctx.toasted = m; }, rnd: () => 6,
   };
   const ov = { hidden: !opts.under, querySelector: () => modal };
   const mb2 = { innerHTML: '' }, ov2 = { hidden: true, querySelector: () => ({ focus() {} }) };
   ctx.ov2 = ov2; ctx.mb2 = mb2;
   ctx.openM = h => { ctx.opened = h; cls.delete('mwide'); };
   vm.createContext(ctx);
-  vm.runInContext(pick(['tblSRD', 'tblLib', 'tblNames', 'tblRows', 'tblRollB', 'tblHtml', 'tblGet', 'tblShow', 'tblOpen', 'tblX', 'tblFor']), ctx);
+  vm.runInContext(pick(['tblSRD', 'tblLib', 'tblNames', 'tblRows', 'tblRollB', 'tblHtml', 'tblGet', 'tblShow', 'tblOpen', 'tblX', 'tblFor', 'tblIn', 'tblStrip', 'tblRoll']), ctx);
   return ctx;
 }
 
@@ -67,6 +67,38 @@ test('saved book table: popup offers roll and edit, card keeps the roll button',
   assert.match(c.opened, /A coin/);
   assert.match(c.opened, /data-a="tblroll"/);
   assert.match(c.opened, /data-a="tbledit"/);
+});
+
+const CC = 'Over the years, you have earned a friend. Roll a d8 and consult the Carnival Companion table to determine whom.\nThe DM can use the stat block.\nd8 | Companion\n1 | Old, cantankerous Witchlight hand\n2 | Young Witchlight hand\n6 | Old blink dog\n8 | Harmless wisp of light';
+
+test('table written into the text: card gets a button named after the table, the rows leave the text', () => {
+  const c = sandbox();
+  const h = c.tblFor('Carnival Companion', CC, 'Witchlight Hand (background)');
+  assert.match(h, /data-a="tblshow" data-k="Carnival Companion"/);
+  assert.match(h, /data-a="tblroll" data-k="Carnival Companion">🎲 Roll d8/);
+  const t = c.tblStrip(CC);
+  assert.doesNotMatch(t, /\|/);
+  assert.match(t, /The DM can use the stat block\.$/);
+  c.tblShow('Carnival Companion', '');
+  assert.match(c.opened, /<th scope="col">Companion<\/th>/);
+  assert.match(c.opened, /Old blink dog/);
+  c.tblRoll('Carnival Companion');
+  assert.equal(c.toasted, 'Carnival Companion: rolled 6 → Old blink dog');
+});
+
+test('text table with no "the X table" mention, markdown pipes, d100 ranges; dice off names the die', () => {
+  const c = sandbox();
+  const t = 'Surges happen.\n| d100 | Effect |\n|---|---|\n01–02 | Roll again\n03–07 | You see invisible creatures';
+  const h = c.tblFor('Wild Magic', t, '');
+  assert.match(h, /data-k="Effect"/);
+  c.tblRoll('Effect');
+  assert.equal(c.toasted, 'Effect: rolled 6 → You see invisible creatures');
+  assert.equal(c.tblStrip(t), 'Surges happen.');
+  assert.equal(c.tblIn('a | b\nc | d').length, 0); // two lines are not a table
+  c.ST = () => false;
+  const off = c.tblFor('Wild Magic', t, '');
+  assert.match(off, /▦ Effect table \(d100\)/);
+  assert.doesNotMatch(off, /tblroll/);
 });
 
 test('unknown table name opens nothing', () => {
