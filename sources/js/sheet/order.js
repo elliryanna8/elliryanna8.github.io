@@ -16,14 +16,14 @@ function acwApply(){const t=document.querySelector('table.atk');if(!t)return;con
 // click a column header: sort once (undoable); same column again = reverse
 var SRTL=null;function dAvg(t){t=String(t||'').split('/')[0];let v=0,hit=0;t.replace(/(\d*)d(\d+)/gi,(m,n,d)=>{v+=(+n||1)*(+d+1)/2;hit=1;return''}).replace(/[+-]\s*\d+(?![\d.]*\s*d)/g,m=>{v+=+m.replace(/\s/g,'');return''});if(!hit&&/^\s*\d+/.test(t)){v=parseInt(t);hit=1}return hit?v:-1e9}
 function gpOf(t){const m=String(t||'').match(/([\d.,]+)\s*(pp|gp|ep|sp|cp)?/i);if(!m)return-1e9;return parseFloat(m[1].replace(/,/g,''))*({pp:10,gp:1,ep:.5,sp:.1,cp:.01}[(m[2]||'gp').toLowerCase()])}
-function srtGo(l,c){const rows=[...$(ORDC[l]).querySelectorAll(':scope>[data-ord]')];if(rows.length<2)return;
+var WP=null;function srtGo(l,c){const rows=[...$(ORDC[l]).querySelectorAll(':scope>[data-ord]')];let wp=-1;if(l==='items'&&c==='w'){if(WP==null)WP=S.wu==='kg'?1:-1;wp=WP=(WP+1)%4;const u=wp<2?'lb':'kg';if((S.wu||'lb')!==u){S.wu=u;save();renderItems()}if(rows.length<2){toast(`Weights in ${u}.`,false);return}}else WP=null;if(rows.length<2)return;
   const cell=(r,i)=>{const td=r.children[i];if(!td)return'';const sp=td.querySelector('.spn');if(sp)return sp.textContent;const inp=td.querySelector('input');return inp?inp.value:td.textContent};
   const it=r=>S.items.find(x=>x.id===r.dataset.ord)||{};
   const key=l==='atk'?{n:r=>cell(r,0).trim().toLowerCase(),b:r=>{const m=cell(r,1).trim().match(/^[+-]?\s*\d+/);return m?+m[0].replace(/\s/g,''):-1e9},d:r=>dAvg(cell(r,2))}[c]
    :{n:r=>(it(r).name||'').trim().toLowerCase(),q:r=>+(it(r).qty??1),c:r=>gpOf(it(r).cost),w:r=>+it(r).wt||0}[c];
-  const id=l+'|'+c,rev=SRTL===id;SRTL=rev?null:id;const asc=c==='n'?!rev:rev;
+  const id=l+'|'+c,rev=SRTL===id;SRTL=rev?null:id;const asc=wp>=0?wp%2===1:c==='n'?!rev:rev;
   const v=rows.map((r,i)=>({k:r.dataset.ord,v:key(r),i}));v.sort((a,b)=>{const x=typeof a.v==='string'?a.v.localeCompare(b.v):a.v===b.v?0:a.v<b.v?-1:1;return(x?(asc?x:-x):0)||a.i-b.i});
-  const keys=v.map(x=>x.k);ordSet(l,keys);SRTL=rev?null:id;
+  const keys=v.map(x=>x.k);ordSet(l,keys);SRTL=rev?null:id;if(wp>=0){toast(`Sorted by weight in ${S.wu||'lb'}, ${asc?'lowest':'highest'} first.`,true);return}
   const nm={n:'name',b:'attack bonus',d:'average damage',q:'quantity',c:'cost',w:'weight'}[c];toast(`Sorted by ${nm}${c==='n'?(asc?' (A–Z)':' (Z–A)'):(asc?', lowest first':', highest first')}.`,true)}
 const ORDC={feats:'feats',atk:'atk',items:'items',res:'res'};
 function ordNow(l){const c=$(ORDC[l]);return c?[...c.querySelectorAll(':scope>[data-ord]')].map(x=>x.dataset.ord):[]}
