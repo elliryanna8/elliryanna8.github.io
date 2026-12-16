@@ -294,3 +294,4 @@ body.dice [data-roll],body.dice li[data-tip^="sk:"],body.dice li[data-tip^="sv:"
 .ftx{white-space:pre-wrap;font-size:14px;line-height:1.35;padding:3px 2px;overflow-wrap:anywhere}
 .pnl.editing .ftx.ftx,.box.col .ftx{display:none}
 .pnl[data-p="feats"]:not(.editing) #feats .ft>textarea[data-f]{display:none}
+.setfoot{margin-top:18px;padding-top:10px;border-top:1px solid var(--line)}
