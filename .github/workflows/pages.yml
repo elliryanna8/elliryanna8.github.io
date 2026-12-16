@@ -26,7 +26,7 @@ jobs:
       - name: Tests
         working-directory: sources
         run: |
-          node --test tests/parsers.test.js tests/resourceDetector.test.js tests/pdfCharacterImporter.test.js tests/tablePopup.test.js tests/rtip.test.js tests/homebrewEdit.test.js
+          node --test tests/parsers.test.js tests/resourceDetector.test.js tests/pdfCharacterImporter.test.js tests/tablePopup.test.js tests/rtip.test.js tests/homebrewEdit.test.js tests/packSources.test.js
           node tests/importer.test.js
       - name: Check every precached file exists
         working-directory: sources
