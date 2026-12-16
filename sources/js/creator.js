@@ -214,7 +214,7 @@ function ccMake(){const c=CC.cls;if(!c){CC.st=2;ccDraw();toast('Pick a class fir
   {const I=ccSpInfo(c),sp=CC.sp&&CC.sp.cls===c?CC.sp:{c:[],k:[]};const addS=(n,p)=>{if(S.spells.some(s=>s.n===n))return;const L=SP&&SP[n];if(L&&L.lib&&!(S.custom||[]).some(x=>x.n===n)){const q={...L};delete q.lib;delete q.k;delete q.own;S.custom=[...(S.custom||[]),q]}S.spells.push(p?{n,p:1}:{n})};for(const n of sp.c)addS(n,0);sp.k.forEach((n,i)=>addS(n,I.kind!=='book'||i<I.prep))}
   if(C){const parts=ccEqParts(c).filter(x=>!x.startsWith('⚠'));
     for(const p of parts.flatMap(p=>{const P=PACKC[p]&&packOf({n:p});return P?P.map(([q,n])=>q>1?`${q} × ${n}`:n):[p]})){const m=p.match(/^(\d+) × (.+)$/),n=m?m[2]:p,r=ccItem(n),it=r?itemOf(r.own?'item':(r.k||'item'),r):{name:n,text:'',src:c};if(m){it.qty=+m[1];if(r&&/ammunition/i.test(r.cat||''))it.wt=+((+it.wt||0)/it.qty).toFixed(3)}it.eq=1;pushItem(it)}}
-  {const seen={};for(const t of S.items){const a=armorOf(t);if(!a&&!isWpn(t)){t.eq=0;continue}if(a){const k=a.shield?'s':'b';if(seen[k])t.eq=0;seen[k]=1}}if(ST('equip'))S.ac=acCalc().ac}
+  {const seen={};for(const t of S.items){const a=armorOf(t);if(!a&&!isWpn(t)){t.eq=0;continue}if(a){const k=a.shield?'s':'b';if(seen[k])t.eq=0;seen[k]=1}}if(ST('equip'))S.ac=S.acAuto=acCalc().ac}
   for(const f of['height','weight'])S[UN[f].k]=ccU(f);
   for(const k of['playerName','alignment','age','height','weight','eyes','skin','hair','appearance','backstory'])if(CC.bio[k])S[k]=CC.bio[k];
   for(const k of['traits','ideals','bonds','flaws'])if(CC.bio[k])S[k]=[String(S[k]||'').trim(),CC.bio[k]].filter(Boolean).join('\n');

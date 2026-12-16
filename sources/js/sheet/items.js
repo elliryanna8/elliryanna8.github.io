@@ -53,7 +53,7 @@ function acCalc(){const eq=S.items.filter(t=>t.eq&&!t.off),A=eq.map(t=>[t,armorO
   if(sh){ac+=sh[1].ac;why+=' + '+sh[0].name}return{ac,why}}
 function itemState(t,st){if(st===2&&!canEq(t))st=t.off?1:0;t.off=st===0?1:0;const was=!!t.eq;t.eq=st===2?1:0;let msg='';
   if(t.eq&&!was){const a=armorOf(t);if(a)for(const o of S.items)if(o!==t&&o.eq){const b=armorOf(o);if(b&&!!b.shield===!!a.shield){o.eq=0;msg=`Took off ${o.name}. `}}}
-  if(ST('equip')&&(was!==!!t.eq)&&armorOf(t)){const c=acCalc();S.ac=c.ac;msg+=`AC ${c.ac} (${c.why})`;if(t.eq&&!armorProf(t))msg+=`. ⚠ You aren’t proficient with ${t.name}: disadvantage on Str and Dex rolls, and no spellcasting.`}return msg}
+  if(ST('equip')&&(was!==!!t.eq)&&armorOf(t)){const c=acCalc();S.ac=S.acAuto=c.ac;msg+=`AC ${c.ac} (${c.why})`;if(t.eq&&!armorProf(t))msg+=`. ⚠ You aren’t proficient with ${t.name}: disadvantage on Str and Dex rolls, and no spellcasting.`}return msg}
 function itSt(t){return t.off?0:t.eq?2:1}
 function wtTotal(){const w=S.items.reduce((a,t)=>a+(t.off?0:(+t.wt||0)*(t.qty??1)),0);return`Carried weight <b>${S.wu==='kg'?+(w*KG).toFixed(2)+' kg':+w.toFixed(2)+' lb'}</b>`}
 const KG=0.45359237,wShow=t=>t.wt?(S.wu==='kg'?+(t.wt*KG).toFixed(2):t.wt):'';
