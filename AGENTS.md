@@ -13,7 +13,8 @@ A D&D 5e character sheet application.
 ## Development Workflow
 - Inspect existing implementations before modifying them.
 - Build the application after significant changes.
-- Run relevant tests after modifications.
+- Run relevant tests after modifications (unit tests: `node --test tests/` from `sources/`; they're fast and cheap, so run them every time).
+- Browser checks (driving a real browser, screenshots) are opt-in: do them only when asked or for a large UI change, and say when you've skipped them.
 - Investigate and fix regressions.
 - Explain significant architectural decisions.
 
