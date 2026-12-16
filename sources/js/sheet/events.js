@@ -6,6 +6,7 @@ function applyClass(c){const m=!CL[c]&&myCls(c);if(m){S.cls=c;S.hd=m.hd||8;S.sav
 const DERIVED=/^(abil\.|bon\.|hp\.|ac$|castAb$|prog$|name$)/;
 document.addEventListener('change',e=>{const t=e.target,f=t.dataset.f;if(!f)return;let v=t.value;
   if(f==='cls'){const had=S.sub&&S.cls!==v;act(`Class set to ${v}: saves, hit die and spellcasting updated${had?'. Subclass cleared':''}`,()=>{if(S.cls!==v)S.sub='';applyClass(v)});return}
+  if(/^feat\..*\.title$/.test(f)){const id=f.split('.')[1],d=featDup(v,id);if(d){const o=S.feats.find(x=>x.id===id);t.value=o?o.title:'';toast(featDupMsg(d),false);return}}
   if(t.type==='number'){v=f.endsWith('.wt')?parseFloat(v):parseInt(v,10);if(isNaN(v))v=0;if(f.startsWith('abil.'))v=Math.max(1,Math.min(30,v))}
   if(f==='exh')v=Math.max(0,Math.min(6,v));
   const hpOld=f==='hp.cur'?S.hp.cur:f==='hp.temp'?S.hp.temp:null;
@@ -185,8 +186,12 @@ document.addEventListener('click',async e=>{if(!e.target.closest('#savem')){$('m
   case'rinfo':{const r=RS(),d=resDesc(r);openM(`<h3>${esc(r.name)}</h3><p class="note" style="margin:4px 0 10px">${r.cur}/${r.max} left · resets on a ${r.reset==='short'?'short or long':'long'} rest${d.from?' · from your '+esc(d.from):''}</p><div class="desc">${d.text?d.text.split(/\n\s*\n/).map(p=>`<p>${md(p)}</p>`).join(''):'<p class="note">No description yet. Click Edit to add one.</p>'}</div><div class="row"><button data-a="redit" data-k="${r.id}">Edit</button></div>`);break}
   case'reditok':{const nm=$('ren').value.trim(),u=readUses(),ds=$('red').value.trim();act('',()=>{const r=RS();if(nm)r.name=nm;const full=r.cur>=r.max;Object.assign(r,u);r.max=effMax(u);r.cur=full?r.max:Math.min(r.cur,r.max);r.desc=ds},false);closeM();break}
   case'fpaste':openM(`<h3>Paste feature text</h3><p class="note">Paste a feature or trait. The first line becomes the title and source, and the rest becomes the text. You can edit the card afterwards.</p><textarea id="fttext" style="width:100%;min-height:220px" placeholder="Level 1: Druidic PHB'24 p80&#10;&#10;You know Druidic, the secret language of Druids…"></textarea><div class="row" style="margin-top:8px"><button class="go" data-a="fpasteok">Add feature</button></div>`);$('fttext').focus();break;
-  case'fpasteok':{const t=$('fttext').value.trim();if(!t){toast('Paste some feature text first.',false);break}const f=parseFeat(t);closeM();let au=null;try{au=f.title&&featAutoRows().find(r=>fbase(r.n)===fbase(f.title))}catch(e){}act(au?`Added your own ${f.title}. It hides the automatic one; remove yours to get that back.`:`Added ${f.title||'feature'}. Check the title and source.`,()=>S.feats.push({id:nid(),title:f.title,source:f.source,text:f.text,grant:null,resourceIgnored:false}));break}
-  case'fadd':act('',()=>S.feats.push({id:nid(),title:'',source:'',text:'',grant:null,resourceIgnored:false}),false);{const t=document.querySelectorAll('.ftt');t[t.length-1]?.focus()}break;
+  case'fpasteok':{const t=$('fttext').value.trim();if(!t){toast('Paste some feature text first.',false);break}const f=parseFeat(t);if(!f.title){toast('The first line should be the trait’s name.',false);break}if(featAdd(f,`Added ${f.title}. Check the title and source.`))closeM();break}
+  case'fadd':fcustOpen();break;
+  case'fcustok':fcustOk();break;
+  case'fcomp':fcOpen();break;
+  case'fcadd':fcAdd(k);break;
+  case'fcshow':if(FC){FC.x.has(+k)?FC.x.delete(+k):FC.x.add(+k);fcList()}break;
   case'fdel':{const f=S.feats.find(f=>f.id===k);act(`Deleted ${f.title||'feature'}`,()=>{S.feats=S.feats.filter(x=>x.id!==k)});break}
   case'ftog':{const box=b.closest('.ft'),key='feat.'+k+'.text',c=!box.classList.contains('col');box.classList.toggle('col',c);c?COL.add(key):COL.delete(key);try{localStorage.setItem(COLK,JSON.stringify([...COL]))}catch(e){}const ch=box.querySelector('.chev');ch.textContent=c?'▸':'▾';ch.setAttribute('aria-expanded',String(!c));if(!c)fit(box.querySelector('textarea'));break}
   case'fgrant':fgrantM(k);break;
