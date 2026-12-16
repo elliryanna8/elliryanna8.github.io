@@ -68,6 +68,9 @@ document.addEventListener('click',async e=>{if(!e.target.closest('#savem')){$('m
   case'impfiles':closeM();$('fbook').click();break;case'impdir':closeM();$('fdir').click();break;
   case'bigall':bigAll(true);break;case'bignone':bigAll(false);break;
   case'srcview':srcView();break;
+  case'addc':acOpen();break;
+  case'acgo':acGo(k==='blank');break;
+  case'spxclr':SPX={l:'all',sc:'all',ct:'all',co:'any',ri:'any',nc:[]};spxRender();hits();break;
   case'impopen':if(IMP&&IMP.reading)bkOpen();else scanReview();break;
   case'impx':IMP.ask=1;impChip();break;
   case'impkeep':IMP.ask=0;impChip();break;

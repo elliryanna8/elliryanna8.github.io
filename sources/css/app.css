@@ -299,3 +299,6 @@ body.dice [data-roll],body.dice li[data-tip^="sk:"],body.dice li[data-tip^="sv:"
 .pnl.editing .ftx.ftx,.box.col .ftx{display:none}
 .pnl[data-p="feats"]:not(.editing) #feats .ft>textarea[data-f]{display:none}
 .setfoot{margin-top:18px;padding-top:10px;border-top:1px solid var(--line)}
+
+/* spell search filters */
+.spxr{gap:6px;margin-top:6px;flex-wrap:wrap}.spxr .cf>button{font-size:14px;min-height:32px;padding:4px 10px}.spxr .cf>button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}.cf>div.cfp .spx3{display:flex;flex-direction:column;padding:4px 0;border-bottom:1px solid var(--line)}.cf>div.cfp .spx3:last-child{border-bottom:0}.cf>div.cfp .spx3 b{font-size:13px;padding:2px 6px;color:var(--mute);font-weight:600}

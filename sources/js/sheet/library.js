@@ -1,4 +1,4 @@
-function libPut(d,quiet){R.lib=R.lib||{};const L=R.lib[d.k]=R.lib[d.k]||[];const c=JSON.parse(JSON.stringify(d));delete c.on;delete c.own;c.custom=1;if(!quiet||!c._t)c._t=Date.now();const i=L.findIndex(x=>x.n.toLowerCase()===c.n.toLowerCase());if(i>=0)L[i]=c;else L.push(c);if(!quiet)saveMeta();else persist()}
+function libPut(d,quiet){R.lib=R.lib||{};const L=R.lib[d.k]=R.lib[d.k]||[];const c=JSON.parse(JSON.stringify(d));delete c.on;delete c.own;delete c._new;c.custom=1;if(!quiet||!c._t)c._t=Date.now();const i=L.findIndex(x=>x.n.toLowerCase()===c.n.toLowerCase());if(i>=0)L[i]=c;else L.push(c);if(!quiet)saveMeta();else persist()}
 
 let SCAN=null;
 function mergeLib(){if(!SP)return;if(!SPLBASE)SPLBASE=SPL.filter(s=>!s.lib).slice();SPL=SPLBASE.slice();SP=Object.fromEntries(SPL.map(s=>[s.n,s]));for(const sp of(R.lib&&R.lib.spell)||[]){const c={...sp,lib:1,cl:sp.cl||[]},i=SPL.findIndex(s=>s.n===c.n);if(i>=0)SPL[i]=c;else SPL.push(c);SP[c.n]=c}}

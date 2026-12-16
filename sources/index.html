@@ -168,16 +168,17 @@
   </div>
   <div class="pnl" data-p="spells" style="padding-bottom:30px"><button class="pedit" data-a="pedit" data-k="spells">✎</button>
   <div class="s-cols" id="scols"></div>
-  <div class="find eo">
-    <div class="row"><input type="search" id="q" placeholder="Search SRD and homebrew spells to add…" aria-label="Search spells"><div class="menu cf" id="spfm"><button data-a="cfm" data-k="spf" aria-haspopup="true" aria-expanded="false" id="spfb">Source: All ▾</button><div id="spfp" class="cfp" hidden></div></div><label class="row" style="gap:5px;font-size:14px"><input type="checkbox" id="onlycls" checked style="width:auto"> Only my class</label><button data-a="custom">+ Custom spell</button><button data-a="cpaste">Paste spell text</button></div>
+  <div class="find">
+    <div class="row"><input type="search" id="q" placeholder="Search SRD and homebrew spells to add…" aria-label="Search spells"><div class="menu cf" id="spfm"><button data-a="cfm" data-k="spf" aria-haspopup="true" aria-expanded="false" id="spfb">Source: All ▾</button><div id="spfp" class="cfp" hidden></div></div><label class="row" style="gap:5px;font-size:14px"><input type="checkbox" id="onlycls" checked style="width:auto"> Only my class</label></div>
+    <div class="row spxr" id="spx"></div>
     <div id="hits"></div>
-    <p class="note">The search covers the free rules (SRD 5.1 for 2014 and SRD 5.2 for 2024, marked “(2024)”) and every spell you’ve imported, tagged with its source. Pick which ones with Source. For a spell you don’t have, use “Custom spell”, or import homebrew from the menu. Click a spell's name to cast it, hover for its description. Filled circles mark prepared spells; drag across circles to set several at once.</p>
+    <p class="note">The search covers the free rules (SRD 5.1 for 2014 and SRD 5.2 for 2024, marked “(2024)”) and every spell you’ve imported, tagged with its source. Pick which ones with Source, and narrow the list with the filters (they work without typing too). For a spell you don’t have, use “Add to compendium” on the Compendium tab. Click a spell's name to cast it, hover for its description. Filled circles mark prepared spells; drag across circles to set several at once.</p>
     <p class="note attrib">Spell text includes material from the System Reference Document 5.1 and 5.2 by Wizards of the Coast LLC, licensed under <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
   </div></div>
 </section>
 
 <section class="page" id="p-compendium" hidden>
-  <div class="row" style="gap:8px;justify-content:flex-end;margin-bottom:8px"><button data-a="importbook">Import homebrew</button><button data-a="srcview">View custom sources</button></div>
+  <div class="row" style="gap:8px;justify-content:flex-end;margin-bottom:8px"><button class="go" data-a="addc">+ Add to compendium</button><button data-a="importbook">Import homebrew</button><button data-a="srcview">View custom sources</button></div>
   <div class="box"><div class="row" style="gap:8px"><input type="search" id="cq" style="flex:1 1 240px;width:auto" placeholder="Search monsters, spells, items, feats, conditions…" aria-label="Search the compendium"><div class="menu cf" id="ckm"><button data-a="cfm" data-k="ck" aria-haspopup="true" aria-expanded="false" id="ckb">Type: Everything ▾</button><div id="ckp" class="cfp" hidden></div></div><div class="menu cf" id="csm"><button data-a="cfm" data-k="cs" aria-haspopup="true" aria-expanded="false" id="csb">Source: All ▾</button><div id="csp" class="cfp" hidden></div></div></div>
   <div id="cres"></div>
   <p class="note" id="cstat"></p>
