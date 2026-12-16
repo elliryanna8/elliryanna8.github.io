@@ -13,7 +13,7 @@ function pick(file, starts) {
   for (const s of starts) {
     const i = SRC.findIndex(l => l.startsWith(s));
     assert.ok(i >= 0, `missing ${s} in ${file}`);
-    let j = i + 1; while (j < SRC.length && SRC[j].startsWith('  ')) j++;
+    let j = i + 1; while (j < SRC.length && (SRC[j].startsWith('  ') || SRC[j] === '}')) j++;
     out.push(SRC.slice(i, j).join('\n'));
   }
   return out.join('\n');
@@ -123,4 +123,26 @@ test('compendium items and items with sheet attacks count as automatic (shown in
   assert.ok(ctx.itAuto({ name: 'Dagger', src: '', atk: ['a1'] }));
   assert.ok(!ctx.itAuto({ name: 'Tribe Horn', src: 'Imported from PDF', atk: [] }));
   assert.ok(!ctx.itAuto({ name: 'Lucky rock', src: '', atk: [] }));
+});
+
+test('import review: each line opens into matched (italic) and custom entries', () => {
+  const ctx = sandbox(), c = arya();
+  c.custom = [{ n: 'Witch Bolt' }, { n: 'Ice Knife' }];
+  c.items.find(i => i.name === 'Iron Coin (Arcane Focus)');
+  const link = ctx.pdfLink(c);
+  let html = '';
+  Object.assign(ctx, { esc: s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'), openM: h => { html = h } });
+  vm.runInContext(pick('backup.js', ['let pendingPdfCharacter=', 'function pdfImpGroup(', 'function pdfImportPreview(']), ctx);
+  ctx.pdfImportPreview(c, '', link);
+  const group = t => html.split('<details').find(g => g.includes(`<b>${t}:</b>`)) || '';
+  assert.match(group('Features &amp; traits'), /3 matched, 3 custom/);
+  assert.match(group('Features &amp; traits'), /<li class="amg">Darkvision/);
+  assert.match(group('Features &amp; traits'), /<li>City Secrets <span class="tag">custom/);
+  assert.match(group('Equipment'), /<li class="amg">Dagger ×2/);
+  assert.match(group('Equipment'), /<li>Iron Coin \(Arcane Focus\) <span class="tag">custom/);
+  assert.match(group('Attacks'), /<li class="amg">Quarterstaff \(1h\)/);
+  assert.match(group('Attacks'), /<li class="amg">Fire Bolt/);
+  assert.match(group('Attacks'), /<li>Witch Bolt <span class="tag">custom/);
+  assert.match(group('Spells'), /3 matched, 2 custom/);
+  assert.match(group('Spells'), /^ class="pfi" open/, 'lines with custom entries start open');
 });
