@@ -116,3 +116,11 @@ test('a spell attack row stays custom when the spell is not on the character', (
   ctx.pdfLink(c);
   assert.ok(c.attacks.some(a => a.name === 'Fire Bolt' && !a.auto));
 });
+
+test('compendium items and items with sheet attacks count as automatic (shown in italics)', () => {
+  const ctx = {}; vm.createContext(ctx); vm.runInContext(pick('items.js', ['function itAuto(']), ctx);
+  assert.ok(ctx.itAuto({ name: 'Quarterstaff', src: 'SRD 5.1', atk: [] }));
+  assert.ok(ctx.itAuto({ name: 'Dagger', src: '', atk: ['a1'] }));
+  assert.ok(!ctx.itAuto({ name: 'Tribe Horn', src: 'Imported from PDF', atk: [] }));
+  assert.ok(!ctx.itAuto({ name: 'Lucky rock', src: '', atk: [] }));
+});
