@@ -1,5 +1,5 @@
-let RBD=null,RBE=null,RBEBASE=null;
-function rbData(){return RBD?Promise.resolve(RBD):Promise.all(['data/races.json','data/backgrounds.json'].map(f=>DL.json(f).catch(()=>[]))).then(([a,b])=>RBD=[...a,...b])}
+let RBD=null,RBE=null,RBEBASE=null,RBP=null;
+function rbData(){return RBD?Promise.resolve(RBD):RBP||(RBP=Promise.all(['data/races.json','data/backgrounds.json'].map(f=>DL.json(f).catch(()=>[]))).then(([a,b])=>RBD=[...a,...b]))}
 const RBN={race:'Race',bg:'Background'};
 function migrateRaceVariants(){const L=R.lib&&R.lib.race||[];let changed=false;for(let i=L.length-1;i>=0;i--){const d=L[i],m=String(d.n||'').match(/^(.*?)\s+\(Variant\)$/i);if(!m)continue;const base=L.find(x=>x!==d&&String(x.n||'').toLowerCase()===m[1].toLowerCase()&&(x.src||'')===(d.src||''));if(!base)continue;base.variants=base.variants||[];if(!base.variants.some(v=>String(v.n).toLowerCase()==='variant'))base.variants.push({n:'Variant',ab:d.ab||{},sp:d.sp,sk:d.sk||[],tl:d.tl||[],lang:d.lang||[],note:d.note||[],t:d.t||[]});L.splice(i,1);changed=true}if(changed)saveMeta()}
 const CHN={pt:['Personality traits','traits',2],id:['Ideals','ideals',1],bo:['Bonds','bonds',1],fl:['Flaws','flaws',1]};

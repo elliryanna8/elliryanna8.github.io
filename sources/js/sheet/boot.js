@@ -15,6 +15,8 @@ applyEd();
   const c=COL.has(t.dataset.f);box.classList.toggle('col',c);lb.setAttribute('aria-expanded',String(!c))});
 route();
 render();
+// auto traits/resources need class levels and race/background data; load both now, not only when a picker opens (a reload otherwise left level changes unsynced)
+Promise.all([lvlData(),rbData()]).then(()=>{try{render()}catch(e){}});
 Promise.all([DL.json('data/spells.json'),DL.json('data/spells24.json').catch(()=>[])]).then(([a,b])=>{const d=a.concat(b);SPL=d;SP=Object.fromEntries(d.map(s=>[s.n,s]));mergeLib();spellsOk();renderSpells();hits()}).catch(()=>{$('hits').innerHTML='<p class="note">The spell list could not load. Reload the page to try again.</p>'});
 if(!R.charHomebrewExcluded)for(const ch of Object.values(R.chars))for(const inf of[ch.raceInfo,ch.bgInfo])if(inf&&inf.def&&inf.def.custom&&inf.def.n&&!(R.lib&&(R.lib[inf.def.k]||[]).some(x=>x.n.toLowerCase()===inf.def.n.toLowerCase())))libPut(inf.def,true);
 for(const k of['cpLines','doCast','tags','howSpell']){const f=window[k];if(typeof f==='function')window[k]=(sp,...a)=>withAb(sp,()=>f(sp,...a))}

@@ -199,9 +199,9 @@ document.addEventListener('click',async e=>{if(!e.target.closest('#savem')){$('m
   case'fgrantok':{const on=$('gon').checked,nm=$('gnm').value.trim(),u=readUses();act(on?'Resource updated':'Resource removed',()=>{const f=S.feats.find(f=>f.id===k);f.grant=on?{name:nm,...u}:null;f.resourceIgnored=!on});closeM();break}
   case'impreplace':{const p=pendImp;pendImp=null;closeM();if(p){if(R.chars[p.c.id])hist.length=0;addChar(p.c,p.msg+' (replaced)',true)}break}
   case'impboth':{const p=pendImp;pendImp=null;closeM();if(p)addChar(p.c,p.msg);break}
-  case'rdel':{const r=RS();act(`Removed ${r.name}`,()=>{if(r.af)S.resOff=[...new Set([...(S.resOff||[]),r.af])];S.res=S.res.filter(x=>x.id!==k)});break}
-  case'rhide':{const r=RS();if(!r||!r.af)break;act('',()=>{const h=new Set(S.resOff||[]);h.has(r.af)?h.delete(r.af):h.add(r.af);S.resOff=[...h]},false);break}
-  case'rcopy':{const r=RS();if(!r||!r.af)break;act(`${r.name}: the automatic entry is hidden and your own editable copy is in its place.`,()=>{const key=r.af,d=resDesc(r);r.desc=r.desc||d.text||'';delete r.af;S.resOff=[...new Set([...(S.resOff||[]),key])]});break}
+  case'rdel':{const r=RS();act(`Removed ${r.name}`,()=>{if(r.af){S.resOff=[...new Set([...(S.resOff||[]),r.af])];S.resOffV=1}S.res=S.res.filter(x=>x.id!==k)});break}
+  case'rhide':{const r=RS();if(!r||!r.af)break;act('',()=>{const h=new Set(S.resOff||[]);h.has(r.af)?h.delete(r.af):h.add(r.af);S.resOff=[...h];S.resOffV=1},false);break}
+  case'rcopy':{const r=RS();if(!r||!r.af)break;act(`${r.name}: the automatic entry is hidden and your own editable copy is in its place.`,()=>{const key=r.af,d=resDesc(r);r.desc=r.desc||d.text||'';delete r.af;S.resOff=[...new Set([...(S.resOff||[]),key])];S.resOffV=1});break}
   case'spip':{const l=+k,i=+b.dataset.i,n=slotMax()[l-1];act('',()=>{const av=n-S.used[l];S.used[l]=n-(av===i+1?i:i+1)},false);break}
   case'ppip':{const i=+b.dataset.i,n=pact().n;act('',()=>{const av=n-S.pactUsed;S.pactUsed=n-(av===i+1?i:i+1)},false);break}
   case'short':act(`Short rest: ${S.res.filter(r=>r.reset==='short').length} resource(s)${pact()?' and pact slots':''} restored`,()=>{S.res.forEach(r=>{if(r.reset==='short')r.cur=r.max});S.pactUsed=0});break;

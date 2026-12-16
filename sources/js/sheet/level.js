@@ -3,7 +3,7 @@ function prepLim(list){if(!Array.isArray(list))list=classes();let n=0;for(const 
 
 function lvClamp(nl){S.hdUsed=Math.min(S.hdUsed,nl);const mx=slotMax();for(let i=1;i<=9;i++)S.used[i]=Math.min(S.used[i],mx[i-1]||0);const pk=pact();S.pactUsed=pk?Math.min(S.pactUsed,pk.n):0}
 let LVD=null,LU=null;
-function lvlData(){return LVD?Promise.resolve(LVD):DL.json('data/lvl.json').then(d=>LVD=d).catch(()=>null)}
+let LVP=null;function lvlData(){return LVD?Promise.resolve(LVD):LVP||(LVP=DL.json('data/lvl.json').then(d=>LVD=d).catch(()=>(LVP=null)))}
 const ARW=(a,b)=>`${a} → ${b}`;
 // ---- class entries: tidy text, guess limited uses, subclasses point at their base class
 const DUPF=/^(hit points|hit dice|proficiencies|equipment|class features|quick build|multiclassing)$/i;
