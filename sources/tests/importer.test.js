@@ -415,13 +415,13 @@
     H('Feats', 22), P('A feat represents a talent or an area of expertise that gives a character special capabilities.'),
     H('Grappler', 13), P('Prerequisite: Strength 13 or higher'), P("You've developed the skills necessary to hold your own in close-quarters grappling. You gain the following benefits:"),
     P('You have advantage on attack rolls against a creature you are grappling.'),
-    H('Sharpshooter', 13), P('You have mastered ranged weapons and can make shots that others find impossible. You gain the following benefits:'),
-    P("Attacking at long range doesn't impose disadvantage on your ranged weapon attack rolls.")];
+    H('Sharpshooter', 13), P('Your shots land where other archers miss. You gain the following benefits:'),
+    P('Shooting at long range no longer gives you a penalty on ranged weapon attacks.')];
   const FEATS24 = () => [pg(80), H('Feat Descriptions', 18), P('The feats are presented in alphabetical order.'),
     H('Alert', 13), P('Origin Feat'), P('You gain the following benefits.'), P('Initiative Proficiency. When you roll Initiative, you can add your Proficiency Bonus to the roll.'),
     P('Initiative Swap. Immediately after you roll Initiative, you can swap your Initiative with the Initiative of one willing ally in the same combat.'),
     H('Great Weapon Master', 13), P('General Feat (Prerequisite: Level 4+, Strength 13+)'), P('You gain the following benefits.'),
-    P('Ability Score Increase. Increase your Strength score by 1, to a maximum of 20.'), P('Heavy Weapon Mastery. When you hit a creature with a weapon that has the Heavy property as part of the Attack action on your turn, you can cause the weapon to deal extra damage to the target.'),
+    P('Ability Score Increase. Increase your Strength score by 1, to a maximum of 20.'), P('Heavy Weapon Mastery. Once on each of your turns, a hit with a Heavy weapon can deal some extra damage.'),
     H('Archery', 13), P('Fighting Style Feat (Prerequisite: Fighting Style Feature)'), P('You gain a +2 bonus to attack rolls you make with Ranged weapons.'),
     H('Boon of Combat Prowess', 13), P('Epic Boon Feat (Prerequisite: Level 19+)'), P('You gain the following benefits.'),
     P('Ability Score Increase. Increase one ability score of your choice by 1, to a maximum of 30.'), P('Peerless Aim. When you miss with an attack roll, you can hit instead.')];
@@ -437,7 +437,7 @@
     P('Speed. Your base walking speed is 30 feet.'), P('Languages. You can speak, read, and write Common and Elvish.'),
     H('High Elf', 12), P('As a high elf, you have a keen mind.'), P('Ability Score Increase. Your Intelligence score increases by 1.'), P('Cantrip. You know one cantrip of your choice from the wizard spell list.'),
     H('Elven Accuracy', 12), P('Prerequisite: Elf or half-elf'), P('Ability Score Increase. Increase your Dexterity, Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20.'),
-    P('Whenever you have advantage on an attack roll using Dexterity, Intelligence, Wisdom, or Charisma, you can reroll one of the dice once.')];
+    P('When you attack with advantage using one of those scores, you may roll one of the dice again.')];
   const WARLOCK = () => [pg(100), H('Warlock', 22), P('Warlocks trade promises with strange patrons in return for magic.'),
     H('Hit Points', 13), P('Hit Dice: 1d8 per warlock level'), P('Hit Points at 1st Level: 8 + your Constitution modifier'),
     H('Otherworldly Patron', 13), P('At 1st level, you have struck a bargain with an otherworldly being of your choice.'),
@@ -457,7 +457,7 @@
   const GEAR = () => [pg(160), H('Adventuring Gear', 16), P('This section describes items that have special rules or require further explanation.'),
     P('Acid (25 GP). When you take the Attack action, you can replace one of your attacks with throwing a vial of Acid.'),
     P('Antitoxin (50 GP). As a Bonus Action, you can drink a vial of Antitoxin to gain Advantage on saving throws to avoid or end the Poisoned condition for 1 hour.'),
-    H('Sunrod', 12), P('Cost: 2 gp'), P('Weight: 1 lb.'), P('This 1-foot-long, gold-tipped, iron rod glows brightly when struck.')];
+    H('Sunrod', 12), P('Cost: 2 gp'), P('Weight: 1 lb.'), P('A short metal rod that gives off bright light after you strike it.')];
   const S = (api, ...a) => api.scanParas(paras(...a));
   const find = (arr, n) => (arr || []).find((d) => d.n === n);
 
