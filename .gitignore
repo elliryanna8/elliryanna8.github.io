@@ -51,6 +51,7 @@ playwright-report/
 test-results/
 .nyc_output/
 /sources/test-pdfs/
+/sources/test-5eTools/
 
 # =========================
 # Generated archives
