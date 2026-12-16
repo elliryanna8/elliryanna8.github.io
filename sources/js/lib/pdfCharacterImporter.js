@@ -32,5 +32,11 @@
     return out;
   }
   function resolveSpells(names,entries){return(names||[]).map(name=>({name,...(resolveEntry(name,entries)||{entry:null,match:'unmatched'})}));}
-  return{normalizeName:norm,distance,resolveEntry,parseEquipment,resolveSpells};
+  // Trait names as the sheet compares them: "Darkvision (60 ft.)", "Darkvision 60 ft" and "Darkvision" are one trait.
+  function traitKey(n){return norm(String(n||'').replace(/\s*\([^)]*\)\s*$/,'')).replace(/\s+\d+\s*(?:ft|feet)$/,'').trim()}
+  // Features split from the PDF: ones the sheet already adds automatically (race, background, class levels) go to `auto`, the rest stay custom.
+  function splitAutoTraits(feats,autoNames){const A=new Set((autoNames||[]).map(traitKey).filter(Boolean)),auto=[],custom=[];for(const f of feats||[])((f&&f.title&&!f.grant&&A.has(traitKey(f.title)))?auto:custom).push(f);return{auto,custom}}
+  // "Quarterstaff(1h)", "Quarterstaff (2h)", "Daggers", "Dagger (thrown)" all belong to the weapon item.
+  function attackMatchesWeapon(attack,item){const a=norm(attack),w=norm(String(item||'').replace(/\s*\([^)]*\)\s*$/,''));if(!a||!w||!a.startsWith(w))return false;return/^(?:s|es)?(?:\s+(?:1h|2h|one handed|two handed|versatile|thrown|melee|ranged))*$/.test(a.slice(w.length))}
+  return{normalizeName:norm,distance,resolveEntry,parseEquipment,resolveSpells,traitKey,splitAutoTraits,attackMatchesWeapon};
 });

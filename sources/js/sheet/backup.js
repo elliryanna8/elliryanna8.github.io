@@ -26,8 +26,20 @@ async function restoreFullBackup(replace){const p=RESTOREBACKUP;if(!p)return;awa
 async function fromZip(buf){const z=await zipRead(buf),cj=Object.keys(z).find(k=>/(^|\/)character\.json$/i.test(k))||Object.keys(z).find(k=>/\.json$/i.test(k));if(!cj)throw new Error('no character');const o=fromJSON(new TextDecoder().decode(z[cj])),map=o.pictureFiles||{},used=new Set();delete o.pictureFiles;o.pics=(o.pics||[]).filter(id=>{const f=map[id];if(f&&z[f]){picStore(id,u8url(z[f],'image/jpeg'));used.add(f);return true}return PICM.has(id)});
   const extra=Object.keys(z).filter(k=>!used.has(k)&&/\.(jpe?g|png|webp|gif)$/i.test(k)).sort();for(const k of extra){const ty=/png$/i.test(k)?'image/png':/webp$/i.test(k)?'image/webp':/gif$/i.test(k)?'image/gif':'image/jpeg';const id='p'+nid();picStore(id,u8url(z[k],ty));o.pics.push(id)}return o}
 function fromJSON(txt){let o=JSON.parse(txt);if(o&&o.character)o=o.character;if(o&&o.picData){for(const[id,d]of Object.entries(o.picData))if(String(d).startsWith('data:image/'))picStore(id,d);delete o.picData}if(!o||typeof o!=='object'||!o.abil)throw new Error('not a character');return o}
-let pendingPdfCharacter=null;function pdfImportPreview(c,msg){
-  pendingPdfCharacter={c,msg};
+// after fromPdf: link what the sheet already knows instead of keeping custom copies. Traits the race, background or class
+// levels add automatically are dropped (the auto trait shows), weapon items get their auto attacks, and PDF attack rows for
+// those weapons or for known spells are dropped. Anything with no match stays custom. Needs lvl, race/background and spell data loaded.
+function pdfLink(c){const P=PdfCharacterImporter,out={traits:[],atk:[]},keep=S;
+  try{S=norm(JSON.parse(JSON.stringify({...c,feats:[],features:'',attacks:[],items:[]})));
+    let names=[];try{names=featAutoRows().map(r=>r.n)}catch(e){}
+    const sp=P.splitAutoTraits(splitFeats(c.features||''),names);c.feats=sp.custom;c.features='';out.traits=sp.auto.map(f=>f.title);
+    const A=c.attacks||[],drop=new Set(),made=[];
+    if(ST('wpnAtk'))for(const it of c.items||[]){const w=wpnLookup(it.name);if(!w)continue;const mine=A.filter(a=>!drop.has(a)&&P.attackMatchesWeapon(a.name,it.name));mine.forEach(a=>{drop.add(a);out.atk.push(a.name)});const L=wpnAttack(w,it.name);it.id=it.id||nid();it.atk=L.map(a=>a.id);it.eq=mine.length?1:0;made.push(...L)}
+    if(ST('spAtk'))for(const a of A){if(drop.has(a))continue;const m=matchSpell(String(a.name||'').trim());if(m&&(c.spells||[]).some(s=>s.n===m.n)){drop.add(a);out.atk.push(a.name)}}
+    c.attacks=[...made,...A.filter(a=>!drop.has(a))]}
+  finally{S=keep}return out}
+let pendingPdfCharacter=null;function pdfImportPreview(c,msg,link){
+  pendingPdfCharacter={c,msg};link=link||{traits:[],atk:[]};
   const unmatchedSpells=[...new Set((c.custom||[]).map(x=>x.n).filter(Boolean))];
   const unmatchedItems=[...new Set((c.items||[]).filter(x=>x.src==='Imported from PDF').map(x=>x.name).filter(Boolean))];
   const matchedSpells=(c.spells||[]).length-unmatchedSpells.length;
@@ -35,7 +47,7 @@ let pendingPdfCharacter=null;function pdfImportPreview(c,msg){
   const featureCount=(c.feats||[]).length||(c.features?c.features.split(/\n\s*\n/).filter(Boolean).length:0);
   const missing=(title,names)=>names.length?`<div class="pfi-missing"><b>${title} not found in the compendium (${names.length})</b><ul>${names.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`:'';
   const missingHtml=missing('Spells',unmatchedSpells)+missing('Equipment',unmatchedItems);
-  openM(`<h3>Review character import</h3><p><b>${esc(c.name)}</b> · ${esc(c.race||'Unknown race')} · ${esc(c.cls||'Unknown class')} ${c.level||1}</p><div class="ctext"><p><b>Spells:</b> ${Math.max(0,matchedSpells)} compendium matches, ${unmatchedSpells.length} custom/unmatched.</p><p><b>Equipment:</b> ${matchedItems} compendium matches, ${unmatchedItems.length} custom/unmatched.</p>${missingHtml||'<p class="note">All recognized spells and equipment were matched to compendium entries.</p>'}<p><b>Features:</b> ${esc(featureCount)} extracted entries; known limited-use features will be linked to resources automatically.</p><p class="note">Unmatched names are preserved as custom entries rather than discarded.</p></div><div class="row" style="margin-top:12px"><button class="go" data-a="pdfimportconfirm">Import character</button><button data-a="close">Cancel</button></div>`)
+  openM(`<h3>Review character import</h3><p><b>${esc(c.name)}</b> · ${esc(c.race||'Unknown race')} · ${esc(c.cls||'Unknown class')} ${c.level||1}</p><div class="ctext"><p><b>Spells:</b> ${Math.max(0,matchedSpells)} compendium matches, ${unmatchedSpells.length} custom/unmatched.</p><p><b>Equipment:</b> ${matchedItems} compendium matches, ${unmatchedItems.length} custom/unmatched.</p>${missingHtml||'<p class="note">All recognized spells and equipment were matched to compendium entries.</p>'}<p><b>Features:</b> ${link.traits.length?`${link.traits.length} linked to your race, background or class (added automatically): ${esc(link.traits.join(', '))}. `:''}${esc(featureCount)} kept as custom entries; known limited-use features will be linked to resources automatically.</p>${link.atk.length?`<p><b>Attacks:</b> ${link.atk.length} replaced by the sheet’s own weapon and spell attacks: ${esc(link.atk.join(', '))}.</p>`:''}<p class="note">Unmatched names are preserved as custom entries rather than discarded.</p></div><div class="row" style="margin-top:12px"><button class="go" data-a="pdfimportconfirm">Import character</button><button data-a="close">Cancel</button></div>`)
 }
 let pdfLib=null;
 function loadPdf(){return pdfLib?Promise.resolve(pdfLib):new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/pdfjs/pdf.min.js';s.onload=()=>{pdfLib=window.pdfjsLib;pdfLib.GlobalWorkerOptions.workerSrc='vendor/pdfjs/pdf.worker.min.js';ok(pdfLib)};s.onerror=no;document.head.appendChild(s)})}
