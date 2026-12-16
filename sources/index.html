@@ -19,6 +19,7 @@
 <body>
 <nav class="bar">
   <nav class="toplinks" aria-label="Pages"><a href="#character" data-tab="character">Character</a><a href="#details" data-tab="details">Bio</a><a href="#spells" data-tab="spells">Spells</a><a href="#compendium" data-tab="compendium">Compendium</a></nav>
+  <span class="demotag" id="demotag" hidden><span class="dbadge" title="A sample character to look around with. Changes to it aren’t saved.">Demo</span><button class="sm2" data-a="demoend" title="Leave the demo and make your own character">Start your own</button></span>
   <span class="sp"></span>
   <span class="unre"><button id="undob" data-a="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button><button id="redob" data-a="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>↷</button></span>
   <button class="go" data-a="short">Short rest</button>
@@ -52,7 +53,13 @@
   <input type="file" id="fpdf" accept=".pdf,application/pdf" hidden>
   <input type="file" id="fbook" accept=".pdf,.json,.zip,application/pdf,application/json,application/zip" multiple hidden><input type="file" id="fdir" webkitdirectory multiple hidden>
 </nav>
-<p class="samp" id="samp" hidden>This is a sample character. Open the menu to create a character or load one.</p>
+<p class="samp" id="samp" hidden>You’re looking at a demo character. Try anything; nothing you change here is saved.</p>
+<section class="page start" id="p-start" hidden>
+  <h2>No characters yet</h2>
+  <p class="note">Build one step by step, start from a blank sheet, or load one you saved before.</p>
+  <div class="row"><button class="go" data-a="ccw">Create a character…</button><button data-a="new">Blank sheet</button><button data-a="importfile">Load a character file…</button><button data-a="restoreall">Restore a backup…</button></div>
+  <p class="startdemo"><button class="sm2" data-a="demo" title="Open a ready-made level 5 wizard to look around. It isn’t saved.">Try a demo character</button></p>
+</section>
 
 <section class="page" id="p-character">
   <div class="head">

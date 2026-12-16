@@ -2,11 +2,10 @@
 let R=null;
 try{R=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!R||!R.chars){R={cur:null,chars:{}};try{const o=JSON.parse(localStorage.getItem(OLD));if(o&&o.abil&&!o.isSample){const c=norm({...o,id:'v1'});R.chars[c.id]=c;R.cur=c.id}}catch(e){}}
-for(const k in R.chars)R.chars[k]=norm(R.chars[k]);
-if(!Object.keys(R.chars).length){const s=sample();R.chars[s.id]=s;R.cur=s.id}
-if(!R.chars[R.cur])R.cur=Object.keys(R.chars)[0];
+for(const k in R.chars){if(R.chars[k]&&R.chars[k].isSample)delete R.chars[k];else R.chars[k]=norm(R.chars[k])}
+if(!R.chars[R.cur])R.cur=Object.keys(R.chars)[0]||null;
 for(const k of['del','metaT','libSeen','libDel','picUp'])delete R[k];
-let S=R.chars[R.cur];
+let S=R.cur?R.chars[R.cur]:noChar();
 const LIBREADY=LIBDB.load().then(v=>{if(v){const leg=R.lib||{};R.lib=v.lib||{};for(const k in leg)for(const d of leg[k]||[])if(!(R.lib[k]||[]).some(x=>x.n.toLowerCase()===d.n.toLowerCase()))(R.lib[k]=R.lib[k]||[]).push(d)}LIBDB.ready=LIBDB.ok;persist();try{mergeLib();render()}catch(e){}});
 document.querySelectorAll('textarea[data-f]').forEach(t=>{t.rows=1;const box=t.closest('.box');const lb=[...box.children].find(x=>x.classList.contains('lb'));if(!lb)return;lb.classList.add('tlb');lb.setAttribute('role','button');lb.tabIndex=0;const pv=document.createElement('div');pv.className='pv';pv.title='Click to expand';t.parentNode.insertBefore(pv,t);
 

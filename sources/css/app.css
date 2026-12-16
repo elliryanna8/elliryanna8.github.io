@@ -197,7 +197,10 @@ input[type=checkbox]{touch-action:none}label:has(>input[type=checkbox]){user-sel
 .cef{border:1px solid var(--line);border-radius:8px;padding:6px;margin:6px 0}.cef textarea{width:100%;min-height:56px;margin-top:4px}.ce .rbr select{margin-right:6px}
 .impc{position:fixed;left:12px;bottom:16px;z-index:10;display:flex;gap:6px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 8px;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:calc(100vw - 24px)}.impc[hidden]{display:none}.impo{border:0;text-align:left;font-weight:700}
 .toast[hidden]{display:none}.toast button{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
-.samp{max-width:1180px;margin:12px auto -6px;font-size:14px;padding:0 8px}
+.samp{max-width:1180px;margin:12px auto -6px;font-size:14px;padding:0 8px;color:var(--mute)}
+.demotag{display:flex;gap:6px;align-items:center;flex:none}.demotag[hidden]{display:none}.dbadge{border:1px solid var(--act);color:var(--act);border-radius:999px;padding:1px 8px;font:700 11px/1.6 sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:default}
+.start{max-width:640px;text-align:center;padding:clamp(24px,5vw,48px)}.start h2{margin:0 0 6px}.start .row{justify-content:center;margin:16px 0 4px}.startdemo{margin:18px 0 0}.start[hidden]{display:none}
+body.nochar #p-character,body.nochar #p-details,body.nochar #p-spells,body.nochar .bar .go,body.nochar .unre,body.nochar #menu [data-a=dup],body.nochar #menu [data-a=del],body.nochar #menu [data-a=export],body.demo #menu [data-a=del]{display:none!important}
 .tlb{cursor:pointer;user-select:none;border-radius:4px}.tlb:hover{background:var(--soft)}
 .tlb::after{content:" ▾";color:var(--mute)}.box.col .tlb::after{content:" ▸"}
 textarea[data-f]{min-height:1.6em !important;resize:none;overflow:hidden}

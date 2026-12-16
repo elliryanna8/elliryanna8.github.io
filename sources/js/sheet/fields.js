@@ -41,12 +41,15 @@ function libSync(kind,o,n){let cnt=0;const chg=[];const ok=t=>String(t||'').trim
 function saveMeta(){persist()}
 function snap(k){const t=Date.now();if(k&&k===snapK&&t-snapT<1500){snapT=t;return}snapK=k||'';snapT=t;hist.push(JSON.stringify(S));if(hist.length>100)hist.shift();fut.length=0;unre()}
 function unre(){const u=document.getElementById('undob'),r=document.getElementById('redob');if(u)u.disabled=!hist.length;if(r)r.disabled=!fut.length}
-function restore(j){S=JSON.parse(j);R.chars[S.id]=S;save();render();unre()}
+function restore(j){S=JSON.parse(j);if(!memOnly())R.chars[S.id]=S;save();render();unre()}
 function act(msg,fn,undoable=true){snap('');fn();save();render();if(msg)toast(msg,undoable)}
 let tT,LIBU=null;function toast(m,u){LIBU=null;$('tmsg').textContent=m;$('toast').querySelector('button').hidden=!u;$('toast').hidden=false;clearTimeout(tT);tT=setTimeout(()=>$('toast').hidden=true,6000)}
 function switchTo(id){R.cur=id;S=R.chars[id];hist.length=0;fut.length=0;unre();saveMeta();render()}
+// open the current character, or the first one, or the start screen when there are none
+function openCur(){if(!R.chars[R.cur])R.cur=Object.keys(R.chars)[0]||null;if(R.cur){switchTo(R.cur);return}S=noChar();hist.length=0;fut.length=0;unre();saveMeta();render()}
+function openDemo(){S=sample();hist.length=0;fut.length=0;unre();render();if(location.hash&&location.hash!=='#character')location.hash='#character'}
 let pendImp=null;function importChar(c,msg){c=norm(c);const ex=R.chars[c.id];if(ex&&!ex.isSample){pendImp={c,msg};openM(`<h3>${esc(ex.name||'This character')} is already on this sheet</h3><p>Replace the copy you have, or keep both?</p><div class="row"><button class="go" data-a="impreplace">Replace it</button><button data-a="impboth">Keep both</button></div>`);return}addChar(c,msg)}
-function addChar(c,msg,replace){c=norm(c);if(!replace&&R.chars[c.id])c.id=nid();delete c.isSample;if(R.chars.sample&&R.chars.sample.isSample)delete R.chars.sample;R.chars[c.id]=c;S=c;R.cur=c.id;save();saveMeta();hist.length=0;fut.length=0;unre();render();toast(msg,false)}
+function addChar(c,msg,replace){c=norm(c);if(!replace&&R.chars[c.id])c.id=nid();if(c.isSample)for(const id of c.pics||[])if(PICM.has(id))picStore(id,PICM.get(id));delete c.isSample;delete c.isBlank;R.chars[c.id]=c;S=c;R.cur=c.id;save();saveMeta();hist.length=0;fut.length=0;unre();render();toast(msg,false)}
 
 function getPath(p){return p.split('.').reduce((o,k)=>o==null?o:o[k],S)}
 function setF(){document.querySelectorAll('[data-f]').forEach(el=>{if(el.type==='checkbox'||el.closest('#atk,#res,#abil,#coins,#sinfo,#feats,#items'))return;const v=getPath(el.dataset.f);if(document.activeElement!==el)el.value=v??''});try{fxShow()}catch(e){}setTimeout(()=>document.querySelectorAll('#items input.iq').forEach(t=>{if(t.value===''&&(t.matches(':hover')||document.activeElement===t)){t.value='1';t.dataset.hv='1'}}),0)}
