@@ -38,16 +38,23 @@ function pdfLink(c){const P=PdfCharacterImporter,out={traits:[],atk:[]},keep=S;
     if(ST('spAtk'))for(const a of A){if(drop.has(a))continue;const m=matchSpell(String(a.name||'').trim());if(m&&(c.spells||[]).some(s=>s.n===m.n)){drop.add(a);out.atk.push(a.name)}}
     c.attacks=[...made,...A.filter(a=>!drop.has(a))]}
   finally{S=keep}return out}
-let pendingPdfCharacter=null;function pdfImportPreview(c,msg,link){
+let pendingPdfCharacter=null;
+// each line opens into a list: what the sheet matched (italic, like other automatic entries) and what stays custom
+function pdfImpGroup(title,auto,custom,note){const A=[...new Set(auto.filter(Boolean))],C=[...new Set(custom.filter(Boolean))];if(!A.length&&!C.length)return'';
+  const li=(n,a)=>`<li${a?' class="amg"':''}>${esc(n)}${a?'<span class="vh"> (matched)</span>':' <span class="tag">custom</span>'}</li>`;
+  return`<details class="pfi"${C.length?' open':''}><summary><b>${esc(title)}:</b> ${A.length} matched, ${C.length} custom${note?` <span class="note">${note}</span>`:''}</summary><ul>${C.map(n=>li(n,0)).join('')}${A.map(n=>li(n,1)).join('')}</ul></details>`}
+function pdfImportPreview(c,msg,link){
   pendingPdfCharacter={c,msg};link=link||{traits:[],atk:[]};
-  const unmatchedSpells=[...new Set((c.custom||[]).map(x=>x.n).filter(Boolean))];
-  const unmatchedItems=[...new Set((c.items||[]).filter(x=>x.src==='Imported from PDF').map(x=>x.name).filter(Boolean))];
-  const matchedSpells=(c.spells||[]).length-unmatchedSpells.length;
-  const matchedItems=(c.items||[]).length-unmatchedItems.length;
-  const featureCount=(c.feats||[]).length||(c.features?c.features.split(/\n\s*\n/).filter(Boolean).length:0);
-  const missing=(title,names)=>names.length?`<div class="pfi-missing"><b>${title} not found in the compendium (${names.length})</b><ul>${names.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`:'';
-  const missingHtml=missing('Spells',unmatchedSpells)+missing('Equipment',unmatchedItems);
-  openM(`<h3>Review character import</h3><p><b>${esc(c.name)}</b> · ${esc(c.race||'Unknown race')} · ${esc(c.cls||'Unknown class')} ${c.level||1}</p><div class="ctext"><p><b>Spells:</b> ${Math.max(0,matchedSpells)} compendium matches, ${unmatchedSpells.length} custom/unmatched.</p><p><b>Equipment:</b> ${matchedItems} compendium matches, ${unmatchedItems.length} custom/unmatched.</p>${missingHtml||'<p class="note">All recognized spells and equipment were matched to compendium entries.</p>'}<p><b>Features:</b> ${link.traits.length?`${link.traits.length} linked to your race, background or class (added automatically): ${esc(link.traits.join(', '))}. `:''}${esc(featureCount)} kept as custom entries; known limited-use features will be linked to resources automatically.</p>${link.atk.length?`<p><b>Attacks:</b> ${link.atk.length} replaced by the sheet’s own weapon and spell attacks: ${esc(link.atk.join(', '))}.</p>`:''}<p class="note">Unmatched names are preserved as custom entries rather than discarded.</p></div><div class="row" style="margin-top:12px"><button class="go" data-a="pdfimportconfirm">Import character</button><button data-a="close">Cancel</button></div>`)
+  const cus=new Set((c.custom||[]).map(x=>x.n));
+  const items=c.items||[],itAut=t=>t.src&&t.src!=='Imported from PDF',qn=t=>t.name+((t.qty||1)>1?` ×${t.qty}`:'');
+  const feat=f=>f.title||String(f.text||'').split(/\s+/).slice(0,6).join(' ')+'…';
+  const atkAuto=[...(c.attacks||[]).filter(a=>a.auto).map(a=>a.name),...link.atk.filter(n=>!items.some(t=>PdfCharacterImporter.attackMatchesWeapon(n,t.name)))];
+  const body=[
+    pdfImpGroup('Spells',(c.spells||[]).map(s=>s.n).filter(n=>!cus.has(n)),[...cus]),
+    items.length?pdfImpGroup('Equipment',items.filter(itAut).map(qn),items.filter(t=>!itAut(t)).map(qn)):(c.equipment?`<p><b>Equipment:</b> kept as text</p>`:''),
+    pdfImpGroup('Features & traits',link.traits,(c.feats||[]).map(feat),link.traits.length?'(matched ones are added by your race, background or class)':''),
+    pdfImpGroup('Attacks',atkAuto,(c.attacks||[]).filter(a=>!a.auto).map(a=>a.name),'(matched ones are worked out by the sheet)')].join('');
+  openM(`<h3>Review character import</h3><p><b>${esc(c.name)}</b> · ${esc(c.race||'Unknown race')} · ${esc(c.cls||'Unknown class')} ${c.level||1}</p><div class="ctext">${body||'<p class="note">Nothing to import besides the basics.</p>'}<p class="note">Open a line to see its entries. <i>Italic</i> ones are matched to the compendium or added by the sheet and update themselves. Custom ones come in as typed, so check those after importing.</p></div><div class="row" style="margin-top:12px"><button class="go" data-a="pdfimportconfirm">Import character</button><button data-a="close">Cancel</button></div>`)
 }
 let pdfLib=null;
 function loadPdf(){return pdfLib?Promise.resolve(pdfLib):new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/pdfjs/pdf.min.js';s.onload=()=>{pdfLib=window.pdfjsLib;pdfLib.GlobalWorkerOptions.workerSrc='vendor/pdfjs/pdf.worker.min.js';ok(pdfLib)};s.onerror=no;document.head.appendChild(s)})}

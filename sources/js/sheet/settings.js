@@ -1,6 +1,5 @@
 const SETS=[['dice','Roll dice in the app','Off by default, for playing with real dice. When on, the attack and cast popups get 🎲 roll buttons, and clicking a skill, saving throw, ability or the Death saves box rolls it and shows the breakdown. Death save rolls mark the circles for you.',false],
  ['autoFeat','Show race, background and class features automatically','Features & traits lists your race and background traits and every class and subclass feature up to your level, updating as you level up. Features with limited uses, like Rage or Channel Divinity, also get a resource. Hide any with ✎, or click ✎ on one to make your own editable copy. Turn this off to only keep the cards you add yourself.',true],
- ['autoTag','Show the Auto badge on automatic traits','Adds a colored Auto label to automatically managed traits and feats. The gear icon remains visible when the label is hidden.',true],
  ['xdmg','Extra damage in attack popups','Features like Sneak Attack, Rage, Divine Smite or Hunter’s Mark show as tickboxes when you click an attack. Tick the ones that apply to this hit and they’re added to the damage.',true],
  ['keepPdf','Keep imported PDFs','Saves each imported book PDF in this browser, so Custom sources → Edit can reopen the import review with the page view. Turn off to save space; PDFs already kept stay until their source is removed.',true],
 ['ccPreCls','Creator: recommended scores pick the class','In the Character Creator, choosing “Recommended for <class>” on the Scores step also selects that class on the Class step (switching from another class clears its skill and equipment picks).',true],
@@ -16,7 +15,7 @@ const SETS=[['dice','Roll dice in the app','Off by default, for playing with rea
  ['tips','Show tooltips','Hover a label (or tap it on a touch screen) for a short explanation of the rules.',true]];
 function ST(k){const d=SETS.find(x=>x[0]===k);return R.set&&k in R.set?!!R.set[k]:d?d[3]:true}
 const SETGROUPS=[
- ['Character & progression',['autoFeat','autoTag','equip','ccPreCls','lvlPop']],
+ ['Character & progression',['autoFeat','equip','ccPreCls','lvlPop']],
  ['Combat & tracking',['dice','xdmg','spFx','condAuto']],
  ['Attacks & spells',['spAtk','trAtk','spCombat','wpnAtk']],
  ['Imports & storage',['keepPdf','impProf','impHier','impRe','impFix']],
