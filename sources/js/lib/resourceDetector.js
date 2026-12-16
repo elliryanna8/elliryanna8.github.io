@@ -12,7 +12,11 @@
   const clean = s => String(s || '').replace(/[\u2018\u2019]/g, "'").replace(/[\u2013\u2014]/g, '-').replace(/\s+/g, ' ').trim();
   function recovery(text) {
     const s = clean(text).toLowerCase();
+    // the pool's own refill wins over a side action's limit ('regain all ... long rest' + 'regain one, but not again until a short or long rest')
+    const all = s.match(/\bregain (?:all|every)\b[^.]{0,80}?\b(?:finish(?:ing)? (?:a |your )|after a |at the end of a )(short or long|short|long) rest/);
+    if (all) return /short/.test(all[1]) ? 'short' : 'long';
     if (/short or long rest|short\/long rest|either a short or long rest/.test(s)) return 'short';
+    { const sh = shorthand(s); if (sh) return sh.reset; }
     if (/\bper short rest\b/.test(s)) return 'short';
     if (/\bper long rest\b/.test(s)) return 'long';
     if (/finish(?:ing)? (?:a |your )short rest|after a short rest|at the end of a short rest|when you finish a short rest/.test(s)) return 'short';
@@ -54,6 +58,26 @@
     }
     return null;
   }
+  // "1/short rest", "2/day", "(1/rest)": shorthand counts and refills
+  function shorthand(s) {
+    const m = s.match(/\b(\d+)\s*\/\s*(short rest|long rest|rest|day)\b/);
+    return m ? {max:+m[1], reset: /short/.test(m[2]) || m[2] === 'rest' ? 'short' : 'long'} : null;
+  }
+  // a fixed count that grows with level: "an additional use at 6th level and again at 14th level",
+  // "three times at 6th level", "increasing to 3 at 6th level and 4 at 14th level" → [[1,base],[6,3],[14,4]]
+  const WN = {one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, once:1, twice:2};
+  const num = x => WN[x] != null ? WN[x] : +x;
+  function levelSteps(s, base) {
+    const st = new Map();
+    const LV = '(\\d{1,2})(?:st|nd|rd|th)(?: level)?';
+    let m = s.match(new RegExp('\\b(?:an? )?(?:additional|extra|one more) uses? (?:of this (?:feature|trait) )?(?:when you reach|at|upon reaching) ' + LV + '((?:,? (?:and )?(?:again )?(?:at |when you reach )?\\d{1,2}(?:st|nd|rd|th)(?: level)?)*)'));
+    if (m) { let v = base; const lv = [m[1], ...[...(m[2] || '').matchAll(/(\d{1,2})(?:st|nd|rd|th)/g)].map(x => x[1])].map(Number).sort((a, b) => a - b); for (const l of lv) st.set(l, ++v); }
+    const W = '(one|two|three|four|five|six|seven|eight|\\d{1,2})';
+    for (const x of s.matchAll(new RegExp('\\b(?:at|when you reach|upon reaching) ' + LV + ',? (?:you can (?:use|do) (?:it|this|so) |this (?:number )?increases to |the number (?:of uses )?(?:increases|becomes) |it increases to )?' + W + ' (?:times|uses)\\b', 'g'))) st.set(+x[1], num(x[2]));
+    for (const x of s.matchAll(new RegExp('\\b(?:increas\\w* to|becomes?|rises to|and) ' + W + '(?: times| uses)? (?:at|when you reach|upon reaching) ' + LV, 'g'))) st.set(+x[2], num(x[1]));
+    const out = [...st].filter(([l, v]) => l > 1 && l <= 20 && v > 0).sort((a, b) => a[0] - b[0]);
+    return out.length && out.some(([, v]) => v !== base) ? [[1, base], ...out] : null;
+  }
   function detect(title, description) {
     const name = clean(title) || 'Feature';
     const raw = clean(description);
@@ -80,6 +104,7 @@
       m = s.match(/\b(?:regain|recover|restore) all (?:of your )?(?:expended )?(?:uses|charges)\b/);
       if (m && reset) { max=1; reason='One-use ability with explicit recovery.'; }
     }
+    if (max == null) { const sh = shorthand(s); if (sh) { max = sh.max; reason = 'Shorthand number of uses.'; } }
     if (max == null) {
       m = s.match(/\bpool of (\d+)\s+([a-z][a-z ]{0,24})/);
       if (m) { max=+m[1]; reason='Explicitly described resource pool.'; }
@@ -90,13 +115,14 @@
     }
     const spends = /\b(?:expend|spend|consume|use)\b.{0,50}\b(?:charge|point|use)s?\b/.test(s);
     const restores = /\b(?:regain|recover|restore|recharge)\b/.test(s);
+    const st = mt === 'fixed' && max != null ? levelSteps(s, max) : null;
     if (max != null && reset) {
-      return {confidence:'high', reason, resource:{name:namedResource(raw,name), mt, max, ma, add, mul, reset}};
+      return {confidence:'high', reason, resource:{name:namedResource(raw,name), mt, max, ma, add, mul, reset, ...(st ? {st} : {})}};
     }
     if ((max != null && !reset) || spends || (restores && reset)) {
       return {confidence:'medium', reason: reason || 'A resource is referenced, but its maximum or recovery is incomplete.', resource:{name:namedResource(raw,name), mt, max:max||1, ma, add, mul, reset:reset||'long'}};
     }
     return {confidence:'none', reason:'No clear limited-use pool and recovery pattern found.'};
   }
-  return {detect, recovery, clean, scaling};
+  return {detect, recovery, clean, scaling, levelSteps, shorthand};
 });
