@@ -8,7 +8,9 @@ const ARW=(a,b)=>`${a} → ${b}`;
 // ---- class entries: tidy text, guess limited uses, subclasses point at their base class
 const DUPF=/^(hit points|hit dice|proficiencies|equipment|class features|quick build|multiclassing)$/i;
 function leadStrip(t){let s=String(t||'');s=s.replace(/^\s*[\dIl]{1,2}(?:st|nd|rd|th)[- ]level [\w' ]{2,30}? feature\b\s*[:.]?\s*/i,'');s=s.replace(/^\s*(?:(?:starting|beginning) at|at|when you reach) [\dIl]{1,2}(?:st|nd|rd|th) level,\s*(?=you\b)/i,'');return s.replace(/^[a-z]/,c=>c.toUpperCase())}
-function guessGrant(n,t){const g=guessGrant0(n,t),u=String(n||'').match(/\((\d+) uses?\)|\((\d+)\/rest\)/i);if(g&&u){g.mt='fixed';g.max=+(u[1]||u[2])}return g}
+function guessGrant(n,t){const g=guessGrant0(n,t)||guessGrantD(n,t),u=String(n||'').match(/\((\d+) uses?\)|\((\d+)\/rest\)/i);if(g&&u){g.mt='fixed';g.max=+(u[1]||u[2])}return g}
+// Phrasings the short rules above miss (dice pools, 'equals one plus your X modifier', half level, ×PB) come from ResourceDetector.
+function guessGrantD(n,t){if(typeof ResourceDetector==='undefined')return null;const d=ResourceDetector.detect(n,t);if(d.confidence!=='high')return null;const{name,...g}=d.resource;return g}
 function guessGrant0(n,t){const s=String(t||'').replace(/\s+/g,' ');const rm=s.match(/finish (?:a|your) (short or long|short|long) rest/i);const reset=/once per day/i.test(s)?'long':rm?(/short/i.test(rm[1])?'short':'long'):'';if(!reset)return null;
   const ab=s.match(/number of times equal to (?:1 \+ )?your (Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) modifier/i);if(ab)return{mt:'mod',max:1,ma:ab[1].slice(0,3).toLowerCase(),add:/equal to 1 \+/i.test(ab[0])?1:0,reset};
   if(/number of times equal to your proficiency bonus/i.test(s))return{mt:'pb',max:1,reset};

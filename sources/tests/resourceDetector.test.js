@@ -36,3 +36,18 @@ test('detects explicitly stated pool', () => {
   const r=detect('Arcane Reserve','You have a pool of 5 mana points. You regain all expended mana points when you finish a long rest.');
   assert.equal(r.confidence,'high'); assert.equal(r.resource.max,5); assert.equal(r.resource.name,'Mana Points');
 });
+test('detects a dice pool sized by 1 + an ability modifier (Death Coil)', () => {
+  const r=detect('Death Coil',"You have a pool of d8s to fuel this ability. The number of dice in the pool equals one plus your Charisma modifier (minimum of one die). As a Bonus Action, you can force a creature to make a Constitution saving throw, expending dice from the pool. The maximum number of dice you can expend at once equals your Charisma modifier (minimum of one die). The target takes Necrotic damage equal to the roll's total. Your pool regains all expended dice when you finish a Long Rest.");
+  assert.equal(r.confidence,'high'); assert.equal(r.resource.name,'Death Coil Dice');
+  assert.equal(r.resource.mt,'mod'); assert.equal(r.resource.ma,'cha'); assert.equal(r.resource.add,1); assert.equal(r.resource.reset,'long');
+});
+test('detects twice proficiency bonus and half level rounded up', () => {
+  const a=detect('X','You have a number of uses equal to twice your proficiency bonus, and you regain all expended uses when you finish a Long Rest.');
+  assert.equal(a.resource.mt,'pb'); assert.equal(a.resource.mul,2);
+  const b=detect('Y','This feature has a number of charges equal to half your Wizard level (rounded up). It regains all expended charges when you finish a Short or Long Rest.');
+  assert.equal(b.confidence,'high'); assert.equal(b.resource.mt,'halfup'); assert.equal(b.resource.reset,'short');
+});
+test('healing equal to your level is not a level-sized pool', () => {
+  const r=detect('Mend','You regain hit points equal to your Paladin level. Once you use this feature, you cannot use it again until you finish a long rest.');
+  assert.equal(r.resource.mt,'fixed'); assert.equal(r.resource.max,1);
+});

@@ -24,17 +24,35 @@
     const patterns = [
       /\b(sorcery points?)\b/i, /\b(ki points?)\b/i, /\b(mana points?)\b/i,
       /\b(focus points?)\b/i, /\b(superiority dice)\b/i, /\b(psi points?)\b/i,
-      /\b( grit points?)\b/i, /\b( luck points?)\b/i, /\b(charges?)\b/i,
-      /\b(points?)\b/i, /\b(uses?)\b/i
+      /\b( grit points?)\b/i, /\b( luck points?)\b/i,
+      /\bpool of (?:[a-z0-9]+ )?(d\d+s?|dice)\b/i, /\b(?:number of|uses|equal to|plus) (?:[a-z0-9]+ )?(dice)\b/i,
+      /\b(charges?)\b/i, /\b(?<!hit )(points?)\b/i, /\b(uses?)\b/i
     ];
     for (const p of patterns) { const m = s.match(p); if (m) {
       const n = m[1].replace(/\s+/g, ' ').trim();
+      if (/^(?:d\d+s?|dice)$/i.test(n)) return `${title || 'Feature'} Dice`;
       if (/^charges?$/i.test(n)) return `${title || 'Feature'} Charges`;
       if (/^points?$/i.test(n)) return `${title || 'Feature'} Points`;
       if (/^uses?$/i.test(n)) return `${title || 'Feature'} Uses`;
       return n.replace(/\b\w/g, c => c.toUpperCase());
     }}
     return `${title || 'Feature'} Uses`;
+  }
+  const MULT = {twice:2, 'two times':2, 'three times':3, 'four times':4, 'five times':5, 'ten times':10};
+  // "The number of dice in the pool equals one plus your Charisma modifier", "a number of uses equal to
+  // twice your proficiency bonus", "charges equal to half your wizard level (rounded up)", and so on.
+  // Skips healing/damage amounts and per-use caps ("the maximum number you can expend at once").
+  function scaling(s) {
+    const re = /\b(?:number of [a-z' ]{0,25}|uses|times|dice|points|charges)\b[^.;]{0,80}?\b(?:equals?|equal to)\s+((?:1|one)\s*(?:\+|plus)\s*)?((?:twice|two times|three times|four times|five times|ten times)\s+)?(?:(half)\s+)?your\s+(?:(strength|dexterity|constitution|intelligence|wisdom|charisma) modifier|(proficiency bonus)|(?:[a-z]+\s+)?(level))(\s*\(?\s*round(?:ed)? up)?/g;
+    for (const m of s.matchAll(re)) {
+      if (/hit points?|damage|at once|\bexpend|\bspend|\bcan (?:target|affect)|\bspell slot/.test(m[0])) continue;
+      if (/(?:hit|temporary)\s*$/.test(s.slice(Math.max(0, m.index - 12), m.index))) continue;
+      const add = m[1] ? 1 : 0, mul = m[2] ? MULT[m[2].trim()] : 1;
+      if (m[4]) return {mt:'mod', ma:ABILITIES[m[4]], add, mul, reason:'Maximum scales with an ability modifier.'};
+      if (m[5]) return {mt:'pb', add, mul, reason:'Maximum scales with proficiency bonus.'};
+      if (m[6]) return {mt: m[3] ? (m[7] ? 'halfup' : 'half') : 'level', add, mul, reason:'Maximum scales with level.'};
+    }
+    return null;
   }
   function detect(title, description) {
     const name = clean(title) || 'Feature';
@@ -50,6 +68,7 @@
     let reason = '';
     let m = s.match(/(?:a number of )?(?:uses|times) equal to (?:1\s*\+\s*)?your (strength|dexterity|constitution|intelligence|wisdom|charisma) modifier/);
     if (m) { mt='mod'; ma=ABILITIES[m[1]]; add=/equal to 1\s*\+/.test(m[0])?1:0; max=1; reason='Maximum scales with an ability modifier.'; }
+    if (max == null) { const sc = scaling(s); if (sc) { ({mt, add, mul, reason} = sc); if (sc.ma) ma = sc.ma; max = 1; } }
     if (max == null && /(?:uses|times) equal to your proficiency bonus|a number of times equal to your proficiency bonus/.test(s)) {
       mt='pb'; max=1; reason='Maximum scales with proficiency bonus.';
     }
@@ -79,5 +98,5 @@
     }
     return {confidence:'none', reason:'No clear limited-use pool and recovery pattern found.'};
   }
-  return {detect, recovery, clean};
+  return {detect, recovery, clean, scaling};
 });
