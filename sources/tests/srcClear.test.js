@@ -35,9 +35,10 @@ const lib = () => ({
   monster: [{ k: 'monster', n: 'Blob' }],
 });
 
-test('button shows only when there are named sources', () => {
+test('trash icon shows only when there are named sources', () => {
   let c = sandbox(lib()); c.srcView();
-  assert.match(c.html, /class="bad big" data-a="srcclr">Clear all custom sources/);
+  assert.match(c.html, /class="mtr" data-a="srcclr" aria-label="Clear all custom sources"/);
+  assert.ok(c.html.indexOf('mtr') < c.html.indexOf('<h3>'), 'trash icon sits before the title');
   c = sandbox({ spell: [{ k: 'spell', n: 'Mine', src: '' }] }); c.srcView();
   assert.doesNotMatch(c.html, /srcclr/);
 });
@@ -48,7 +49,8 @@ test('confirm step names the source and entry counts', () => {
   assert.match(c.html, /removes 3 entries/);
   assert.match(c.html, /Characters keep what they already added/);
   assert.match(c.html, /Entries with no source stay/);
-  assert.match(c.html, /data-a="srcclrok">Yes, clear all 2</);
+  assert.match(c.html, /class="bad" data-a="srcclrok">Clear all 2</);
+  assert.doesNotMatch(c.html, /class="mtr"/);
   assert.match(c.html, /data-a="srcview">Cancel/);
 });
 
