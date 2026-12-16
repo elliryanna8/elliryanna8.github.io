@@ -2,7 +2,7 @@ function libPut(d,quiet){R.lib=R.lib||{};const L=R.lib[d.k]=R.lib[d.k]||[];const
 
 let SCAN=null;
 function mergeLib(){if(!SP)return;if(!SPLBASE)SPLBASE=SPL.filter(s=>!s.lib).slice();SPL=SPLBASE.slice();SP=Object.fromEntries(SPL.map(s=>[s.n,s]));for(const sp of(R.lib&&R.lib.spell)||[]){const c={...sp,lib:1,cl:sp.cl||[]},i=SPL.findIndex(s=>s.n===c.n);if(i>=0)SPL[i]=c;else SPL.push(c);SP[c.n]=c}}
-function packOut(src){const L=R.lib||{};return JSON.stringify({format:'dnd5e-pack',version:1,...Object.fromEntries(['race','bg','spell','monster','item','magicitem','feat','class','subclass'].map(k=>[k,(L[k]||[]).filter(d=>src==null||(d.src||'')===src)]))},null,1)}
+function packOut(src){const L=R.lib||{};return JSON.stringify({format:'dnd5e-pack',version:1,...Object.fromEntries(LIBK.map(k=>[k,(L[k]||[]).filter(d=>src==null||(d.src||'')===src)]))},null,1)}
 const LIBK=['race','bg','spell','monster','item','magicitem','feat','class','subclass','table'];let SRCG=[];
 function srcGroups(){const L=R.lib||{},g=new Map();for(const k of LIBK)for(const d of L[k]||[]){const s=d.src||'';if(!g.has(s))g.set(s,[]);g.get(s).push({k,d})}return[...g.entries()].sort((a,b)=>(!a[0])-(!b[0])||a[0].localeCompare(b[0]))}
 function srcView(m={}){const G=srcGroups();SRCG=G.map(x=>x[0]);const KN=k=>DL.KINDS[k]||k;
