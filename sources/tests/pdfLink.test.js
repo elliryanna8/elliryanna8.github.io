@@ -39,7 +39,7 @@ function sandbox() {
     pick('items.js', ['const WPN=', 'function wpnLookup(', 'function wpnAttack(', 'function thrm(']),
     pick('classes.js', ['function mySubs(', 'function reEsc(', 'function subHit(', 'function clsLv(', 'function clsMerge(', 'function subOf(']),
     pick('rules.js', ['function mcSum(', 'function classes(']),
-    pick('traits.js', ['const AFO=', 'let AFREADY=']),
+    pick('traits.js', ['const AFO=', 'const trLv=', 'let AFREADY=']),
     pick('backup.js', ['function matchSpell(', 'function pdfLink(']),
   ].join('\n'), ctx);
   return ctx;
