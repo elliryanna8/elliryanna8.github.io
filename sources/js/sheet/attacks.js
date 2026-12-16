@@ -67,8 +67,12 @@ document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey))return;const 
 function rnd(n){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n+1}
 function exprParts(expr,lab){const P=[];const e=String(expr).replace(/−/g,'-');const re=/([+-])?\s*(\d*)d(\d+)|([+-])?\s*(\d+)/g;let m;while((m=re.exec(e))){if(m[3])P.push({label:`${m[2]||1}d${m[3]}`,n:+(m[2]||1),d:+m[3],sg:m[1]==='-'?-1:1});else P.push({label:lab||'Modifier',v:(m[4]==='-'?-1:1)*+m[5]})}return P}
 let lastRoll=null;
+// Savage Attacks (2014 half-orc): a melee weapon crit rolls one more weapon die
+function savageDie(a,P){const f=trTexts().find(([n,t])=>/critical hit with a melee weapon attack, you can roll one of the weapon.s damage dice one additional time/i.test(t));if(!f)return null;
+  const w=wpnLookup(String(a.name||'').replace(/\s*\((?:1h|2h|thrown|melee|ranged)\)\s*$/i,''));if(/\(thrown\)|\(ranged\)/i.test(a.name||'')||w&&w.kind==='r'||!w&&!/melee/i.test(a.name||''))return null;const d=P.find(p=>p.d);return d?{d:d.d,n:f[0]}:null}
 function showRoll(spec){lastRoll=spec;let tot=0,nat=null,rows=[];
   for(const p of spec.parts){if(p.d){const r=Array.from({length:p.n*(spec.crit?2:1)},()=>rnd(p.d));const v=r.reduce((a,b)=>a+b,0)*(p.sg||1);tot+=v;if(p.d===20&&p.n===1&&!spec.crit)nat=r[0];rows.push(`<tr><td>${spec.crit?p.n*2+'d'+p.d:esc(p.label)}</td><td class="rr">${r.length>1?`[${r.join(', ')}] `:''}<b>${v}</b></td></tr>`)}else if(p.v){tot+=p.v;rows.push(`<tr><td>${esc(p.label)}</td><td class="rr"><b>${sg(p.v)}</b></td></tr>`)}}
+  if(spec.crit&&spec.sav){const v=rnd(spec.sav.d);tot+=v;rows.push(`<tr><td>1d${spec.sav.d} ${esc(spec.sav.n)}</td><td class="rr"><b>${v}</b></td></tr>`)}
   if(spec.min!=null)tot=Math.max(spec.min,tot);
   const note=nat===20&&spec.d20?'<p class="nat n20">Natural 20!'+(spec.atk?' Critical hit: roll damage with double dice.':'')+'</p>':nat===1&&spec.d20?'<p class="nat n1">Natural 1.'+(spec.atk?' Automatic miss.':'')+'</p>':'';
   $('rmb').innerHTML=`<h3>${esc(spec.title)}</h3><div class="rtot">${tot}</div>${spec.after?`<p class="note" style="text-align:center">${spec.after(tot,nat)}</p>`:''}${note}<table class="rtab">${rows.join('')}<tr class="rsum"><td>Total</td><td class="rr"><b>${tot}</b></td></tr></table><div class="row" style="margin-top:10px;justify-content:center">${spec.again===false?'':'<button data-a="ragain">🎲 Roll again</button>'}${spec.dmg&&!spec.crit?'<button data-a="rcrit">Critical (double dice)</button>':''}</div>`;$('rov').hidden=false;return{tot,nat}}

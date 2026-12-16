@@ -1,4 +1,4 @@
-/* D&D 5e sheet: book importer (PDF scan, OCR, review). Loaded on demand by js/sheet/library.js. */
+/* 5e sheet: book importer (PDF scan, OCR, review). Loaded on demand by js/sheet/library.js. */
 /* ---------- OCR clean-up for scanned books: SRD text (bundled) is the dictionary, plus words the book itself uses often ---------- */
 const OCR=(()=>{let V=null,TOT=1,D=new Map();const C=new Map();
   const SUB=[['e','c'],['c','e'],['i','l'],['l','i'],['l','t'],['t','l'],['rn','m'],['m','rn'],['o','c'],['c','o'],['h','b'],['b','h'],['ii','u'],['li','h'],['f','t'],['n','u'],['u','n'],['s','e'],['a','o'],['o','a'],['lh','th'],['d','cl'],['cl','d'],['v','y'],['fl','ff'],['fi','ff'],['ll','lt'],['ln','in'],['i','r'],['j','i'],['j','l'],['o','d'],['tb','th'],['iu','in']];

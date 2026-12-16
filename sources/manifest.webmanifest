@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "D&D 5e Character Sheet",
+  "name": "5e-Compatible Character Sheet",
   "short_name": "5e Sheet",
-  "description": "Offline-first D&D 5e character sheet and compendium",
+  "description": "Offline-first 5e-compatible character sheet and compendium",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

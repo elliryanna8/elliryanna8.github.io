@@ -10,7 +10,7 @@ const TIPS={
  'Passive Wisdom (Perception)':()=>`10 + your Perception bonus${bn('pp')?` ${sg(bn('pp'))} misc`:''} = <b>${ppV()}</b>. The DM uses it to decide if you notice hidden things without rolling. For a misc bonus (like Observant), click ✎ on Skills.`,
  'Other proficiencies & languages':()=>'Armor, weapons, tools and languages your character knows how to use.',
  'Armor class':()=>`How hard you are to hit. An attack hits if its roll meets or beats this. No armor: <b>10 + Dex</b> (${10+mod('dex')}). Light armor: armor + Dex. Medium: armor + Dex (max +2). Heavy: armor only. A shield adds +2. Some features like Mage Armor (13 + Dex) change the formula.`,
- 'Initiative':()=>`Roll d20 ${sg(initV())} (Dex modifier ${sg(mod('dex'))}${bn('init')?`, misc ${sg(bn('init'))}`:''}) when combat starts. Highest goes first. For a misc bonus, click ✎ on the ability scores.`,
+ 'Initiative':()=>`Roll d20 ${sg(initV())} (Dex modifier ${sg(mod('dex'))}${bn('init')?`, misc ${sg(bn('init'))}`:''}${initFx().w.map(x=>', '+x).join('')}) when combat starts. Highest goes first. For a misc bonus, click ✎ on the ability scores.`,
  'Speed':()=>'How far you can move on your turn, in feet. Each square on a grid is usually 5 feet.',
  'Hit point maximum':()=>`Your full health. At level 1 it's your hit die's max + Con. Each level after adds a hit die roll (or the average) + Con (${sg(mod('con'))}).`,
  'Current hit points':()=>'Your health right now. Hover the number for the up and down arrows, or type a new value. It turns green above your max and red below 0. At 0 you fall unconscious and start making death saves.',

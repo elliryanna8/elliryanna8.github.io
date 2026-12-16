@@ -109,3 +109,32 @@ test('HP: Dwarven Toughness and Tough add per level; hand edits stay', () => {
   S.hp.max = 170; c.hpSync([{ n: 'Dwarven Toughness', t: DT, src: 'Hill Dwarf' }]); assert.equal(S.hp.max, 170, 'no change, no drift');
   assert.equal(c.hpPer('Draconic Resilience', 'Your hit point maximum increases by 1 and increases by 1 again whenever you gain a level in this class.', 'Draconic Bloodline 1'), 20);
 });
+
+test('Alert: +5 (2014) or proficiency bonus (2024) to initiative', () => {
+  const ctx = { S: { feats: [] }, AFLAST: [], pb: () => 3, sg: n => (n < 0 ? '' : '+') + n, fbase: n => n.toLowerCase() };
+  vm.createContext(ctx);
+  vm.runInContext(pick('rules.js', ['function trTexts(', 'function initFx(']), ctx);
+  ctx.S.feats = [{ title: 'Alert', text: 'You gain a +5 bonus to initiative.' }];
+  assert.equal(ctx.initFx().b, 5);
+  ctx.S.feats = [];
+  ctx.AFLAST = [{ n: 'Alert', t: '**Initiative Proficiency.** When you roll Initiative, you can add your Proficiency Bonus to the roll.' }];
+  assert.equal(ctx.initFx().b, 3);
+});
+
+test('A trait proficiency line already covered by the race line is not added again', () => {
+  const ctx = {};
+  vm.createContext(ctx);
+  vm.runInContext(pick('storage.js', ['const prItems=']) + ';this.prItems=prItems', ctx);
+  const have = ctx.prItems('Battleaxes, Handaxes, Light hammers, Warhammers');
+  assert.ok([...ctx.prItems('battleaxe, handaxe, light hammer, and warhammer')].every(x => have.has(x)));
+});
+
+test('AC follows Unarmored Defense but a hand-typed AC stays', () => {
+  const S = { ac: 10, abil: { dex: 14, con: 16 } };
+  const ctx = { S, ST: () => true, mod: k => Math.floor(((S.abil[k] || 10) - 10) / 2), acCalc: () => ({ ac: 10 + ctx.mod('dex') + ctx.mod('con') }) };
+  vm.createContext(ctx);
+  vm.runInContext(pick('storage.js', ['function acSync(']), ctx);
+  ctx.acSync(); assert.equal(S.ac, 15);
+  S.abil.dex = 16; ctx.acSync(); assert.equal(S.ac, 16);
+  S.ac = 19; S.abil.dex = 18; ctx.acSync(); assert.equal(S.ac, 19);
+});

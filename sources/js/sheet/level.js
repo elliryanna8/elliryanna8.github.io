@@ -83,6 +83,7 @@ function luOk(){if(!LU)return;const{nl,f,sps,cm,avg,cls,hd,psub}=LU;let g=Math.m
   const fi=[...document.querySelectorAll('[data-luf]')].filter(x=>x.checked).map(x=>f[+x.dataset.luf]);
   const si=[...document.querySelectorAll('[data-lus]')].filter(x=>x.checked).map(x=>sps[+x.dataset.lus]);
   const a1=$('lua1')?.value,a2=$('lua2')?.value;
+  if($('lua1')&&!(a1&&a2)&&!LU.asiOk){LU.asiOk=1;toast(a1||a2?'Only one ability picked for the Ability Score Improvement. Pick a second one, or click Level up again to keep just +1.':'No Ability Score Improvement picked. Choose two abilities, or click Level up again if you’re taking a feat instead (add it under Features & traits).',false);$(a1?'lua2':'lua1').focus();return}
   const lp=[...document.querySelectorAll('[data-lup]')].map(x=>[x.dataset.lup,x.value]),lpc=lp.filter(x=>x[0]==='c'),lpk=lp.filter(x=>x[0]!=='c'),bk=cls==='Wizard';
   closeM();act(`Level ${nl}${cls!==S.cls||S.mc.length?` (${cls})`:''}: max HP +${g}`,()=>{if(cls&&cls!==S.cls){const m=S.mc.find(x=>x.cls===cls);if(m){m.lv++;if(psub&&!m.sub)m.sub=psub}else S.mc.push({cls,sub:psub||'',lv:1})}else if(psub&&!S.sub)S.sub=psub;
     S.level=nl;S.lvLog=[...(S.lvLog||[]),cls||S.cls].slice(-20);S.hp.max+=g;S.hp.cur+=g;S.hpGain={...(S.hpGain||{}),[nl]:g};S.hpDie={...(S.hpDie||{}),[nl]:Math.max(1,g-cm)};if(S.hpAuto!=null)S.hpAuto+=Math.max(1,g);lvClamp(nl);

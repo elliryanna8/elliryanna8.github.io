@@ -1,7 +1,10 @@
 const mod=a=>Math.floor((S.abil[a]-10)/2);
 const pb=()=>2+Math.floor((S.level-1)/4);
 const bn=(g,k)=>{const b=S.bon||{};return +((k!=null?(b[g]||{})[k]:b[g])||0)||0};
-const skillV=(n,a)=>mod(a)+pb()*(S.skills[n]||0)+bn('sk',n);const saveV=a=>mod(a)+(S.saves.includes(a)?pb():0)+bn('sv',a);const initV=()=>mod('dex')+bn('init');const ppV=()=>10+skillV('Perception','wis')+bn('pp');
+const skillV=(n,a)=>mod(a)+pb()*(S.skills[n]||0)+bn('sk',n);const saveV=a=>mod(a)+(S.saves.includes(a)?pb():0)+bn('sv',a);const initV=()=>mod('dex')+bn('init')+initFx().b;
+// Alert and the like: '+5 bonus to initiative' (2014) or 'add your Proficiency Bonus' to Initiative (2024), from feats and auto features
+function trTexts(){const o=[],seen=new Set();for(const[n,t]of[...S.feats.map(f=>[f.title,f.text]),...(typeof AFLAST!=='undefined'?AFLAST:[]).filter(r=>!r.hid).map(r=>[r.n,r.t])]){const k=fbase(n||'');if(!n||seen.has(k))continue;seen.add(k);o.push([n,String(t||'')])}return o}
+function initFx(){let b=0;const w=[];for(const[n,t]of trTexts()){const m=t.match(/\+(\d+) bonus to initiative/i);if(m){b+=+m[1];w.push(`${n} +${m[1]}`)}else if(/initiative[^.]{0,60}add your proficiency bonus|add your proficiency bonus to (?:your |the )?initiative/i.test(t)){b+=pb();w.push(`${n} ${sg(pb())}`)}}return{b,w}}const ppV=()=>10+skillV('Perception','wis')+bn('pp');
 let CAB=null;const cab=()=>CAB||S.castAb;const cmod=()=>mod(cab());
 // a spell from a second spellcasting class uses that class's ability
 function spAb(sp){const cs=classes().filter(x=>x.prog&&x.prog!=='none');if(cs.length<2||!sp||!Array.isArray(sp.cl)||!sp.cl.length||sp.cl.includes(S.cls))return S.castAb;const m=cs.find(x=>sp.cl.includes(x.cls));return m?m.ab:S.castAb}
@@ -25,6 +28,8 @@ function tblCol(X,col){const ks=Object.keys(X||{}),w=colKey(col),w1=w.replace(/s
 function tblCols(c){let D=null;try{D=LVD}catch(e){}if(!D){try{lvlData().then(d=>{if(d&&typeof render==='function'){save();render()}})}catch(e){}return[]}const C=clsMerge(D).cls[c];if(!C)return[];return[...new Set(Object.values(C).flatMap(l=>Object.keys((l&&l.x)||{})))].filter(k=>Object.values(C).some(l=>l&&l.x&&+l.x[k]))}
 function tblVal(c,col,L){let D=null;try{D=LVD}catch(e){}if(!D){try{lvlData().then(d=>{if(d&&typeof render==='function'){save();render()}})}catch(e){}return null}const C=clsMerge(D).cls[c];if(!C)return null;const k=tblCol(Object.assign({},...Object.values(C).map(l=>(l&&l.x)||{})),col);if(!k)return null;
   if(L==null){const x=classes().find(x=>x.cls===c);L=x?x.lv:0}if(!L)return 0;let v=null;for(let l=L;l>=1&&v==null;l--){const e=C[l]||C[String(l)];if(e&&e.x&&e.x[k]!=null&&e.x[k]!=='')v=e.x[k]}const n=parseFloat(v);return isNaN(n)?0:n}
+// the raw table cell ('1d6' for Martial Arts), not a number
+function tblStr(c,col,L){let D=null;try{D=LVD}catch(e){}if(!D)return null;const C=clsMerge(D).cls[c];if(!C)return null;const k=tblCol(Object.assign({},...Object.values(C).map(l=>(l&&l.x)||{})),col);if(!k)return null;for(let l=L;l>=1;l--){const e=C[l]||C[String(l)];if(e&&e.x&&e.x[k]!=null&&e.x[k]!=='')return String(e.x[k])}return null}
 function effBase(o){const L=S.level;switch(o.mt){case'table':{const v=tblVal(o.tc,o.col);return v==null?(+o.max||1):v}case'level':return L;case'half':return Math.floor(L/2);case'halfup':return Math.ceil(L/2);case'pb':return pb();case'mod':return mod(o.ma||'cha');default:{if(Array.isArray(o.st)&&o.st.length){let v=+o.max||1;for(const[l,n]of o.st)if(L>=l)v=n;return v}return+o.max||1}}}
 function effMax(o){const m=o.mul!=null&&o.mul!==''?+o.mul:1,a=+o.add||0;return Math.max(1,Math.floor(effBase(o)*(isNaN(m)?1:m))+a)}
 function syncGrants(){const ids=new Set();for(const f of S.feats||[]){
