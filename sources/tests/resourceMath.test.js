@@ -85,3 +85,27 @@ test('imported subclass options fold into the feature that says choose', () => {
   const plain = { 3: { f: [['A', 'x'], ['B', 'y']] } };
   assert.equal(c.subFold(plain), plain, 'nothing to fold: same object');
 });
+
+// ---- max HP auto sync (bug 4): level 1 = first class's full die + CON, Dwarven Toughness and Tough added on top
+function hpBox(S, cls = []) {
+  const ctx = { S, mod: k => Math.floor(((S.abil[k] || 10) - 10) / 2), classes: () => cls, fbase: n => n };
+  vm.createContext(ctx);
+  vm.runInContext(pick('storage.js', ['function hpDice(', 'function hpPer(', 'function hpBonus(', 'function hpCalc(', 'function hpSync(']), ctx);
+  return ctx;
+}
+const DT = 'Your hit point maximum increases by 1, and it increases by 1 every time you gain a level.';
+test('HP: level 1 follows the class die and CON', () => {
+  const S = { level: 1, hd: 10, abil: { con: 10 }, hp: { max: 10, cur: 10 }, feats: [] };
+  const c = hpBox(S); c.hpSync([]);
+  S.hd = 8; c.hpSync([]); assert.equal(S.hp.max, 8, 'fighter to bard: 10 to 8');
+  S.abil.con = 14; c.hpSync([]); assert.equal(S.hp.max, 10, 'CON 14: +2');
+});
+test('HP: Dwarven Toughness and Tough add per level; hand edits stay', () => {
+  const S = { level: 20, hd: 8, abil: { con: 14 }, hp: { max: 143, cur: 143 }, feats: [] };
+  const c = hpBox(S);
+  c.hpSync([{ n: 'Dwarven Toughness', t: DT, src: 'Hill Dwarf' }]);
+  assert.equal(S.hp.max, 163);
+  assert.equal(c.hpPer('Tough', 'Your hit point maximum increases by an amount equal to twice your level when you gain this feat.'), 40);
+  S.hp.max = 170; c.hpSync([{ n: 'Dwarven Toughness', t: DT, src: 'Hill Dwarf' }]); assert.equal(S.hp.max, 170, 'no change, no drift');
+  assert.equal(c.hpPer('Draconic Resilience', 'Your hit point maximum increases by 1 and increases by 1 again whenever you gain a level in this class.', 'Draconic Bloodline 1'), 20);
+});

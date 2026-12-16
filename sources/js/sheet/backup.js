@@ -71,7 +71,7 @@ function fromPdf(F,catalogs={}){const g=k=>(F[k]||'').trim(),num=k=>{const v=par
   const yes=n=>g('Check Box '+n)==='Yes';c.saves=AB.filter((a,i)=>yes([11,18,19,20,21,22][i]));if(!c.saves.length)c.saves=[...sv];
   c.skills={};SK.forEach(([n],i)=>{if(yes(23+i))c.skills[n]=1});
   const p=2+Math.floor((c.level-1)/4);SK.forEach(([n,a])=>{const key=Object.keys(F).find(k=>k.replace(/\s/g,'').toLowerCase()===n.replace(/\s/g,'').toLowerCase()||(n==='Animal Handling'&&k==='Animal'));const v=key?num(key):null;if(v!=null&&c.skills[n]&&v===Math.floor((c.abil[a]-10)/2)+2*p)c.skills[n]=2});
-  c.hp={max:num('HPMax')||10,cur:num('HPCurrent')??num('HPMax')??10,temp:num('HPTemp')||0};c.ac=num('AC')||10;c.speed=g('Speed')||'30';
+  c.hpBonIn=1;c.hp={max:num('HPMax')||10,cur:num('HPCurrent')??num('HPMax')??10,temp:num('HPTemp')||0};c.ac=num('AC')||10;c.speed=g('Speed')||'30';
   const hdm=g('HDTotal').match(/d(\d+)/);if(hdm)c.hd=+hdm[1];const hdl=num('HD');c.hdUsed=hdl!=null?Math.max(0,c.level-hdl):0;
   c.insp=g('Inspiration')?1:0;c.coins={cp:num('CP')||0,sp:num('SP')||0,ep:num('EP')||0,gp:num('GP')||0,pp:num('PP')||0};
   c.attacks=[];[['Wpn Name','Wpn1 AtkBonus','Wpn1 Damage'],['Wpn Name 2','Wpn2 AtkBonus','Wpn2 Damage'],['Wpn Name 3','Wpn3 AtkBonus','Wpn3 Damage']].forEach(([a,b,d])=>{if(g(a))c.attacks.push({name:g(a),bonus:g(b),dmg:g(d)})});

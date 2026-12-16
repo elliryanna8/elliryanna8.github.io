@@ -85,7 +85,7 @@ function luOk(){if(!LU)return;const{nl,f,sps,cm,avg,cls,hd,psub}=LU;let g=Math.m
   const a1=$('lua1')?.value,a2=$('lua2')?.value;
   const lp=[...document.querySelectorAll('[data-lup]')].map(x=>[x.dataset.lup,x.value]),lpc=lp.filter(x=>x[0]==='c'),lpk=lp.filter(x=>x[0]!=='c'),bk=cls==='Wizard';
   closeM();act(`Level ${nl}${cls!==S.cls||S.mc.length?` (${cls})`:''}: max HP +${g}`,()=>{if(cls&&cls!==S.cls){const m=S.mc.find(x=>x.cls===cls);if(m){m.lv++;if(psub&&!m.sub)m.sub=psub}else S.mc.push({cls,sub:psub||'',lv:1})}else if(psub&&!S.sub)S.sub=psub;
-    S.level=nl;S.lvLog=[...(S.lvLog||[]),cls||S.cls].slice(-20);S.hp.max+=g;S.hp.cur+=g;S.hpGain={...(S.hpGain||{}),[nl]:g};lvClamp(nl);
+    S.level=nl;S.lvLog=[...(S.lvLog||[]),cls||S.cls].slice(-20);S.hp.max+=g;S.hp.cur+=g;S.hpGain={...(S.hpGain||{}),[nl]:g};S.hpDie={...(S.hpDie||{}),[nl]:Math.max(1,g-cm)};if(S.hpAuto!=null)S.hpAuto+=Math.max(1,g);lvClamp(nl);
     for(const[n,t,src,g,u]of fi){const gr=g?{name:'',mt:g.mt||'fixed',max:+g.max||1,ma:g.ma||'cha',mul:g.mul,add:g.add,reset:g.reset||'long'}:null;const o=u&&S.feats.find(x=>x.id===u);if(o)Object.assign(o,{title:n,source:src,text:t,grant:gr||o.grant});else S.feats.push({id:nid(),title:n,source:src,text:t,grant:gr})}
     for(const n of si)if(!S.spells.some(s=>s.n===n))S.spells.push({n,p:1});
     for(const[t,n]of lp)if(n&&!S.spells.some(s=>s.n===n)){const L=SP&&SP[n];if(L&&L.lib&&!(S.custom||[]).some(x=>x.n===n)){const q={...L};delete q.lib;delete q.k;delete q.own;S.custom=[...(S.custom||[]),q]}S.spells.push(t==='c'||bk?{n}:{n,p:1})}
@@ -130,7 +130,7 @@ function ldOk(){if(!LU)return;const{nl,f,sps,cls}=LU,g=Math.max(0,parseInt($('ld
   const si=[...document.querySelectorAll('[data-lus]')].filter(x=>x.checked).map(x=>sps[+x.dataset.lus]);
   closeM();act(`Level ${nl}${S.mc.length?` (${cls} −1)`:''}${g?`: max HP −${g}`:''}`,()=>{if(cls&&cls!==S.cls){const i=S.mc.findIndex(x=>x.cls===cls);if(i>=0){S.mc[i].lv--;if(S.mc[i].lv<1)S.mc.splice(i,1)}}
     const li=(S.lvLog||[]).lastIndexOf(cls);if(li>=0)S.lvLog.splice(li,1);
-    S.level=nl;S.hp.max=Math.max(1,S.hp.max-g);S.hp.cur=Math.min(S.hp.max,S.hp.cur-g);if(S.hpGain)delete S.hpGain[nl+1];lvClamp(nl);
+    if(S.hpAuto!=null){const dv=(S.hpDie||{})[nl+1];S.hpAuto-=dv!=null?Math.max(1,dv+mod('con')):g}S.level=nl;S.hp.max=Math.max(1,S.hp.max-g);S.hp.cur=Math.min(S.hp.max,S.hp.cur-g);if(S.hpGain)delete S.hpGain[nl+1];if(S.hpDie)delete S.hpDie[nl+1];lvClamp(nl);
     if(fi.length){const ids=new Set(fi);S.res=S.res.filter(r=>!ids.has(r.feat));S.feats=S.feats.filter(x=>!ids.has(x.id))}
     S.spells=S.spells.filter(s=>!si.includes(s.n))});LU=null}
 function fitPop(el){el.style.transform='';if(el.hidden)return;const r=el.getBoundingClientRect(),W=document.documentElement.clientWidth;let dx=0;if(r.left<8)dx=8-r.left;else if(r.right>W-8)dx=W-8-r.right;if(dx)el.style.transform=`translateX(${dx}px)`}

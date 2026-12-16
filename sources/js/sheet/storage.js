@@ -21,7 +21,16 @@ function syncAuto(){let rows;try{rows=featAutoRows()}catch(e){return false}if(!A
   for(const r of rows){if(r.hid)continue;const g=autoGrant(r);if(g&&!S.res.some(x=>!x.af&&fbase(x.name)===fbase(g.name)))want.set(r.key,g)}
   let ch=false;const n0=S.res.length;S.res=S.res.filter(x=>!x.af||want.has(x.af));if(S.res.length!==n0)ch=true;
   for(const[k,g]of want){const mx=effMax({mt:g.mt||'fixed',max:g.max,ma:g.ma,mul:g.mul,add:g.add,st:g.st,tc:g.tc,col:g.col});let r=S.res.find(x=>x.af===k);if(!r){S.res.push({id:nid(),af:k,name:g.name,mt:g.mt||'fixed',max:mx,ma:g.ma||'cha',mul:g.mul,add:g.add,st:g.st,tc:g.tc,col:g.col,reset:g.reset||'long',cur:mx,desc:'',unl:g.unl||0});ch=true}else if(r.max!==mx||r.reset!==(g.reset||'long')||!!r.unl!==!!g.unl){r.unl=g.unl||0;const full=r.cur>=r.max;r.max=mx;r.cur=full?mx:Math.min(r.cur,mx);r.reset=g.reset||'long';r.mt=g.mt||'fixed';r.st=g.st;ch=true}}
-  try{if(trSkSync(rows))ch=true}catch(e){}try{if(trPrSync(rows))ch=true}catch(e){}return ch}
+  try{if(trSkSync(rows))ch=true}catch(e){}try{if(trPrSync(rows))ch=true}catch(e){}try{if(hpSync(rows))ch=true}catch(e){}return ch}
+// ---- max HP follows CON, the first class's hit die, and traits like Dwarven Toughness or Tough. Hand edits and level-up rolls stay: only the change in the computed total is applied
+// hpDie[L] = the die part of level L's gain (no CON); level 1 is always the first class's full die
+function hpDice(){const D=S.hpDie=S.hpDie||{},cm=mod('con');for(const k of Object.keys(D))if(+k<2||+k>S.level)delete D[k];for(let L=2;L<=S.level;L++)if(D[L]==null)D[L]=S.hpGain&&S.hpGain[L]!=null?Math.max(1,S.hpGain[L]-cm):Math.floor((+S.hd||8)/2)+1;return D}
+// extra max HP from traits and feats: '+1, and +1 every time you gain a level' (Hill Dwarf, 2024 Dwarf), '+1 per level in this class' (Draconic Resilience), 'twice your level' (Tough)
+function hpPer(n,t,src){t=String(t||'').replace(/\s+/g,' ');if(/hit point maximum increases by an amount equal to twice your (?:character )?level/i.test(t))return 2*S.level;
+  const m1=t.match(/hit point maximum increases by 1,? and (?:it )?increases by 1 (?:again )?(?:every time|whenever|each time) you gain a level( in this class)?/i);if(m1){if(m1[1]){const m=String(src||'').match(/^(.+) \d+$/),c=m&&classes().find(x=>x.cls===m[1]||x.sub===m[1]);return c?c.lv:S.level}return S.level}return 0}
+function hpBonus(rows){let b=0;const seen=new Set();for(const[k,n,t,src]of[...rows.filter(r=>!r.hid).map(r=>[fbase(r.n),r.n,r.t,r.src]),...S.feats.map(f=>[fbase(f.title),f.title,f.text,f.source])]){if(seen.has(k))continue;seen.add(k);b+=hpPer(n,t,src)}return b}
+function hpCalc(rows){const cm=mod('con'),D=hpDice();let t=Math.max(1,(+S.hd||8)+cm);for(let L=2;L<=S.level;L++)t+=Math.max(1,D[L]+cm);return t+hpBonus(rows)}
+function hpSync(rows){if(!S.hp)return false;const a=hpCalc(rows);if(S.hpAuto==null){S.hpAuto=S.hpBonIn?a:a-hpBonus(rows);delete S.hpBonIn}const d=a-S.hpAuto;S.hpAuto=a;if(!d)return false;S.hp.max=Math.max(1,(+S.hp.max||0)+d);S.hp.cur=d>0?(+S.hp.cur||0)+d:Math.min(+S.hp.cur||0,S.hp.max);return true}
 // the demo and the empty-roster placeholder live only in memory: nothing about them is ever stored
 const memOnly=()=>!!(S&&(S.isSample||S.isBlank));
 function save(){try{fxSync()}catch(e){}syncGrants();syncAuto();if(memOnly())return;S.savedAt=Date.now();R.chars[S.id]=S;persist()}
