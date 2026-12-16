@@ -83,7 +83,7 @@ function ccBio(){const v=k=>esc(CC.bio[k]||''),b=ccGet('bg'),ch=(b&&b.ch)||{};co
   const sp=k=>`<span class="usp"><button type="button" data-us="${k}" data-ccus="1" data-d="1" aria-label="Increase ${k}" tabindex="-1">▴</button><button type="button" data-us="${k}" data-ccus="1" data-d="-1" aria-label="Decrease ${k}" tabindex="-1">▾</button></span>`;
   const I=k=>{const inp=`<input data-cc="bio" data-k="${k}" value="${v(k)}"${tip(k)}>`,ar=['age','height','weight'].includes(k);return`<label class="ccf"><span${tip(k)}${tip(k)?' class="cctt"':''}>${k[0].toUpperCase()+k.slice(1)}</span>${ar?`<span class="uw">${inp}${sp(k)}${UN[k]?`<button type="button" class="unitb" data-cc="unit" data-k="${k}" title="Switch units">${UN[k][ccU(k)]}</button>`:''}</span>`:inp}</label>`};
   const sug=(k,ck)=>(ch[ck]||[]).length?`<div style="display:flex;gap:6px"><select data-cc="sug" data-k="${k}"><option value="">Ideas from ${esc(b.n)}…</option>${ch[ck].map(x=>`<option>${esc(x)}</option>`).join('')}</select>${ST('dice')?` <button data-cc="rnd" data-k="${k}" data-v="${ck}" title="Add a random one you don’t have yet">🎲</button>`:''}</div>`:'';
-  return`<div class="ccbio"><label class="ccf">Character name<input data-cc="bio" data-k="name" value="${v('name')}"></label><label class="ccf">Player name<input data-cc="bio" data-k="playerName" value="${v('playerName')}"></label>
+  return`<div class="ccbio"><label class="ccf">Character name<span class="ccnm"><input data-cc="bio" data-k="name" value="${v('name')}"><button type="button" class="sm2" data-cc="rname" title="Random name from your name lists (matches the race when it can)" aria-label="Random name">🎲</button></span></label><label class="ccf">Player name<input data-cc="bio" data-k="playerName" value="${v('playerName')}"></label>
   <label class="ccf">Alignment<select data-cc="bio" data-k="alignment"><option value=""></option>${CCAL.map(a=>`<option${CC.bio.alignment===a?' selected':''}>${a}</option>`).join('')}</select></label>
   ${['age','height','weight','eyes','skin','hair'].map(I).join('')}</div>
   ${[['traits','Personality traits','pt'],['ideals','Ideals','id'],['bonds','Bonds','bo'],['flaws','Flaws','fl']].map(([k,l,c])=>T(k,l)+sug(k,c)).join('')}${T('appearance','Appearance')}${T('backstory','Backstory',4)}`}
@@ -139,7 +139,7 @@ function ccSum(){const r=ccGet('race'),b=ccGet('bg'),c=CC.cls,F=ccFinal(),X=ccAb
   const bio=['playerName','alignment','age','height','weight','eyes','skin','hair'].filter(k=>CC.bio[k]).map(k=>`${k==='playerName'?'Player':k[0].toUpperCase()+k.slice(1)}: ${esc(CC.bio[k])}`).join(' · ');
   const pers=['traits','ideals','bonds','flaws'].filter(k=>CC.bio[k]).map(k=>`<i>${k[0].toUpperCase()+k.slice(1)}:</i> ${esc(CC.bio[k]).replace(/\n/g,'; ')}`).join('<br>');
   const eq=c?ccEqParts(c):[];
-  return`<table class="cct ccsum">${row('Name',esc(CC.bio.name||'')||bad('Not set (will be “New adventurer”)'),6)}
+  return`<table class="cct ccsum"><tr><td><b>Name</b></td><td><span class="ccnm"><input class="ccsn" data-cc="bio" data-k="name" value="${esc(CC.bio.name||'')}" placeholder="New adventurer" aria-label="Character name" title="Type a name, or leave it empty for “New adventurer”"><button type="button" class="sm2" data-cc="rname" title="Random name from your name lists (matches the race when it can)" aria-label="Random name">🎲</button></span></td><td class="ccn"></td></tr>
   ${row('Race',r?esc(r.n)+(rab?` <span class="note">(${rab})</span>`:''):bad('Not chosen'),1)}
   ${row('Class',c?esc(c)+(CC.sub?` · ${esc(CC.sub)}`:'')+` <span class="note">(level 1, ${hp} HP)</span>`:bad('Not chosen'),2)}
   ${row('Background',b?esc(b.n):bad('Not chosen'),3)}
@@ -150,7 +150,7 @@ function ccSum(){const r=ccGet('race'),b=ccGet('bg'),c=CC.cls,F=ccFinal(),X=ccAb
   ${bio?row('Details',bio,6):''}${pers?row('Personality',pers,6):''}</table>`}
 // ---- events (inputs inside #ccw)
 function ccEv(e){const t=e.target.closest('[data-cc]');if(!t||!t.closest('#ccw'))return;const a=t.dataset.cc,k=t.dataset.k,v=t.dataset.v??t.value;let redraw=true;
-  if(e.type==='click'&&!/^(go|next|back|reset|make|roll|sel|cls|rnd|unit|shuf|qtog|spk)$/.test(a))return;
+  if(e.type==='click'&&!/^(go|next|back|reset|make|roll|sel|cls|rnd|unit|shuf|qtog|spk|rname)$/.test(a))return;
   if(e.type==='input'&&!/^(bio|fill|sub)$/.test(a))return;
   switch(a){case'qtog':try{localStorage.setItem('dnd5e-ccq',ccQOn()?'0':'1')}catch(e){}break;
     case'spk':{ccSpFix();const L=CC.sp[v],I=ccSpInfo(CC.cls),mx=v==='c'?I.c:I.k;const i=L.indexOf(k);if(i>=0)L.splice(i,1);else if(L.length<mx)L.push(k);else{toast(`You can only choose ${mx}. Unselect one first.`,false);return}(CC.lock=CC.lock||{}).sp=true;break}
@@ -177,9 +177,22 @@ function ccEv(e){const t=e.target.closest('[data-cc]');if(!t||!t.closest('#ccw')
     case'unit':{const u=ccU(k),n=u==='met'?'imp':'met',x=uParse(k,CC.bio[k],u);if(x!=null)CC.bio[k]=uFmt(k,x,n);CC.bio[UN[k].k]=n;break}
     case'sug':{if(v){CC.bio[k]=[String(CC.bio[k]||'').trim(),v].filter(Boolean).join('\n')}break}
     case'rnd':{const b=ccGet('bg'),cur=String(CC.bio[k]||''),L=(((b&&b.ch)||{})[v]||[]).filter(x=>!cur.includes(x));if(!L.length){toast('You already have all of them.',false);return}CC.bio[k]=[cur.trim(),L[Math.floor(Math.random()*L.length)]].filter(Boolean).join('\n');break}
+    case'rname':{const nm=ccRandName();if(!nm){toast('No name lists yet. Import a 5e.tools data folder (menu, Import homebrew) to roll names.',false);return}CC.bio.name=nm;break}
     case'make':ccMake();return}
   if(redraw){const y=$('mb').scrollTop;ccDraw();$('mb').scrollTop=a==='go'||a==='next'||a==='back'?0:y}}
 ['click','change','input'].forEach(ev=>document.addEventListener(ev,ccEv));
+// ---- random name from the imported name lists (tables tagged nm:{race,opt}); no list for the race: any race's lists
+function ccRandName(){const T=(((R.lib||{}).table)||[]).filter(d=>d.nm&&d.r&&d.r.length);if(!T.length)return'';
+  const rn=String((ccGet('race')||{}).n||'').toLowerCase(),W=rn.split(/[^a-z]+/).filter(Boolean),pick=a=>a[Math.floor(Math.random()*a.length)];
+  // words in a list's name besides gender and kind, like Duergar or Githyanki: prefer lists that name the chosen race
+  const q=t=>t.nm.opt.toLowerCase().split(/[^a-z]+/).filter(w=>w&&!/^(male|female|adult|child|clan|family|surname|names?|general|virtue)$/.test(w)),own=t=>q(t).some(w=>W.includes(w));
+  // the race's own lists (the most specific match: Half-Orc before Orc), else a race whose lists name it (Duergar → Dwarf), else every race
+  const hit=t=>{const x=t.nm.race.toLowerCase();return rn.includes(x)||W.some(w=>w.startsWith(x))};let M=T.filter(hit);
+  if(M.length){const L=Math.max(...M.map(t=>t.nm.race.length));M=M.filter(t=>t.nm.race.length===L)}else{const rs=new Set(T.filter(own).map(t=>t.nm.race));M=rs.size?T.filter(t=>rs.has(t.nm.race)):T}
+  const sets={};for(const t of M)(sets[t.nm.race+'|'+t.src]=sets[t.nm.race+'|'+t.src]||[]).push(t);const S=pick(Object.values(sets));
+  const sur=t=>/clan|family|surname/i.test(t.nm.opt);let F=S.filter(t=>!sur(t)&&!/child/i.test(t.nm.opt));if(!F.length)F=S.filter(t=>!sur(t));if(F.some(own))F=F.filter(own);
+  let C=S.filter(sur);C=C.some(own)?C.filter(own):C.filter(t=>!q(t).length);
+  const one=L=>L.length?String(pick(pick(L).r)[1]||'').trim():'';return[one(F),one(C)].filter(Boolean).join(' ')}
 // ---- build the character
 function ccMake(){const c=CC.cls;if(!c){CC.st=2;ccDraw();toast('Pick a class first.',false);return}
   const base=ccBase(),r=ccGet('race'),b=ccGet('bg'),D=CCD.lv,C=CCD.cc[c],on=d=>({ab:1,sp:1,sk:1,tl:1,lang:1,eq:1,gp:1,t:(d.t||[]).map(()=>1),ch:{}});
@@ -201,7 +214,7 @@ function ccMake(){const c=CC.cls;if(!c){CC.st=2;ccDraw();toast('Pick a class fir
   for(const k of['playerName','alignment','age','height','weight','eyes','skin','hair','appearance','backstory'])if(CC.bio[k])S[k]=CC.bio[k];
   for(const k of['traits','ideals','bonds','flaws'])if(CC.bio[k])S[k]=[String(S[k]||'').trim(),CC.bio[k]].filter(Boolean).join('\n');
   closeM();CC=null;save();render();toast(`${S.name} is ready. Check the sheet and fill in anything the creator couldn’t (languages you choose).`,false)}
-(()=>{const st=document.createElement('style');st.textContent=`#ccw .cch{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#ccw .cch h3{margin:0}#ccw .ccqt{font-size:12px;padding:2px 8px}#ccw .ccqt.on{border-color:var(--act)}#ccw .ccsum td:first-child{white-space:nowrap;vertical-align:top}#ccw .ccsum td{vertical-align:top}#ccw .ccb:disabled{opacity:.45}
+(()=>{const st=document.createElement('style');st.textContent=`#ccw .cch{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#ccw .cch h3{margin:0}#ccw .ccqt{font-size:12px;padding:2px 8px}#ccw .ccqt.on{border-color:var(--act)}#ccw .ccsum td:first-child{white-space:nowrap;vertical-align:top}#ccw .ccsum td{vertical-align:top}#ccw .ccsum .ccsn{width:100%;max-width:340px;font-weight:700}#ccw .ccnm{display:flex;gap:6px;align-items:center}#ccw .ccnm input{flex:1;min-width:0}#ccw .ccnm button{flex:none}#ccw .ccb:disabled{opacity:.45}
 #ccw .ccq{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:2px 0 6px;font-size:13px}#ccw .ccq button{font-size:13px;padding:3px 10px}#ccw .cclk{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line,#ccc);border-radius:999px;padding:1px 8px 1px 4px;cursor:pointer}#ccw .cclk.on{border-color:var(--act);font-weight:700}#ccw .ccnav{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 10px}#ccw .ccs{font-size:13px;padding:3px 8px}#ccw .ccs.on,#ccw .ccb.on{background:var(--ink);color:var(--bg,#fff)}
 #ccw .ccg{display:flex;flex-wrap:wrap;gap:4px}#ccw .ccb{font-size:14px;padding:3px 9px}#ccw h4{margin:10px 0 4px}#ccw .ccinf{border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:0 0 8px}
 #ccw .cct{border-collapse:collapse;width:100%}#ccw .cct td{padding:3px 6px;border-bottom:1px solid var(--line)}#ccw .ccn{width:58px}#ccw tr.ccdup{background:#fff6e0}#ccw tr.cchave td:first-child{font-weight:700}

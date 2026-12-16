@@ -225,7 +225,7 @@ async function jsonScanAll(fs){const KS=['race','bg','spell','monster','item','m
   if(bad.length)S.bad=bad;return S}
 /* ---------- a 5e.tools data folder (or a zip of it): every rules file in one go ---------- */
 // which files to read: rules data only (no fluff, art, Foundry or full book/adventure text)
-const FTDIR=/(^|\/)(book|adventure|generated|img|js|css|lib|node_modules|scss|test|icon|font)s?\//i,FTNOT=/(^|\/)(fluff-|foundry|index\.json$|changelog|renderdemo|makebrew|makecards|converter|encounterbuilder|encounters|names\.json|loot\.json|life\.json|msbcr|bookref|package)/i;
+const FTDIR=/(^|\/)(book|adventure|generated|img|js|css|lib|node_modules|scss|test|icon|font)s?\//i,FTNOT=/(^|\/)(fluff-|foundry|index\.json$|changelog|renderdemo|makebrew|makecards|converter|encounterbuilder|encounters|loot\.json|life\.json|msbcr|bookref|package)/i;
 function ftWant(p){p=p.replace(/\\/g,'/');if(!/\.json$/i.test(p))return false;if(/gendata-spell-source-lookup\.json$/i.test(p)||/(^|\/)(books|adventures)\.json$/i.test(p))return true;if(FTDIR.test(p)||FTNOT.test(p))return false;return true}
 // apply a 5e.tools "_mod" (the common modes) to a copied entry
 function ftMod(o,mod){if(!mod)return;const arr=v=>Array.isArray(v)?v:[v];const nm=x=>x&&typeof x==='object'?x.name:x;
@@ -244,29 +244,34 @@ function ftCopyAll(J){for(const k in J){const A=J[k];if(!Array.isArray(A))contin
       if(k==='subclass'&&!o.__f)o.__f={cn:b.className,cs:b.classSource,sh:b.shortName||b.name,src:b.source,n:b.name};for(const f in x)if(f!=='_copy'&&x[f]!==null)o[f]=x[f];ftMod(o,c._mod);for(const f in x)delete x[f];Object.assign(x,o);return true};
     J[k]=A.filter(x=>res(x,0))}}
 async function ftData(files,nm){const KS=['race','subrace','background','feat','item','baseitem','optionalfeature','class','subclass','classFeature','subclassFeature','spell','monster'];const J={};KS.forEach(k=>J[k]=[]);
-  let look=null;const names={},skipped=[];let n=0;const want=files.filter(f=>ftWant(f.path));
+  let look=null;const names={},skipped=[],NM=[];let n=0;const want=files.filter(f=>ftWant(f.path));
   for(const f of want){n++;if(bkProg(nm,`Reading ${f.path.split('/').pop()} (${n} of ${want.length})`,n,want.length)===false)throw'cancel';if(n%8===0)await new Promise(r=>setTimeout(r,0));let j;try{j=JSON.parse(await f.text())}catch(e){skipped.push(f.path);continue}if(!j||typeof j!=='object')continue;
     const b=f.path.split('/').pop().toLowerCase();
     if(b==='gendata-spell-source-lookup.json'||/(^|\/)spells\/sources\.json$/i.test(f.path)){look=look||{};for(const[s,m]of Object.entries(j))for(const[sn,v]of Object.entries(m||{})){const cl=v&&v.class;const L=Array.isArray(cl)?cl.map(c=>c.name):cl&&typeof cl==='object'?Object.values(cl).flatMap(o=>Object.keys(o||{})):[];if(L.length){const key=(s+'|'+sn).toLowerCase();look[key]=[...new Set([...(look[key]||[]),...L])]}}continue}
     if(b==='books.json'||b==='adventures.json'){for(const x of[...(j.book||[]),...(j.adventure||[])])if(x.id&&x.name)names[x.id]=x.name;continue}
     if(Array.isArray(j._meta&&j._meta.sources))for(const s of j._meta.sources)if(s.json)names[s.json]=s.full||s.abbreviation||s.json;
+    if(Array.isArray(j.name)&&j.name.some(x=>x&&Array.isArray(x.tables))){NM.push(...j.name);continue}
     let used=0;for(const k of KS)if(Array.isArray(j[k])){J[k].push(...j[k]);used=1}if(!used)skipped.push(f.path)}
-  if(!KS.some(k=>J[k].length))return null;
+  if(!KS.some(k=>J[k].length)&&!NM.length)return null;
   bkProg(nm,'Putting it together…',-1);await new Promise(r=>setTimeout(r,30));
   ftCopyAll(J);
   // 2024 rules books: most entries say edition "one"
   const ed={};for(const k of KS)for(const x of J[k]){if(!x||!x.edition)continue;const e=ed[x.source]=ed[x.source]||[0,0];e[x.edition==='one'?0:1]++}
   const is24=s=>/^X(PHB|DMG|MM)$/.test(s)||ed[s]&&ed[s][0]>ed[s][1];
   for(const s of J.spell){if(s.classes&&s.classes.fromClassList||!look)continue;const L=look[(s.source+'|'+s.name).toLowerCase()];if(L)s.classes={fromClassList:L.map(name=>({name}))}}
-  const o=FT.convert(J);
+  const o=FT.convert(J);o.table=ftNames(NM);
   // same name in several books: 2024 versions get “(2024)”, other repeats their book code
-  const KO=['race','bg','spell','monster','item','magicitem','feat','class','subclass'];
+  const KO=['race','bg','spell','monster','item','magicitem','feat','class','subclass','table'];
   for(const k of KO){const by={};for(const d of o[k]||[]){const key=(d.n+'|'+(d.cls||'')).toLowerCase();(by[key]=by[key]||[]).push(d)}
     for(const g of Object.values(by)){if(g.length<2)continue;const old=g.filter(d=>!is24(d.src)),n24=g.filter(d=>is24(d.src)),p=n24.find(d=>/^X/.test(d.src))||n24[0];for(const d of g){if(d===old[0])continue;d.n+=d===p?' (2024)':` (${d.src})`}}}
   const c24=new Set((o.class||[]).filter(d=>/ \(2024\)$/.test(d.n)).map(d=>d.n.replace(/ \(2024\)$/,'')));
   for(const d of o.subclass||[])if(c24.has(d.cls)&&is24(d._cs||d.src))d.cls+=' (2024)';
   for(const k of KO)for(const d of o[k]||[]){if(is24(d.src))d.v24=1;d.src=names[d.src]||SRCB[d.src]||d.src}
   const S={src:nm,book:'',big:1,skipped};for(const k of KO)S[k]=o[k]||[];return S}
+// name lists (5e.tools names.json): one table per list, tagged with its race and list so the creator's 🎲 can find them
+function ftNames(L){const out=[],tag=s=>String(s??'').replace(/\{@\w+ ([^|}]*)[^}]*\}/g,'$1').trim();
+  for(const x of L){if(!x||!x.name||!Array.isArray(x.tables))continue;for(const t of x.tables){const rows=(t.table||[]).map(r=>[r.max==null||r.min===r.max?String(r.min??''):`${r.min}–${r.max}`,tag(r.result)]).filter(r=>r[1]);if(!rows.length)continue;
+    out.push({k:'table',n:`${x.name} names: ${t.option||'Names'}`,src:x.source||'',pg:x.page||undefined,h:[t.diceExpression||'Roll','Name'],r:rows,nm:{race:String(x.name),opt:String(t.option||'')}})}}return out}
 // files from a picked folder, or the .json files inside a zip
 function ftFolderFiles(fl){return[...fl].map(f=>({path:(f.webkitRelativePath||f.name).replace(/\\/g,'/'),text:()=>f.text()}))}
 async function ftZipFiles(f){const z=await zipRead(await f.arrayBuffer(),ftWant);const dec=new TextDecoder();return Object.entries(z).filter(([,u])=>u).map(([p,u])=>({path:p,text:async()=>dec.decode(u)}))}
@@ -274,7 +279,7 @@ async function loadData(fs,nm){IMP={nm,reading:1,t:'Opening…',v:0,n:0};bkOpen(
     SCAN=S;SCAN.book0='';bkProg(nm,'Checking what the SRD already has…',-1);await srdMark();if(!IMP||IMP.cancel)throw'cancel';IMP.reading=0;if(IMP.min)impChip();else scanReview()}catch(e){if(e==='cancel')return;console.error(e);IMP=null;impChip();closeM();toast('Could not read that folder.',false)}}
 function loadDataI(fs,nm){if(IMP){toast('Finish or discard the import in progress first.',false);IMP.min=0;impChip();if(IMP.reading)bkOpen();else scanReview();return}return loadData(fs,nm)}
 // big imports: pick by type and book instead of one row per entry
-const BIGK={race:'Races & species',bg:'Backgrounds',class:'Classes',subclass:'Subclasses',spell:'Spells',feat:'Feats & optional features',item:'Equipment',magicitem:'Magic items',monster:'Monsters'};
+const BIGK={race:'Races & species',bg:'Backgrounds',class:'Classes',subclass:'Subclasses',spell:'Spells',feat:'Feats & optional features',item:'Equipment',magicitem:'Magic items',monster:'Monsters',table:'Name lists'};
 function bigOn(d,k){const B=SCAN.bk;return!d._srd&&!B.k[k]&&!B.s[d.src]}
 function bigCount(){let n=0;for(const k in BIGK)for(const d of SCAN[k]||[])if(bigOn(d,k))n++;return n}
 function bigReview(){const B=SCAN.bk=SCAN.bk||{k:{},s:{}};const src={},kn={};let srd=0;for(const k in BIGK)for(const d of SCAN[k]||[]){if(d._srd){srd++;continue}src[d.src]=(src[d.src]||0)+1;kn[k]=(kn[k]||0)+1}

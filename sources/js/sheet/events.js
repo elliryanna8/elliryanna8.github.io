@@ -64,7 +64,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('#savem')){$('m
   case'importfile':$('fjson').click();break;
   case'importpdf':$('fpdf').click();break;
   case'pdfimportconfirm':{const p=pendingPdfCharacter;pendingPdfCharacter=null;closeM();if(p)importChar(p.c,p.msg);break;}
-  case'importbook':openM(`<h3>Import homebrew</h3><div class="impms"><button class="impm" data-a="impfiles"><span><b>Pick files</b></span><span>A book or homebrew PDF, a homebrew pack, or 5e.tools .json files (pick several at once), or a .zip of a 5e.tools data folder.</span></button><button class="impm" data-a="impdir"><span><b>Pick a folder</b></span><span>A 5e.tools data folder. Every race, class, subclass, spell, feat, item and monster in it is read in one go. On a phone, zip the folder and use Pick files.</span></button></div>`);break;
+  case'importbook':openM(`<h3>Import homebrew</h3><div class="impms"><button class="impm" data-a="impfiles"><span><b>Pick files</b></span><span>A book or homebrew PDF, a homebrew pack, or 5e.tools .json files (pick several at once), or a .zip of a 5e.tools data folder.</span></button><button class="impm" data-a="impdir"><span><b>Pick a folder</b></span><span>A 5e.tools data folder. Every race, class, subclass, spell, feat, item, monster and name list in it is read in one go. On a phone, zip the folder and use Pick files.</span></button></div>`);break;
   case'impfiles':closeM();$('fbook').click();break;case'impdir':closeM();$('fdir').click();break;
   case'bigall':bigAll(true);break;case'bignone':bigAll(false);break;
   case'srcview':srcView();break;
