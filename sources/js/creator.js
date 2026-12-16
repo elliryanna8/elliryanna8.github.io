@@ -191,7 +191,7 @@ function ccMake(){const c=CC.cls;if(!c){CC.st=2;ccDraw();toast('Pick a class fir
   if(C&&C.pr&&C.pr.length)S.profLang=[S.profLang.trim(),`${c}: ${C.pr.join(', ')}`].filter(Boolean).join('\n');
   const hd=S.hd||8,hp=Math.max(1,hd+mod('con'));S.hp.max=S.hp.cur=hp;S.hpGain={1:hp};
   const L1=(((D&&D.cls[c])||{})[1]||{}).f||[];const sd=CC.sub&&subsFor(D,c).find(x=>x.name.toLowerCase()===CC.sub.toLowerCase());const S1=sd?((sd.lv||{})[1]||{}):{};
-  for(const[n,t,u]of[...L1.map(x=>[x[0],x[1],x[2]]),...(S1.f||[]).map(x=>[x[0],x[1],x[2]])]){const g=u||guessGrant(n,t);S.feats.push({id:nid(),title:n,source:sd&&(S1.f||[]).some(x=>x[0]===n)?`${CC.sub} 1`:`${c} 1`,text:t||'',grant:g?{name:'',mt:g.mt||'fixed',max:+g.max||1,ma:g.ma||'cha',mul:g.mul,add:g.add,reset:g.reset||'long'}:null})}
+  if(!ST('autoFeat'))for(const[n,t,u]of[...L1.map(x=>[x[0],x[1],x[2]]),...(S1.f||[]).map(x=>[x[0],x[1],x[2]])]){const g=u||guessGrant(n,t);S.feats.push({id:nid(),title:n,source:sd&&(S1.f||[]).some(x=>x[0]===n)?`${CC.sub} 1`:`${c} 1`,text:t||'',grant:g?{name:'',mt:g.mt||'fixed',max:+g.max||1,ma:g.ma||'cha',mul:g.mul,add:g.add,reset:g.reset||'long'}:null})}
   for(const n of S1.sp||[])if(!S.spells.some(s=>s.n===n))S.spells.push({n,p:1});
   {const I=ccSpInfo(c),sp=CC.sp&&CC.sp.cls===c?CC.sp:{c:[],k:[]};const addS=(n,p)=>{if(S.spells.some(s=>s.n===n))return;const L=SP&&SP[n];if(L&&L.lib&&!(S.custom||[]).some(x=>x.n===n)){const q={...L};delete q.lib;delete q.k;delete q.own;S.custom=[...(S.custom||[]),q]}S.spells.push(p?{n,p:1}:{n})};for(const n of sp.c)addS(n,0);sp.k.forEach((n,i)=>addS(n,I.kind!=='book'||i<I.prep))}
   if(C){const parts=ccEqParts(c).filter(x=>!x.startsWith('⚠'));
