@@ -80,7 +80,11 @@ function rollFor(key){const [t,k]=key.split(':');
   else if(t==='ds'){const r=showRoll({title:'Death saving throw',d20:true,again:false,parts:[{label:'d20',n:1,d:20}]});const v=r.tot;let msg;
     act('',()=>{if(v===20){S.hp.cur=Math.max(1,S.hp.cur);S.ds={s:0,f:0};msg='Natural 20: you regain 1 hit point and wake up.'}else if(v===1){S.ds.f=Math.min(3,S.ds.f+2);msg='Natural 1: two failures.'}else if(v>=10){S.ds.s=Math.min(3,S.ds.s+1);msg='Success, marked.'}else{S.ds.f=Math.min(3,S.ds.f+1);msg='Failure, marked.'}
       if(S.ds.s>=3)msg+=' Three successes: you are stable.';if(S.ds.f>=3)msg+=' Three failures: your character dies.'});
-    $('rmb').querySelector('.rtot').insertAdjacentHTML('afterend',`<p class="note" style="text-align:center">${msg}</p>`)}}
+    $('rmb').querySelector('.rtot').insertAdjacentHTML('afterend',`<p class="note" style="text-align:center">${msg}</p>`)}
+  else if(t==='hd'){const left=S.level-S.hdUsed;if(left<=0){toast('No hit dice left. A long rest gets some back.');return}const ds=classes().map(c=>+c.hd).filter(Boolean),d=ds.length?Math.max(...ds):8;
+    const r=showRoll({title:'Spend a hit die',again:false,min:0,parts:[{label:'d'+d,n:1,d},{label:'Constitution mod',v:mod('con')}]});let g=0;
+    act('',()=>{S.hdUsed++;const mx=+S.hp.max||0,c=+S.hp.cur||0;g=Math.max(0,Math.min(r.tot,mx-c));S.hp.cur=c+g});
+    $('rmb').querySelector('.rtot').insertAdjacentHTML('afterend',`<p class="note" style="text-align:center">+${g} hit points (${S.hp.cur} / ${S.hp.max}). ${S.level-S.hdUsed} hit dice left.${ds.length>1&&new Set(ds).size>1?` Rolled your largest die (d${d}).`:''}</p>`)}}
 document.addEventListener('click',e=>{if(!ST('dice'))return;const el=e.target.closest('[data-roll],li[data-tip^="sk:"],li[data-tip^="sv:"]');if(!el||e.target.closest('button,input,select,textarea'))return;if(ui.ed.abil&&el.matches('.ab'))return;hideTip();rollFor(el.dataset.roll||el.dataset.tip)});
 
 document.addEventListener('keydown',e=>{const n=e.target.closest&&e.target.closest('.spr .nm[data-a]');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();n.click()}});

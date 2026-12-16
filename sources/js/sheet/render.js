@@ -13,7 +13,7 @@ function render(){PRFC=undefined;
   try{renderExpW()}catch(e){};$('skills').innerHTML=SK.map(([n,a])=>{const p=S.skills[n]||0;return`<li data-tip="sk:${n}"><button class="dot${p==1?' p':p==2?' e':''}" data-a="skill" data-k="${n}" ${ui.ed.skills?'':'disabled'} aria-label="${n} proficiency${p==2?' (expertise)':''}"></button><span class="v">${sg(skillV(n,a))}</span><span class="skn"><span class="skt">${n} <span class="a3">(${a[0].toUpperCase()+a.slice(1)})</span></span></span>${ui.ed.skills?`<input class="bon" type="number" data-f="bon.sk.${n}" value="${bn('sk',n)||''}" placeholder="+0" title="Misc bonus (items, features)" aria-label="${n} misc bonus">`:''}</li>`}).join('');
   $('pp').textContent=ppV();$('ppb').hidden=!ui.ed.skills;if(document.activeElement!==$('ppb'))$('ppb').value=bn('pp')||'';
   $('init').textContent=sg(initV());$('initb').hidden=!ui.ed.abil;if(document.activeElement!==$('initb'))$('initb').value=bn('init')||'';
-  $('hdt').textContent=hdText();{const h=$('hdl'),v=S.level-S.hdUsed;if(document.activeElement!==h)h.value=v;h.classList.toggle('hpov',v>S.level);h.classList.toggle('neg',v<0)}
+  $('hdt').textContent=hdText();document.querySelector('.hdbox').title=ST('dice')?'Click to spend a hit die and add the roll to your hit points':'';{const h=$('hdl'),v=S.level-S.hdUsed;if(document.activeElement!==h)h.value=v;h.classList.toggle('hpov',v>S.level);h.classList.toggle('neg',v<0)}
   hpColor();renderCond();
   $('dss').innerHTML=[0,1,2].map(i=>`<button class="${i<S.ds.s?'on':''}" data-a="ds" data-k="s" data-i="${i}" aria-label="Success ${i+1}"></button>`).join('');
   $('dsf').innerHTML=[0,1,2].map(i=>`<button class="${i<S.ds.f?'on':''}" data-a="ds" data-k="f" data-i="${i}" aria-label="Failure ${i+1}"></button>`).join('');
