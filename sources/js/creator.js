@@ -13,7 +13,7 @@ function ccPreset(c){const P=ccPri(c);if(CC.m==='pb'||CC.m==='man'){let v=CCA.ma
 function ccNew(){return{st:0,m:'arr',pool:[...CCARR],as:{str:0,dex:1,con:2,int:3,wis:4,cha:5},pb:{str:8,dex:8,con:8,int:8,wis:8,cha:8},race:null,bg:null,cls:'',sub:'',pick:[],xp:{},abx:[],swap:{},eq:{},fill:{},bio:{}}}
 async function ccOpenI(){if(!CC)CC=ccNew();CC.xp=CC.xp||{};CC.abx=CC.abx||[];const[rb,lv,cc,it]=await Promise.all([rbData(),lvlData(),DL.json('data/cc.json').catch(()=>({})),DL.json('data/item.json').catch(()=>[])]);const I=new Map();for(const r of[...(((R.lib||{}).item)||[]).map(x=>({...x,own:1})),...it.filter(x=>x.v!==2024),...it])if(r&&r.n&&!I.has(r.n.toLowerCase()))I.set(r.n.toLowerCase(),r);CCD={rb,lv:clsMerge(lv),cc,items:I};openM('<div id="ccw"></div>');ccDraw()}
 // ---- data helpers
-const ccList=k=>[...CCD.rb.filter(d=>d.k===k).map(d=>({d,g:String(d.v||2014)})),...(((R.lib||{})[k])||[]).map(d=>({d,g:'Homebrew'}))];
+const ccList=k=>[...CCD.rb.filter(d=>d.k===k).map(d=>({d,g:String(d.v||2014),s:+d.v===2024?'SRD 5.2 (2024)':'SRD 5.1 (2014)'})),...(((R.lib||{})[k])||[]).map(d=>({d,g:'Homebrew',s:d.src||'Homebrew'}))];
 const ccGet=k=>{const v=CC[k];return v?ccList(k).find(x=>x.g+'|'+x.d.n===v)?.d||null:null};
 function ccBase(){const o={};if(CC.m==='pb'||CC.m==='man')for(const a of CCA)o[a]=+CC.pb[a]||0;else for(const a of CCA)o[a]=+CC.pool[CC.as[a]]||0;return o}
 function ccSkInfo(c){const C=CCD.cc[c];if(C&&C.sk)return C.sk;const m=myCls(c);if(m&&m.sk)return m.sk;return{n:2,from:SK.map(x=>x[0])}}
@@ -45,6 +45,8 @@ function ccPick(k){const cur=CC[k],L=ccList(k),G=[...new Set(L.map(x=>x.g))];
   const btn=x=>{const id=x.g+'|'+x.d.n;return`<button class="ccb${cur===id?' on':''}" data-cc="sel" data-k="${k}" data-v="${esc(id)}">${esc(x.d.n)}</button>`};
   const d=ccGet(k);let info='';if(d){const ab=Object.entries(d.ab||{}).map(([a,v])=>`${v>0?'+':''}${v} ${a.toUpperCase()}`).join(', ');
     info=`<div class="ccinf"><b>${esc(d.n)}</b>${[ab,d.sp?d.sp+' ft':'','',(d.lang||[]).length?'Languages: '+d.lang.join(', '):''].filter(Boolean).map(x=>`<div>${esc(x)}</div>`).join('')}${(d.sk||[]).length?`<div>Skills: ${d.sk.map(n=>ccTT(n,SKD[skN(n)])).join(', ')}</div>`:''}${(d.t||[]).length?`<div>${d.t.map(t=>ccTT(t[0],t[1])).join(' · ')}</div>`:''}${(d.note||[]).map(x=>`<div class="note">${esc(x)}</div>`).join('')}${ccTbls(d)}</div>`}
+  if(k==='bg'){const SS=[...new Set(L.map(x=>x.s))].sort((a,b)=>(!/^SRD /.test(a))-(!/^SRD /.test(b))||(a==='Homebrew')-(b==='Homebrew')||a.localeCompare(b)),cs=(L.find(x=>x.g+'|'+x.d.n===cur)||{}).s,O=CC.open=CC.open||{};
+    return info+SS.map(g=>{const M=L.filter(x=>x.s===g),op=O[k+'|'+g]??(g===cs||SS.length===1);return`<details class="ccsrc" data-ccsrc="${esc(k+'|'+g)}"${op?' open':''}><summary>${esc(g)} <span class="note">(${M.length})</span>${g===cs?` <span class="note">· ${esc(ccGet(k).n)}</span>`:''}</summary><div class="ccg">${M.map(btn).join('')}</div></details>`}).join('')}
   return info+G.map(g=>`<h4>${g}</h4><div class="ccg">${L.filter(x=>x.g===g).map(btn).join('')}</div>`).join('')}
 function ccClass(){const own=((R.lib||{}).class||[]).map(d=>d.n),all=[...Object.keys(CL),...own.filter(n=>!CL[n])];
   let h=`<div class="ccg">${all.map(c=>`<button class="ccb${CC.cls===c?' on':''}" data-cc="cls" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;if(!CC.cls)return h;
@@ -76,7 +78,7 @@ function ccEquip(){if(!CC.cls)return'<p class="note">Pick a class first.</p>';co
   if(b&&((b.eq||[]).length||b.gp))h+=`<p class="note">From ${esc(b.n)}: ${esc([...(b.eq||[]),b.gp?b.gp+' gp':''].filter(Boolean).join(', '))}</p>`;return h}
 function ccU(f){const k=UN[f].k;return(CC.bio[k]||S[k])==='met'?'met':'imp'}
 function ccUStep(f,d){CC.bio[f]=uNext(f,CC.bio[f],f==='age'?'':ccU(f),d);const i=document.querySelector(`#ccw [data-cc=bio][data-k="${f}"]`);if(i)i.value=CC.bio[f]}
-function ccBio(){const v=k=>esc(CC.bio[k]||''),b=ccGet('bg'),ch=(b&&b.ch)||{};const T=(k,l,n)=>`<label class="ccf"><span${TIPS[l]?` class="cctt" data-tip="raw" data-tt="${esc(TIPS[l]().replace(/<[^>]+>/g,''))}"`:''}>${l}</span><textarea data-cc="bio" data-k="${k}" rows="${n||2}">${v(k)}</textarea></label>`;
+function ccBio(){const v=k=>esc(CC.bio[k]||''),b=ccGet('bg'),ch=ccCh();const T=(k,l,n)=>`<label class="ccf"><span${TIPS[l]?` class="cctt" data-tip="raw" data-tt="${esc(TIPS[l]().replace(/<[^>]+>/g,''))}"`:''}>${l}</span><textarea data-cc="bio" data-k="${k}" rows="${n||2}">${v(k)}</textarea></label>`;
   const r=ccGet('race'),tr=n=>((r&&r.t)||[]).find(x=>new RegExp('^'+n+'\\b','i').test(x[0]||''))?.[1];
   const sz=r&&(r.szd||tr('size')||((r.note||[]).find(x=>/^size\s*:/i.test(x))||'').replace(/^size\s*:\s*/i,'')||(r.sz?`Size: ${r.sz}. No typical height or weight is given.`:'')),rt=!r?{}:{age:r.age||tr('age')||'No typical age range is given.',height:sz||'No typical height or weight is given.'};rt.weight=rt.height;
   const tip=k=>['age','height','weight'].includes(k)?` data-tip="raw" data-tt="${esc(r?`${r.n}: ${rt[k]}`:'Pick a race in step 2 to see its typical age, height and weight.')}"`:'';
@@ -88,11 +90,11 @@ function ccBio(){const v=k=>esc(CC.bio[k]||''),b=ccGet('bg'),ch=(b&&b.ch)||{};co
   ${['age','height','weight','eyes','skin','hair'].map(I).join('')}</div>
   ${[['traits','Personality traits','pt'],['ideals','Ideals','id'],['bonds','Bonds','bo'],['flaws','Flaws','fl']].map(([k,l,c])=>T(k,l)+sug(k,c)).join('')}${T('appearance','Appearance')}${T('backstory','Backstory',4)}`}
 function ccDraw(){const w=$('ccw');if(!w)return;const st=CC.st,rep=CC.cls?ccRepeats().length:0;
-  const nav=CCS.map((s,i)=>`<button class="ccs${i===st?' on':''}" data-cc="go" data-v="${i}">${i+1}. ${s}${i===4&&rep?' ⚠':''}${i===7&&ccSpShort()?' ⚠':''}</button>`).join('');
+  const nav=CCS.map((s,i)=>`<button class="ccs${i===st?' on':''}" role="tab" aria-selected="${i===st}" data-cc="go" data-v="${i}" title="Step ${i+1}">${s}${i===4&&rep?' ⚠':''}${i===7&&ccSpShort()?' ⚠':''}</button>`).join('');
   const body=[ccScores,()=>ccPick('race'),ccClass,()=>ccPick('bg'),ccSkills,ccEquip,ccBio,ccSpells,ccSum][st]();
-  const qo=ccQOn();w.innerHTML=`<div class="cch"><h3>Character Creator</h3><button class="ccqt${qo?' on':''}" data-cc="qtog" title="Show or hide Quick build">⤮ Quick build ${qo?'▴':'▾'}</button></div>${qo?ccQuick():''}<div class="ccnav">${nav}</div><div class="ccbody">${body}</div><div class="ccft"><button data-cc="reset" title="Clear every step">Start over</button><span style="flex:1"></span>${st?'<button data-cc="back">Back</button>':''}${st<CCS.length-1?'<button class="go" data-cc="next">Next</button>':'<button class="go" data-cc="make">Create character</button>'}</div>`}
+  const qo=ccQOn();w.innerHTML=`<div class="cch"><h3>Character Creator</h3><button class="ccqt${qo?' on':''}" data-cc="qtog" title="Show or hide Quick build">⤮ Quick build ${qo?'▴':'▾'}</button></div>${qo?ccQuick():''}<div class="ccnav" role="tablist">${nav}</div><div class="ccbody">${body}</div><div class="ccft"><button data-cc="reset" title="Clear every step">Start over</button><span style="flex:1"></span>${st?'<button data-cc="back">Back</button>':''}${st<CCS.length-1?'<button class="go" data-cc="next">Next</button>':'<button class="go" data-cc="make">Create character</button>'}</div>`}
 // ---- Quick build: shuffle everything not kept (CC.lock), results stay editable
-const CCLK=[['race','Race'],['cls','Class'],['sub','Subclass'],['bg','Background'],['scores','Scores'],['skills','Skills'],['eq','Equipment'],['pers','Personality'],['sp','Spells']];
+const CCLK=[['scores','Scores'],['race','Race'],['cls','Class'],['sub','Subclass'],['bg','Background'],['skills','Skills'],['eq','Equipment'],['bio','Bio'],['sp','Spells']];
 const ccR=a=>a[Math.floor(Math.random()*a.length)],ccRN=(a,n)=>{const b=[...a],o=[];while(o.length<n&&b.length)o.push(b.splice(Math.floor(Math.random()*b.length),1)[0]);return o};
 function ccQuick(){const L=CC.lock||{};return`<div class="ccq"><button data-cc="shuf" title="Pick everything that isn't kept at random. You can change any of it afterwards.">⤮ Shuffle</button><span class="note">Keep:</span>${CCLK.map(([k,l])=>`<label class="cclk${L[k]?' on':''}"><input type="checkbox" data-cc="lock" data-k="${k}"${L[k]?' checked':''}> ${l}</label>`).join('')}</div>`}
 function ccShuffle(){const L=CC.lock||{},id=x=>x.g+'|'+x.d.n;
@@ -108,7 +110,9 @@ function ccShuffle(){const L=CC.lock||{},id=x=>x.g+'|'+x.d.n;
   if(CC.cls&&(!L.skills||!CC.pick.length)){const sk=ccSkInfo(CC.cls),g=ccGrants();CC.pick=[...CC.pick,...ccRN(sk.from.filter(x=>!g[x]),sk.n-CC.pick.length)]}
   if(!L.sp&&CC.cls)ccSpRand();
   if(!L.eq&&CC.cls){const C=CCD.cc[CC.cls];CC.eq={};CC.fill={};if(C)C.opt.forEach((o,i)=>{const v=Math.floor(Math.random()*o.length);CC.eq[i]=v;o[v].split(' + ').forEach((p,j)=>{if(!ccNeedFill(p))return;const l=ccCat(p);for(let m=0;m<ccFillN(p);m++)if(l.length)CC.fill[ccFillK(i,j,m)]=ccR(l)})})}
-  if(!L.pers){const b=ccGet('bg'),ch=(b&&b.ch)||{};CC.bio.traits=ccRN(ch.pt||[],2).join('\n');CC.bio.ideals=ccRN(ch.id||[],1).join('');CC.bio.bonds=ccRN(ch.bo||[],1).join('');CC.bio.flaws=ccRN(ch.fl||[],1).join('');CC.bio.alignment=ccR(CCAL)}}
+  if(!L.bio){const ch=ccCh();CC.bio.traits=ccRN(ch.pt||[],2).join('\n');CC.bio.ideals=ccRN(ch.id||[],1).join('');CC.bio.bonds=ccRN(ch.bo||[],1).join('');CC.bio.flaws=ccRN(ch.fl||[],1).join('');CC.bio.alignment=ccR(CCAL);const nm=ccRandName();if(nm)CC.bio.name=nm}}
+// characteristic tables of the chosen background; none: the same background from another source or edition that has them
+function ccCh(){const b=ccGet('bg');if(!b)return{};const has=d=>d&&d.ch&&Object.values(d.ch).some(v=>(v||[]).length);if(has(b))return b.ch;const base=n=>String(n||'').replace(/\s*\([^)]*\)\s*$/,'').trim().toLowerCase(),o=ccList('bg').map(x=>x.d).find(d=>d!==b&&base(d.n)===base(b.n)&&has(d));return(o&&o.ch)||{}}
 
 // ---- Quick build toggle, Spells step, Summary step
 function ccQOn(){try{return localStorage.getItem('dnd5e-ccq')==='1'}catch(e){return false}}
@@ -176,11 +180,12 @@ function ccEv(e){const t=e.target.closest('[data-cc]');if(!t||!t.closest('#ccw')
     case'bio':CC.bio[k]=v;redraw=false;break;
     case'unit':{const u=ccU(k),n=u==='met'?'imp':'met',x=uParse(k,CC.bio[k],u);if(x!=null)CC.bio[k]=uFmt(k,x,n);CC.bio[UN[k].k]=n;break}
     case'sug':{if(v){CC.bio[k]=[String(CC.bio[k]||'').trim(),v].filter(Boolean).join('\n')}break}
-    case'rnd':{const b=ccGet('bg'),cur=String(CC.bio[k]||''),L=(((b&&b.ch)||{})[v]||[]).filter(x=>!cur.includes(x));if(!L.length){toast('You already have all of them.',false);return}CC.bio[k]=[cur.trim(),L[Math.floor(Math.random()*L.length)]].filter(Boolean).join('\n');break}
+    case'rnd':{const cur=String(CC.bio[k]||''),L=(ccCh()[v]||[]).filter(x=>!cur.includes(x));if(!L.length){toast('You already have all of them.',false);return}CC.bio[k]=[cur.trim(),L[Math.floor(Math.random()*L.length)]].filter(Boolean).join('\n');break}
     case'rname':{const nm=ccRandName();if(!nm){toast('No name lists yet. Import a 5e.tools data folder (menu, Import homebrew) to roll names.',false);return}CC.bio.name=nm;break}
     case'make':ccMake();return}
   if(redraw){const y=$('mb').scrollTop;ccDraw();$('mb').scrollTop=a==='go'||a==='next'||a==='back'?0:y}}
 ['click','change','input'].forEach(ev=>document.addEventListener(ev,ccEv));
+document.addEventListener('toggle',e=>{const d=e.target;if(CC&&d.dataset&&d.dataset.ccsrc)(CC.open=CC.open||{})[d.dataset.ccsrc]=d.open},true);
 // ---- random name from the imported name lists (tables tagged nm:{race,opt}); no list for the race: any race's lists
 function ccRandName(){const T=(((R.lib||{}).table)||[]).filter(d=>d.nm&&d.r&&d.r.length);if(!T.length)return'';
   const rn=String((ccGet('race')||{}).n||'').toLowerCase(),W=rn.split(/[^a-z]+/).filter(Boolean),pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -215,7 +220,7 @@ function ccMake(){const c=CC.cls;if(!c){CC.st=2;ccDraw();toast('Pick a class fir
   for(const k of['traits','ideals','bonds','flaws'])if(CC.bio[k])S[k]=[String(S[k]||'').trim(),CC.bio[k]].filter(Boolean).join('\n');
   closeM();CC=null;save();render();toast(`${S.name} is ready. Check the sheet and fill in anything the creator couldn’t (languages you choose).`,false)}
 (()=>{const st=document.createElement('style');st.textContent=`#ccw .cch{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#ccw .cch h3{margin:0}#ccw .ccqt{font-size:12px;padding:2px 8px}#ccw .ccqt.on{border-color:var(--act)}#ccw .ccsum td:first-child{white-space:nowrap;vertical-align:top}#ccw .ccsum td{vertical-align:top}#ccw .ccsum .ccsn{width:100%;max-width:340px;font-weight:700}#ccw .ccnm{display:flex;gap:6px;align-items:center}#ccw .ccnm input{flex:1;min-width:0}#ccw .ccnm button{flex:none}#ccw .ccb:disabled{opacity:.45}
-#ccw .ccq{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:2px 0 6px;font-size:13px}#ccw .ccq button{font-size:13px;padding:3px 10px}#ccw .cclk{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line,#ccc);border-radius:999px;padding:1px 8px 1px 4px;cursor:pointer}#ccw .cclk.on{border-color:var(--act);font-weight:700}#ccw .ccnav{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 10px}#ccw .ccs{font-size:13px;padding:3px 8px}#ccw .ccs.on,#ccw .ccb.on{background:var(--ink);color:var(--bg,#fff)}
+#ccw .ccq{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:2px 0 6px;font-size:13px}#ccw .ccq button{font-size:13px;padding:3px 10px}#ccw .cclk{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line,#ccc);border-radius:999px;padding:1px 8px 1px 4px;cursor:pointer}#ccw .cclk.on{border-color:var(--act);font-weight:700}#ccw .ccnav{display:flex;flex-wrap:nowrap;gap:2px;margin:4px 0 10px;box-shadow:inset 0 -1.5px 0 var(--bd);overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}#ccw .ccs{flex:1 0 auto;font-size:13px;padding:4px 7px 3px;min-height:30px;border:1.5px solid var(--line,#ccc);border-bottom:0;border-radius:8px 8px 0 0;background:var(--soft,transparent);white-space:nowrap}#ccw .ccs:hover{border-color:var(--bd)}#ccw .ccs.on{background:var(--paper);border-color:var(--bd);font-weight:700;position:relative;padding-bottom:4.5px}#ccw .ccb.on{background:var(--ink);color:var(--bg,#fff)}#ccw .ccsrc{border:1px solid var(--line);border-radius:8px;padding:4px 8px;margin:0 0 6px}#ccw .ccsrc summary{cursor:pointer;font-weight:700;padding:2px 0}#ccw .ccsrc[open] summary{margin-bottom:6px}
 #ccw .ccg{display:flex;flex-wrap:wrap;gap:4px}#ccw .ccb{font-size:14px;padding:3px 9px}#ccw h4{margin:10px 0 4px}#ccw .ccinf{border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:0 0 8px}
 #ccw .cct{border-collapse:collapse;width:100%}#ccw .cct td{padding:3px 6px;border-bottom:1px solid var(--line)}#ccw .ccn{width:58px}#ccw tr.ccdup{background:#fff6e0}#ccw tr.cchave td:first-child{font-weight:700}
 #ccw .ccopt{margin:6px 0;padding:6px 0;border-bottom:1px solid var(--line)}#ccw .ccft{display:flex;gap:6px;margin-top:12px;position:sticky;bottom:0;background:var(--paper);padding:6px 0}#ccw .ccft button{white-space:nowrap}
