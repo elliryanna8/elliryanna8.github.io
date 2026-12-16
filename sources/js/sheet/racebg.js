@@ -1,5 +1,10 @@
-let RBD=null,RBE=null,RBEBASE=null,RBP=null;
-function rbData(){return RBD?Promise.resolve(RBD):RBP||(RBP=Promise.all(['data/races.json','data/backgrounds.json'].map(f=>DL.json(f).catch(()=>[]))).then(([a,b])=>RBD=[...a,...b]))}
+let RBD=null,RBE=null,RBEBASE=null,RBP=null,RBI=null;
+function rbData(){return RBD?Promise.resolve(RBD):RBP||(RBP=Promise.all(['data/races.json','data/backgrounds.json','data/item.json'].map(f=>DL.json(f).catch(()=>[]))).then(([a,b,c])=>(RBI=c,RBD=[...a,...b])))}
+// a background's equipment line as a sheet item: '2 Daggers' = 2 x Dagger, 'Book (prayers)' keeps its name but takes Book's cost and weight; same-edition items first
+function rbItem(s,v){let n=String(s).trim(),q=null;const m=n.match(/^(\d+)\s*(?:[×x]\s*)?(\D.*)$/i)||n.match(/^(.+?)\s*[×x]\s*(\d+)$/i);if(m){const a=/^\d+$/.test(m[1]);q=+(a?m[1]:m[2]);n=(a?m[2]:m[1]).trim()}
+  const I=[...((R.lib||{}).item||[]).map(x=>({...x,own:1})),...(RBI||[])],f=(k,o)=>{k=k.toLowerCase();return I.find(x=>x.n&&x.n.toLowerCase()===k&&(!o||x.own||x.v===v))},C=[n,n.replace(/e?s$/i,''),n.replace(/s$/i,''),n.replace(/\s*\([^)]*\)\s*$/,''),n.replace(/^(.+?)\s+clothes$/i,'Clothes, $1')];
+  let r=null,j=0;for(const o of[1,0]){for(j=0;j<C.length&&!(r=f(C[j],o));j++);if(r)break}const it=r?itemOf('item',r):{name:n};if(r&&(j===0||j>2))it.name=n;
+  if(q){it.qty=q;if(r&&/ammunition/i.test(r.cat||''))it.wt=+((+it.wt||0)/q).toFixed(3)}return it}
 const RBN={race:'Race',bg:'Background'};
 function migrateRaceVariants(){const L=R.lib&&R.lib.race||[];let changed=false;for(let i=L.length-1;i>=0;i--){const d=L[i],m=String(d.n||'').match(/^(.*?)\s+\(Variant\)$/i);if(!m)continue;const base=L.find(x=>x!==d&&String(x.n||'').toLowerCase()===m[1].toLowerCase()&&(x.src||'')===(d.src||''));if(!base)continue;base.variants=base.variants||[];if(!base.variants.some(v=>String(v.n).toLowerCase()==='variant'))base.variants.push({n:'Variant',ab:d.ab||{},sp:d.sp,sk:d.sk||[],tl:d.tl||[],lang:d.lang||[],note:d.note||[],t:d.t||[]});L.splice(i,1);changed=true}if(changed)saveMeta()}
 const CHN={pt:['Personality traits','traits',2],id:['Ideals','ideals',1],bo:['Bonds','bonds',1],fl:['Flaws','flaws',1]};
@@ -40,14 +45,14 @@ ${race?row('sp','Speed',d.sp??''):''}
 ${row('sk','Skills',(d.sk||[]).join(', '))}
 ${row('tl','Proficiencies',(d.tl||[]).join(', '))}
 ${row('lang','Languages',(d.lang||[]).join(', '))}
-${race?'':row('eq','Equipment',(d.eq||[]).join(', '))+row('gp','Gold (gp)',d.gp||'')}
+${race?'':row('eq','Equipment',(d.eq||[]).join('; '))+row('gp','Gold (gp)',d.gp||'')}
 ${notes.length?`<ul class="luck">${notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
 <h4 class="luh">Traits</h4>${d.t.map(([n,t],i)=>`<div class="rbt"><div class="fth"><input type="checkbox" data-rbt="${i}"${have.has((n||'').toLowerCase())?'':' checked'} aria-label="Add this trait"><input type="text" data-rbtn="${i}" value="${esc(n)}" placeholder="Trait name" aria-label="Trait name">${have.has((n||'').toLowerCase())?'<span class="note">already on sheet</span>':''}<button class="ico" style="width:26px;min-height:26px" data-a="rbtdel" data-k="${i}" aria-label="Remove trait">✕</button></div><textarea data-rbtt="${i}" aria-label="Trait text">${esc(t)}</textarea></div>`).join('')}
 <button data-a="rbtadd">+ Add trait</button>${race?'':chHtml(d)}</div>
 ${prev&&d._scanI==null?`<p class="note">Replaces ${esc(prev.def.n)}: what it added comes off first.</p>`:''}<div class="row" style="margin-top:10px"><button class="go" data-a="rbok">${d._scanI!=null?'Done':'Add to character sheet'}</button></div>`)}
 function rbRead(){const d=RBE,v=id=>($('rbv-'+id)||{}).value||'',L=x=>x.split(/[,;]\s*/).map(y=>y.trim()).filter(Boolean);
   d.n=$('rbn').value.trim();if($('rbsrc'))d.src=$('rbsrc').value.trim();if($('rbdesc')){const v=$('rbdesc').value.trim();if(v)d.desc=v;else delete d.desc}d.ab={};document.querySelectorAll('[data-rbab]').forEach(e=>{const n=parseInt(e.value);if(n)d.ab[e.dataset.rbab]=n});
-  if($('rbv-sp'))d.sp=parseInt(v('sp'))||'';d.sk=L(v('sk'));d.tl=L(v('tl'));d.lang=L(v('lang'));if($('rbv-eq')){d.eq=L(v('eq'));d.gp=parseInt(v('gp'))||0}
+  if($('rbv-sp'))d.sp=parseInt(v('sp'))||'';d.sk=L(v('sk'));d.tl=L(v('tl'));d.lang=L(v('lang'));if($('rbv-eq')){d.eq=v('eq').includes(';')||v('eq').includes('\n')?v('eq').split(/\s*[;\n]\s*/).map(x=>x.trim()).filter(Boolean):L(v('eq'));d.gp=parseInt(v('gp'))||0}
   d.t=d.t.map((_,i)=>[($('mb').querySelector(`[data-rbtn="${i}"]`)||{}).value||'',($('mb').querySelector(`[data-rbtt="${i}"]`)||{}).value||'']);
   if(document.querySelector('#mb [data-rbch]')){d.ch={};document.querySelectorAll('#mb [data-rbch]').forEach(e=>{const v=e.value.split('\n').map(x=>x.trim()).filter(Boolean);if(v.length)d.ch[e.dataset.rbch]=v});if(!Object.keys(d.ch).length)delete d.ch}
   const och={};document.querySelectorAll('#mb [data-rbcs]').forEach(e=>{if(e.checked){const[k,i]=e.dataset.rbcs.split(':');(och[k]=och[k]||[]).push(+i)}});
@@ -67,7 +72,7 @@ function rbApply(d,on,def,src,race,noLib){const prev=race?S.raceInfo:S.bgInfo;if
     if(on.sk)for(const n of d.sk){const m=SK.find(x=>x[0].toLowerCase()===n.toLowerCase());if(m&&!S.skills[m[0]]){S.skills[m[0]]=1;a.sk.push(m[0])}}
     const pl=[];if(on.tl&&d.tl.length)pl.push(`${d.n}: ${d.tl.join(', ')}`);if(on.lang&&d.lang.length)pl.push(`Languages (${d.n}): ${d.lang.join(', ')}`);
     if(pl.length){S.profLang=[S.profLang.trim(),...pl].filter(Boolean).join('\n');a.pl=pl}
-    if(on.eq)for(const n of d.eq){const it={name:n};pushItem(it);a.items.push(it.id)}
+    if(on.eq)for(const n of d.eq){const it=rbItem(n,d.v);pushItem(it);a.items.push(it.id)}
     if(on.gp&&d.gp){S.coins.gp=(+S.coins.gp||0)+d.gp;a.gp=d.gp}
     if(ST('autoFeat')){a.hid=[];const h=new Set(S.featHide||[]);d.t.forEach(([n],i)=>{const k=src+'|'+n;if(!on.t[i]&&n&&!h.has(k)){h.add(k);a.hid.push(k)}});S.featHide=[...h]}else d.t.forEach(([n,t],i)=>{if(on.t[i]&&(n||t)){const id=nid();S.feats.push({id,title:n,source:src,text:t,grant:null});a.feats.push(id)}});
     a.ch={};for(const k in on.ch||{}){const f=CHN[k]&&CHN[k][1],add=on.ch[k].map(i=>((d.ch||{})[k]||[])[i]).filter(Boolean);if(f&&add.length){S[f]=[String(S[f]||'').trim(),...add].filter(Boolean).join('\n');a.ch[f]=add}}
