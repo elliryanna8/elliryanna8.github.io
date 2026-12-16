@@ -264,7 +264,7 @@ tr.spa td{font-size:14px}.spn,.amg{font-style:italic}.vh{position:absolute;width
 .rbtn{width:30px;min-height:28px;padding:0;margin-right:8px;font-size:15px;vertical-align:middle}
 .rov{z-index:70}.rmod{max-width:360px}.rtot{font:700 56px/1 "Alegreya Sans",sans-serif;text-align:center;margin:6px 0}.rtab{width:100%;border-collapse:collapse;font-size:15px}.rtab td{padding:4px 6px;border-bottom:1px solid var(--line)}.rtab .rr{text-align:right}.rsum td{border-bottom:0;font-weight:700}
 .nat{text-align:center;font-weight:700;margin:4px 0}.n20{color:#2e7d32}.n1{color:#c62828}
-body.dice [data-roll],body.dice li[data-tip^="sk:"],body.dice li[data-tip^="sv:"]{cursor:pointer}body.dice li[data-tip^="sk:"]:hover,body.dice li[data-tip^="sv:"]:hover{background:rgba(0,0,0,.04)}
+body.dice-on [data-roll],body.dice-on li[data-tip^="sk:"],body.dice-on li[data-tip^="sv:"]{cursor:pointer}body.dice-on li[data-tip^="sk:"]:hover,body.dice-on li[data-tip^="sv:"]:hover{background:rgba(0,0,0,.04)}
 .abilp{padding-bottom:34px}
 #res .ico{width:26px;min-height:26px;font-size:13px}#res li{flex-wrap:nowrap}#res li>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .spr .nm[data-a]{cursor:pointer}.spr .nm[data-a]:hover>:first-child,.spr .nm[data-a]:hover{text-decoration:underline;text-decoration-color:rgba(0,0,0,.3)}.spr .nm .tg{text-decoration:none}
