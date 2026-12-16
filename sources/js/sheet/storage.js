@@ -17,8 +17,8 @@ function trPrOf(n,t){const o=[];for(const sn of String(t||'').split(/(?<=\.)\s+/
 function trPrSync(rows){const T=S.trPr=S.trPr||{},live=new Set();let ch=false,tx=String(S.profLang||'');const src=[...S.feats.map(f=>[fbase(f.title),f.title,f.text]),...rows.filter(r=>!r.hid).map(r=>[fbase(r.n),r.n,r.t])];
   for(const[k,n,t]of src){const line=trPrOf(n,t);if(!line)continue;live.add(k);if(k in T)continue;const list=line.slice(line.indexOf(': ')+2).toLowerCase();if(tx.toLowerCase().includes(list)){T[k]=''}else{tx=(tx.trim()?tx.replace(/\s*$/,'\n'):'')+line;T[k]=line}ch=true}
   for(const k of Object.keys(T))if(!live.has(k)){const l=T[k];if(l){const a=tx.split('\n'),i=a.indexOf(l);if(i>=0){a.splice(i,1);tx=a.join('\n')}}delete T[k];ch=true}if(ch)S.profLang=tx;return ch}
-function syncAuto(){let rows;try{rows=featAutoRows()}catch(e){return false}if(!AFREADY)return false;const off=new Set(S.resOff||[]),want=new Map();
-  for(const r of rows){if(r.hid||off.has(r.key))continue;const g=autoGrant(r);if(g&&!S.res.some(x=>!x.af&&fbase(x.name)===fbase(g.name)))want.set(r.key,g)}
+function syncAuto(){let rows;try{rows=featAutoRows()}catch(e){return false}if(!AFREADY)return false;if(!S.resOffV){S.resOff=[];S.resOffV=1}const want=new Map();
+  for(const r of rows){if(r.hid)continue;const g=autoGrant(r);if(g&&!S.res.some(x=>!x.af&&fbase(x.name)===fbase(g.name)))want.set(r.key,g)}
   let ch=false;const n0=S.res.length;S.res=S.res.filter(x=>!x.af||want.has(x.af));if(S.res.length!==n0)ch=true;
   for(const[k,g]of want){const mx=effMax({mt:g.mt||'fixed',max:g.max,ma:g.ma,mul:g.mul,add:g.add});let r=S.res.find(x=>x.af===k);if(!r){S.res.push({id:nid(),af:k,name:g.name,mt:g.mt||'fixed',max:mx,ma:g.ma||'cha',mul:g.mul,add:g.add,reset:g.reset||'long',cur:mx,desc:''});ch=true}else if(r.max!==mx||r.reset!==(g.reset||'long')){const full=r.cur>=r.max;r.max=mx;r.cur=full?mx:Math.min(r.cur,mx);r.reset=g.reset||'long';r.mt=g.mt||'fixed';ch=true}}
   try{if(trSkSync(rows))ch=true}catch(e){}try{if(trPrSync(rows))ch=true}catch(e){}return ch}
