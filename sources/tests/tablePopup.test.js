@@ -34,7 +34,7 @@ function sandbox(opts = {}) {
   ctx.ov2 = ov2; ctx.mb2 = mb2;
   ctx.openM = h => { ctx.opened = h; cls.delete('mwide'); };
   vm.createContext(ctx);
-  vm.runInContext(pick(['tblSRD', 'tblLib', 'tblNames', 'tblRows', 'tblRollB', 'tblHtml', 'tblGet', 'tblShow', 'tblOpen', 'tblX', 'tblFor', 'tblIn', 'tblStrip', 'tblRoll']), ctx);
+  vm.runInContext(pick(['tblSRD', 'tblLib', 'tblNames', 'tblSplit', 'tblRows', 'tblHtml', 'tblGet', 'tblShow', 'tblOpen', 'tblX', 'tblFor', 'tblIn', 'tblStrip', 'tblRoll']), ctx);
   return ctx;
 }
 
@@ -56,12 +56,12 @@ test('popup opens wide with the full table', () => {
   assert.doesNotMatch(c.opened, /Edit table/); // built-in table: not editable
 });
 
-test('saved book table: popup offers roll and edit, card keeps the roll button', () => {
+test('saved book table: popup offers roll and edit, the card has no roll button', () => {
   const T = { n: 'Trinkets', src: 'My Book', h: ['d6', 'Trinket'], r: [['1', 'A key'], ['2-6', 'A coin']] };
   const c = sandbox({ lib: [T], loc: { book: 'My Book', pg: 3 } });
   const h = c.tblFor('Odd Find', 'Roll on the Trinkets table.', 'Urchin (background)');
   assert.match(h, /data-src="My Book"/);
-  assert.match(h, /data-a="tblroll"/);
+  assert.doesNotMatch(h, /data-a="tblroll"/);
   assert.doesNotMatch(h, /<table/);
   c.tblShow('Trinkets', 'My Book');
   assert.match(c.opened, /A coin/);
@@ -75,7 +75,8 @@ test('table written into the text: card gets a button named after the table, the
   const c = sandbox();
   const h = c.tblFor('Carnival Companion', CC, 'Witchlight Hand (background)');
   assert.match(h, /data-a="tblshow" data-k="Carnival Companion"/);
-  assert.match(h, /data-a="tblroll" data-k="Carnival Companion">🎲 Roll d8/);
+  assert.doesNotMatch(h, /tblroll/); // rolling lives in the popup
+  assert.match(c.tblRows(c.tblGet('Carnival Companion'), 'Carnival Companion'), /<th scope="col"><button class="sm2 tbr" data-a="tblroll" data-k="Carnival Companion" data-i="0"[^>]*>🎲 d8<\/button>/);
   const t = c.tblStrip(CC);
   assert.doesNotMatch(t, /\|/);
   assert.match(t, /The DM can use the stat block\.$/);
@@ -98,7 +99,23 @@ test('text table with no "the X table" mention, markdown pipes, d100 ranges; dic
   c.ST = () => false;
   const off = c.tblFor('Wild Magic', t, '');
   assert.match(off, /▦ Effect table \(d100\)/);
-  assert.doesNotMatch(off, /tblroll/);
+  c.tblShow('Effect', '');
+  assert.doesNotMatch(c.opened, /tblroll/);
+  assert.match(c.opened, /<th scope="col">d100<\/th>/);
+});
+
+test('several die tables in one (tab separated, Trait then Ideal): each gets its own table and roll button', () => {
+  const c = sandbox();
+  const t = 'Suggested characteristics.\nd8\tTrait\n1\tFey laughter\n6\tNew ideas\nd8\tIdeal\n1\tFriendship\n6\tHonor';
+  c.tblFor('Witchlight Hand', t, '');
+  c.tblShow('Trait', '');
+  assert.equal((c.opened.match(/<table/g) || []).length, 2);
+  assert.match(c.opened, /data-i="0"[^>]*>🎲 d8<\/button><\/th><th scope="col">Trait/);
+  assert.match(c.opened, /data-i="1"[^>]*>🎲 d8<\/button><\/th><th scope="col">Ideal/);
+  c.tblRoll('Trait', '1');
+  assert.equal(c.toasted, 'Trait · Ideal: rolled 6 → Honor');
+  c.tblRoll('Trait', '0');
+  assert.equal(c.toasted, 'Trait · Trait: rolled 6 → New ideas');
 });
 
 test('unknown table name opens nothing', () => {

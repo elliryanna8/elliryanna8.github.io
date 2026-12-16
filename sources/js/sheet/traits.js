@@ -36,19 +36,21 @@ function tblLoc(src){if(!src)return null;const L=R.lib||{},nm=String(src).replac
 var PDFHAS={};function pdfHas(b){if(b in PDFHAS)return PDFHAS[b];PDFHAS[b]=false;pdfOp('readonly',st=>st.getKey('pdf:'+b)).then(v=>{if(v){PDFHAS[b]=true;render()}});return false}
 function tblNames(t){const o=[];for(const m of String(t||'').matchAll(/the ((?:[A-Z][\w'’-]*\s?)+?) table/g)){const n=m[1].trim();if(!o.includes(n))o.push(n)}return o}
 // header row and first column are pinned (css .tblm); long cells get room to wrap so narrow screens scroll sideways instead of squashing
-function tblRows(T){const td=(c,i)=>{const t=esc(c),l=String(c).length>40?' class="lt"':'';return i?`<td${l}>${t}</td>`:`<th scope="row"${l}>${t}</th>`};return`<table class="ftab"><thead><tr>${T.h.map(x=>`<th scope="col">${esc(x)}</th>`).join('')}</tr></thead><tbody>${T.r.map(r=>`<tr>${r.map(td).join('')}</tr>`).join('')}</tbody></table>`}
-function tblRollB(T,n){return/^d\d+$/i.test(T.h[0]||'')&&ST('dice')?`<button class="sm2" data-a="tblroll" data-k="${esc(n)}">🎲 Roll ${esc(T.h[0])}</button>`:''}
+function tblSplit(T){const o=[{h:T.h,r:[]}];for(const r of T.r)if(/^d\d+$/i.test(String(r[0]).trim())&&r.length>1)o.push({h:r,r:[]});else o[o.length-1].r.push(r);return o.filter(p=>p.r.length)}
+// a die table's corner cell ("d8") is its roll button, one per table when the popup holds several (Trait, then Ideal…)
+function tblRows(T,n){const td=(c,i)=>{const t=esc(c),l=String(c).length>40?' class="lt"':'';return i?`<td${l}>${t}</td>`:`<th scope="row"${l}>${t}</th>`};
+  return tblSplit(T).map((P,j)=>`<table class="ftab"><thead><tr>${P.h.map((x,i)=>`<th scope="col">${!i&&n!=null&&ST('dice')&&/^d\d+$/i.test(x)?`<button class="sm2 tbr" data-a="tblroll" data-k="${esc(n)}" data-i="${j}" title="Roll ${esc(x)}">🎲 ${esc(x)}</button>`:esc(x)}</th>`).join('')}</tr></thead><tbody>${P.r.map(r=>`<tr>${r.map(td).join('')}</tr>`).join('')}</tbody></table>`).join('')}
 // in a card: just a button (a table doesn't fit the narrow card); the table itself opens in the wide popup
-function tblHtml(T,n,src){const d=/^d\d+$/i.test(T.h[0]||'')&&!ST('dice')?` (${esc(T.h[0])})`:'';return`<button class="sm2" data-a="tblshow" data-k="${esc(n)}" data-src="${esc(src||'')}" aria-haspopup="dialog">▦ ${esc(n)} table${d}</button> ${tblRollB(T,n)}`}
+function tblHtml(T,n,src){const d=/^d\d+$/i.test(T.h[0]||'')&&!ST('dice')?` (${esc(T.h[0])})`:'';return`<button class="sm2" data-a="tblshow" data-k="${esc(n)}" data-src="${esc(src||'')}" aria-haspopup="dialog">▦ ${esc(n)} table${d}</button>`}
 function tblGet(n,src){const L=tblLib(n,src);return L?{...L,own:1}:tblSRD(n)||TBLIN[String(n).toLowerCase()]||null}
 // tables written into the trait text itself, one row per line, cells split by "|" ("d8 | Companion", then "1 | …"): header + 2 rows at least
 var TBLIN={};
-function tblIn(t){const L=String(t||'').split(/\r?\n/),o=[];let i=0;while(i<L.length){if(!L[i].includes('|')){i++;continue}let j=i;while(j<L.length&&L[j].includes('|'))j++;
-    const R=L.slice(i,j).filter(l=>!/^[\s|:-]+$/.test(l)).map(l=>l.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(c=>c.trim()));if(R.length>=3)o.push({h:R[0],r:R.slice(1),a:i,b:j});i=j}return o}
+function tblIn(t){const L=String(t||'').split(/\r?\n/),o=[];let i=0;while(i<L.length){if(!/[|\t]/.test(L[i])){i++;continue}let j=i;while(j<L.length&&/[|\t]/.test(L[j]))j++;
+    const R=L.slice(i,j).filter(l=>!/^[\s|:-]+$/.test(l)).map(l=>{const c=l.includes('|')?'|':'\t';l=l.trim();return(c==='|'?l.replace(/^\|/,'').replace(/\|$/,''):l).split(c).map(x=>x.trim())});if(R.length>=3)o.push({h:R[0],r:R.slice(1),a:i,b:j});i=j}return o}
 function tblStrip(t){const I=tblIn(t);if(!I.length)return t;const L=String(t).split(/\r?\n/);for(const x of I.reverse())L.splice(x.a,x.b-x.a);return L.join('\n').replace(/\n{3,}/g,'\n\n').trim()}
 // opened over another popup (creator, level up…) it goes on a second layer so that popup stays put; editing a saved table is left to the sheet then
-function tblShow(n,src){const T=tblGet(n,src);if(!T)return;const top=!$('ov').hidden,b=[tblRollB(T,n),T.own&&!top?`<button class="sm2" data-a="tbledit" data-k="${esc(n)}">Edit table</button>`:''].filter(Boolean).join(' ');tblOpen(`${n} table`,T,b)}
-function tblOpen(t,T,b,note){const h=`<h3>${esc(t)}</h3>${note?`<p class="note" style="margin:4px 0 0">${note}</p>`:''}<div class="tblm">${tblRows(T)}</div>${b?`<div class="row" style="margin-top:8px">${b}</div>`:''}`;
+function tblShow(n,src){const T=tblGet(n,src);if(!T)return;const top=!$('ov').hidden,b=[T.own&&!top?`<button class="sm2" data-a="tbledit" data-k="${esc(n)}">Edit table</button>`:''].filter(Boolean).join(' ');tblOpen(`${n} table`,T,b,'',n)}
+function tblOpen(t,T,b,note,n){const h=`<h3>${esc(t)}</h3>${note?`<p class="note" style="margin:4px 0 0">${note}</p>`:''}<div class="tblm">${tblRows(T,n)}</div>${b?`<div class="row" style="margin-top:8px">${b}</div>`:''}`;
   if($('ov').hidden){openM(h);$('ov').querySelector('.modal').classList.add('mwide');return}
   const o=$('ov2');TBLB=document.activeElement;$('mb2').innerHTML=h;o.hidden=false;o.querySelector('.x').focus()}
 var TBLB=null;
@@ -56,7 +58,7 @@ function tblX(){const o=$('ov2');if(!o||o.hidden)return false;o.hidden=true;$('m
 function tblFor(n,t,src){let h='';const loc=tblLoc(src),IN=tblIn(t);let k=0;const inl=(T,nm)=>{TBLIN[nm.toLowerCase()]=T;h+=`<div class="fg">${tblHtml(T,nm)}</div>`};for(const nm of tblNames(t)){const lib=tblLib(nm,loc&&loc.book);if(lib){h+=`<div class="fg">${tblHtml(lib,nm,loc&&loc.book)}</div>`;continue}const T=tblSRD(nm);if(T){h+=`<div class="fg">${tblHtml(T,nm)}</div>`;continue}if(k<IN.length){inl(IN[k++],nm);continue}
   if(loc&&pdfHas(loc.book))h+=`<div class="fg"><button class="sm2" data-a="tblpdf" data-k="${esc(nm)}" data-src="${esc(loc.book)}" data-pg="${loc.pg}">Show ${esc(nm)} table</button></div>`}
   for(;k<IN.length;k++)inl(IN[k],IN[k].h.slice(1).join(' / ')||'Roll');return h}
-function tblRoll(n){const T=tblLib(n)||tblSRD(n)||TBLIN[String(n).toLowerCase()];if(!T)return;const d=+String(T.h[0]).slice(1),v=rnd(d);const hit=T.r.find(r=>{const c=String(r[0]).replace(/[–—]/g,'-').trim();const m=c.match(/^(\d+)\s*-\s*(\d+)$/);const a=x=>+x===0&&d===100?100:+x;return m?v>=a(m[1])&&v<=a(m[2]):a(c)===v});toast(`${n}: rolled ${v}${hit?' → '+hit.slice(1).join(' · '):''}`,false)}
+function tblRoll(n,i){const T0=tblLib(n)||tblSRD(n)||TBLIN[String(n).toLowerCase()];if(!T0)return;const Ps=tblSplit(T0),T=Ps[+i||0];if(!T)return;if(Ps.length>1)n+=' · '+T.h.slice(1).join(' ');const d=+String(T.h[0]).slice(1),v=rnd(d);const hit=T.r.find(r=>{const c=String(r[0]).replace(/[–—]/g,'-').trim();const m=c.match(/^(\d+)\s*-\s*(\d+)$/);const a=x=>+x===0&&d===100?100:+x;return m?v>=a(m[1])&&v<=a(m[2]):a(c)===v});toast(`${n}: rolled ${v}${hit?' → '+hit.slice(1).join(' · '):''}`,false)}
 let TBV=null;
 async function tblView(name,book,pg){openM(`<h3>${esc(name)} table</h3><p class="note" id="tbn">Opening ${esc(book)}…</p>`);const v=await pdfGet(book);if(!v||!v.bytes){$('tbn').textContent='This book’s PDF isn’t saved on this device. Import it here (with “Keep the PDF” on) to see its pages.';return}
   const lib=await loadPdf();const doc=await lib.getDocument({data:v.bytes.slice?v.bytes.slice(0):v.bytes}).promise;TBV={doc,name,book,p:Math.max(1,Math.min(doc.numPages,+pg||1))};

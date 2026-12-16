@@ -212,7 +212,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('#savem')){$('m
   case'cast':castPanel(k);break;
   case'cdel':act('',()=>{if(k==='@conc')S.conc=null;else S.cond=(S.cond||[]).filter(x=>x!==k)});break;
   case'spduex':act('',()=>{S.spDue=null});break;
-  case'tblroll':tblRoll(k);break;
+  case'tblroll':tblRoll(k,b.dataset.i);break;
   case'tbledit':tblEdit(k);break;
   case'tblshow':tblShow(k,b.dataset.src);break;
   case'tblx':tblX();break;
