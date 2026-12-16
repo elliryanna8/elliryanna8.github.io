@@ -192,7 +192,7 @@ body.pgon .ov{padding-right:calc(min(560px,48vw) + 14px)}
 .fgrid label{display:grid;gap:2px;font-size:13px;color:var(--mute)}
 .fgrid .w{grid-column:1/-1}
 .toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#1b191c;color:#fff;border-radius:10px;padding:8px 12px;display:flex;gap:10px;align-items:center;z-index:10;max-width:calc(100% - 20px);box-shadow:0 6px 24px rgba(0,0,0,.3)}
-.srcg{border-top:1px solid var(--line,#ddd);padding:8px 0}.srcg summary{cursor:pointer}.srck{margin:4px 0 0 16px;font-size:.92em}.srca{gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center}.bad{background:#b3261e;color:#fff;border-color:#b3261e;font-weight:700}
+.srcg{border-top:1px solid var(--line,#ddd);padding:8px 0}.srcg summary{cursor:pointer}.srck{margin:4px 0 0 16px;font-size:.92em}.srca{gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center}.bad{background:#b3261e;color:#fff;border-color:#b3261e;font-weight:700}.bad.big{font-size:1.05em;padding:10px 18px}.srcclr{padding:4px 0 10px}.srcclr p{margin:0 0 6px}
 input[type=checkbox]{touch-action:none}label:has(>input[type=checkbox]){user-select:none}
 .cef{border:1px solid var(--line);border-radius:8px;padding:6px;margin:6px 0}.cef textarea{width:100%;min-height:56px;margin-top:4px}.ce .rbr select{margin-right:6px}
 .impc{position:fixed;left:12px;bottom:16px;z-index:10;display:flex;gap:6px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 8px;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:calc(100vw - 24px)}.impc[hidden]{display:none}.impo{border:0;text-align:left;font-weight:700}

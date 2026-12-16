@@ -104,6 +104,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('#savem')){$('m
   case'ceuse':ceUse();break;
   case'ceback':CE=null;scanReview();break;
   case'srcask':srcView({conf:+k});break;
+  case'srcclr':srcView({clr:1});break;
   case'picadd':$('picf').value='';$('picf').click();break;
   case'picdel':act('Picture removed',()=>{const a=picsOf();a.splice(S.picI,1);S.picI=Math.max(0,Math.min(S.picI,a.length-1));if(!a.length)delete S.pics});break;
   case'picmv':picMove(+k);break;
@@ -122,6 +123,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('#savem')){$('m
   case'srcrenok':{const o=SRCG[+k],v=$('srcnm').value.trim();for(const kd of LIBK)for(const d of(R.lib&&R.lib[kd])||[])if((d.src||'')===o){if(v)d.src=v;else delete d.src}srcRefresh();pdfMove(o,v);toast(v?`Renamed to ${v}.`:'Source name cleared.',false);break}
   case'srcshow':{const s=SRCG[+k];closeM();CQ={...CQ,src:['own:'+s],k:'all'};renderComp();break}
   case'srcpack':{const s=SRCG[+k],fn=(s||'homebrew').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').toLowerCase()+'-pack.json',t=packOut(s);saveFile(fn,t,'application/json');toast('Saved '+fn,false);break}
+  case'srcclrok':{const L=R.lib||{},gone={},ss=SRCG.filter(Boolean);let n=0;for(const kd of LIBK){const a=L[kd]||[];gone[kd]=a.filter(d=>d.src);n+=gone[kd].length;L[kd]=a.filter(d=>!d.src)}srcRefresh();toast(`Cleared ${ss.length} custom source${ss.length>1?'s':''} (${n}). Characters keep what they added.`,true);LIBU=gone;setTimeout(()=>{if(LIBU!==gone)for(const s of ss)if(!LIBK.some(kd=>((R.lib||{})[kd]||[]).some(d=>(d.src||'')===s)))pdfDel(s)},6500);break}
   case'srcdel':{const s=SRCG[+k],L=R.lib||{},gone={};let n=0;for(const kd of LIBK){const a=L[kd]||[];gone[kd]=a.filter(d=>(d.src||'')===s);n+=gone[kd].length;L[kd]=a.filter(d=>(d.src||'')!==s)}srcRefresh();toast(`Removed ${s||'unsourced entries'} (${n}). Characters keep what they added.`,true);LIBU=gone;setTimeout(()=>{if(LIBU!==gone&&!LIBK.some(kd=>((R.lib||{})[kd]||[]).some(d=>(d.src||'')===s)))pdfDel(s)},6500);break}
   case'exportpack':{const fn='homebrew-pack.json',t=packOut();saveFile(fn,t,'application/json');toast('Saved '+fn,false);break}
   case'scanok':scanOk();break;
