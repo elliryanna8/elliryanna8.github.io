@@ -18,7 +18,7 @@ document.addEventListener('change',e=>{const t=e.target,f=t.dataset.f;if(!f)retu
   if(DERIVED.test(f))render();else if(f==='sub')renderSpells();else if(/^feat\..*\.title$/.test(f))renderRes();
   document.querySelectorAll('[data-f]').forEach(o=>{if(o!==t&&o.dataset.f===f)o.value=v})});
 document.addEventListener('input',e=>{if(e.target.id==='q')hits();if(e.target.id==='whofilter')updateWhoFilter()});
-$('onlycls').addEventListener('change',hits);$('sped').addEventListener('change',hits);
+$('onlycls').addEventListener('change',hits);
 function scanSpSave(f,done){const i=+f.dataset.scani,o=SCAN&&SCAN.spell[i];if(!o)return;const c=cfRead(f);SCAN.spell[i]={...o,...c,k:'spell',lib:1,custom:1,_off:o._off,_pg:o._pg};if(done)Object.assign(SCAN.spell[i],{_chk:undefined,_was:undefined,_fx:undefined,_fxp:undefined,_ok:1})}
 document.addEventListener('submit',e=>{if(e.target.id!=='cform')return;e.preventDefault();if(e.target.dataset.scani!=null){if(!cfRead(e.target).n)return;scanSpSave(e.target,1);scanReview();return}const c=cfRead(e.target),n=c.n;if(!n)return;const old=e.target.dataset.old;
   act(`Saved custom spell ${n}`,()=>{S.custom=(S.custom||[]).filter(x=>x.n!==old&&x.n!==n);S.custom.push(c);const s=old&&S.spells.find(s=>s.n===old);if(s)s.n=n;else if(!S.spells.some(s=>s.n===n))S.spells.push({n,p:1})});info(n)});
@@ -28,7 +28,8 @@ $('fjson').addEventListener('change',async e=>{const f=e.target.files[0];e.targe
 $('fbackup').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{previewFullBackup(await readFullBackup(await f.arrayBuffer()))}catch(err){console.error(err);toast('That file is not a complete Character Sheet Pro backup.',false)}});
 let cT;document.addEventListener('input',e=>{if(e.target.id==='cq'){clearTimeout(cT);cT=setTimeout(()=>{CQ={...CQ,q:e.target.value};renderComp()},150)}});
 
-$('fbook').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)loadBook(f)});
+$('fdir').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const root=(fs[0].webkitRelativePath||'').split('/')[0]||'folder';impLoad().then(()=>loadDataI(ftFolderFiles(fs),root)).catch(()=>toast('The book importer couldn’t load. Check your connection and try again.',false))});
+$('fbook').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;if(fs.length===1&&/\.zip$/i.test(fs[0].name)){const z=fs[0];impLoad().then(async()=>{let F;try{F=await ftZipFiles(z)}catch(e){toast('That .zip couldn’t be opened.',false);return}loadDataI(F,z.name)}).catch(()=>toast('The book importer couldn’t load. Check your connection and try again.',false));return}const js=fs.filter(f=>/\.json$/i.test(f.name)||f.type.includes('json'));if(fs.length>1&&js.length<fs.length)toast('Pick one PDF at a time. Several files can be picked together only when they’re all .json files.',false);else loadBook(fs.length>1?fs:fs[0])});
 $('fpdf').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('Reading the PDF…',false);try{const F=await readPdf(new Uint8Array(await f.arrayBuffer()));if(!Object.keys(F).length){loadBook(f);return}const [items,magicitems]=await Promise.all([DL.json('data/item.json').catch(()=>[]),DL.json('data/magicitem.json').catch(()=>[])]);const catalogs={items:[...((R.lib&&R.lib.item)||[]),...(items||[])],magicitems:[...((R.lib&&R.lib.magicitem)||[]),...(magicitems||[])]};pdfImportPreview(fromPdf(F,catalogs),`Imported ${f.name}. Compendium matches were linked where available; unmatched equipment and spells were preserved as custom entries.`)}catch(err){console.error('PDF character import failed:',err);toast('Could not import this PDF. It may not be a supported fillable character sheet.',false)}});
 function fgrantM(id,suggest=false){const f=S.feats.find(f=>f.id===id);if(!f)return;const d=suggest?ResourceDetector.detect(f.title,f.text):null;const g=f.grant||(d&&d.resource)||{mt:'fixed',max:1,reset:'long'};openM(`<h3>Resource from ${esc(f.title||'this feature')}</h3><p class="note">The resource appears under Resources, and its ⓘ shows this feature's text.</p><label class="row" style="margin-top:10px;font-size:16px"><input type="checkbox" id="gon" style="width:auto" checked> This feature grants a resource</label><div class="fgrid"><label class="w">Resource name<input id="gnm" value="${esc(g.name||'')}" placeholder="${esc(f.title||'Name')}"></label>${usesFields(g)}</div><div class="row" style="margin-top:10px"><button class="go" data-a="fgrantok" data-k="${f.id}">Save</button></div>`)}
 let pendDel=null;
@@ -46,7 +47,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('#savem')){$('m
   case'cdelyes':{const c=R.chars[k];delete R.chars[k];saveMeta();pendDel=null;if(!Object.keys(R.chars).length){const s=sample();R.chars[s.id]=s}if(k===S.id)switchTo(Object.keys(R.chars)[0]);else{persist();render()}renderWho();toast(`Removed ${c&&c.name||'character'}`,false);break}
   case'subpick':{const p=b.nextElementSibling,open=p.hidden,i=b.dataset.i;document.querySelectorAll('.cfp').forEach(x=>x.hidden=true);if(!open)break;lvlData().then(D=>{p.innerHTML=subMenu(D,i);p.hidden=false;fitPop(p)});break}
   case'subset':{const i=b.dataset.i;document.querySelectorAll('.subp').forEach(x=>x.hidden=true);act(k?`Subclass set to ${k}`:'Subclass cleared',()=>{if(i!=null&&i!==''&&S.mc[+i])S.mc[+i].sub=k;else S.sub=k});break}
-  case'cfm':{const p=$(k+'p'),open=p.hidden;document.querySelectorAll('.cfp').forEach(x=>x.hidden=true);p.hidden=!open;b.setAttribute('aria-expanded',String(open));fitPop(p);break}
+  case'cfm':{if(k==='spf')spfRender();const p=$(k+'p'),open=p.hidden;document.querySelectorAll('.cfp').forEach(x=>x.hidden=true);p.hidden=!open;b.setAttribute('aria-expanded',String(open));fitPop(p);break}
   case'menu':$('menu').hidden=!$('menu').hidden;fitPop($('menu'));b.setAttribute('aria-expanded',String(!$('menu').hidden));break;
   case'new':addChar(blank(),'New character created');break;
   case'ccw':$('menu').hidden=true;ccOpen();break;
@@ -61,7 +62,9 @@ document.addEventListener('click',async e=>{if(!e.target.closest('#savem')){$('m
   case'importfile':$('fjson').click();break;
   case'importpdf':$('fpdf').click();break;
   case'pdfimportconfirm':{const p=pendingPdfCharacter;pendingPdfCharacter=null;closeM();if(p)importChar(p.c,p.msg);break;}
-  case'importbook':$('fbook').click();break;
+  case'importbook':openM(`<h3>Import homebrew</h3><div class="impms"><button class="impm" data-a="impfiles"><span><b>Pick files</b></span><span>A book or homebrew PDF, a homebrew pack, or 5e.tools .json files (pick several at once), or a .zip of a 5e.tools data folder.</span></button><button class="impm" data-a="impdir"><span><b>Pick a folder</b></span><span>A 5e.tools data folder. Every race, class, subclass, spell, feat, item and monster in it is read in one go. On a phone, zip the folder and use Pick files.</span></button></div>`);break;
+  case'impfiles':closeM();$('fbook').click();break;case'impdir':closeM();$('fdir').click();break;
+  case'bigall':bigAll(true);break;case'bignone':bigAll(false);break;
   case'srcview':srcView();break;
   case'impopen':if(IMP&&IMP.reading)bkOpen();else scanReview();break;
   case'impx':IMP.ask=1;impChip();break;
