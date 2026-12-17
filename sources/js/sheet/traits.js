@@ -48,7 +48,11 @@ function tblGet(n,src){const L=tblLib(n,src);return L?{...L,own:1}:tblSRD(n)||TB
 // tables written into the trait text itself, one row per line, cells split by "|" ("d8 | Companion", then "1 | …"): header + 2 rows at least
 var TBLIN={};
 function tblIn(t){const L=String(t||'').split(/\r?\n/),o=[];let i=0;while(i<L.length){if(!/[|\t]/.test(L[i])){i++;continue}let j=i;while(j<L.length&&/[|\t]/.test(L[j]))j++;
-    const R=L.slice(i,j).filter(l=>!/^[\s|:-]+$/.test(l)).map(l=>{const c=l.includes('|')?'|':'\t';l=l.trim();return(c==='|'?l.replace(/^\|/,'').replace(/\|$/,''):l).split(c).map(x=>x.trim())});if(R.length>=3)o.push({h:R[0],r:R.slice(1),a:i,b:j});i=j}return o}
+    const R=L.slice(i,j).filter(l=>!/^[\s|:-]+$/.test(l)).map(l=>{const c=l.includes('|')?'|':'\t';l=l.trim();return(c==='|'?l.replace(/^\|/,'').replace(/\|$/,''):l).split(c).map(x=>x.trim())});if(R.length>=3){const p=i>0?L[i-1].trim():'',cap=p&&p.length<50&&!/[.:!?|]$/.test(p)&&!/\t/.test(L[i-1])?p:'';o.push({h:R[0],r:R.slice(1),a:cap?i-1:i,b:j,...(cap?{cap}:{})})}i=j}return o}
+// pasted tab-separated runs (book or web tables) → "a | b" rows that tblIn reads and anyone can edit; a caption glued to the header ("Wild Magic Surge1d100<TAB>Effect") goes on its own line, its die as "d100"
+function tblNorm(t){const L=String(t??'').replace(/\r/g,'').split('\n'),o=[];for(let i=0;i<L.length;){if(!L[i].includes('\t')){o.push(L[i++]);continue}let j=i;while(j<L.length&&L[j].includes('\t'))j++;if(j-i<2){o.push(L[i++]);continue}
+    const R=L.slice(i,j).map(l=>{const c=l.split('\t').map(x=>x.trim().replace(/\|/g,'/'));while(c.length>1&&!c[c.length-1])c.pop();return c}),h=R[0],m=String(h[0]).match(/^(.*?[^\s\d])?\s*(\d*)d(\d+)$/i);
+    if(m){h[0]='d'+m[3];const cap=(m[1]||'').trim();if(cap&&String(o[o.length-1]||'').trim()!==cap)o.push(cap)}for(const r of R)o.push(r.join(' | '));i=j}return o.join('\n')}
 function tblStrip(t){const I=tblIn(t);if(!I.length)return t;const L=String(t).split(/\r?\n/);for(const x of I.reverse())L.splice(x.a,x.b-x.a);return L.join('\n').replace(/\n{3,}/g,'\n\n').trim()}
 // opened over another popup (creator, level up…) it goes on a second layer so that popup stays put; editing a saved table is left to the sheet then
 function tblShow(n,src){const T=tblGet(n,src);if(!T)return;const top=!$('ov').hidden,b=[T.own&&!top?`<button class="sm2" data-a="tbledit" data-k="${esc(n)}">Edit table</button>`:''].filter(Boolean).join(' ');tblOpen(`${n} table`,T,b,'',n)}
@@ -59,7 +63,7 @@ var TBLB=null;
 function tblX(){const o=$('ov2');if(!o||o.hidden)return false;o.hidden=true;$('mb2').innerHTML='';if(TBLB&&TBLB.isConnected)TBLB.focus();TBLB=null;return true}
 function tblFor(n,t,src){let h='';const loc=tblLoc(src),IN=tblIn(t);let k=0;const inl=(T,nm)=>{TBLIN[nm.toLowerCase()]=T;h+=`<div class="fg">${tblHtml(T,nm)}</div>`};for(const nm of tblNames(t)){const lib=tblLib(nm,loc&&loc.book);if(lib){h+=`<div class="fg">${tblHtml(lib,nm,loc&&loc.book)}</div>`;continue}const T=tblSRD(nm);if(T){h+=`<div class="fg">${tblHtml(T,nm)}</div>`;continue}if(k<IN.length){inl(IN[k++],nm);continue}
   if(loc&&pdfHas(loc.book))h+=`<div class="fg"><button class="sm2" data-a="tblpdf" data-k="${esc(nm)}" data-src="${esc(loc.book)}" data-pg="${loc.pg}">Show ${esc(nm)} table</button></div>`}
-  for(;k<IN.length;k++)inl(IN[k],IN[k].h.slice(1).join(' / ')||'Roll');return h}
+  for(;k<IN.length;k++)inl(IN[k],IN[k].cap||IN[k].h.slice(1).join(' / ')||'Roll');return h}
 function tblRoll(n,i){const T0=tblLib(n)||tblSRD(n)||TBLIN[String(n).toLowerCase()];if(!T0)return;const Ps=tblSplit(T0),T=Ps[+i||0];if(!T)return;if(Ps.length>1)n+=' · '+T.h.slice(1).join(' ');const d=+String(T.h[0]).slice(1),v=rnd(d);const hit=T.r.find(r=>{const c=String(r[0]).replace(/[–—]/g,'-').trim();const m=c.match(/^(\d+)\s*-\s*(\d+)$/);const a=x=>+x===0&&d===100?100:+x;return m?v>=a(m[1])&&v<=a(m[2]):a(c)===v});toast(`${n}: rolled ${v}${hit?' → '+hit.slice(1).join(' · '):''}`,false)}
 let TBV=null;
 async function tblView(name,book,pg){openM(`<h3>${esc(name)} table</h3><p class="note" id="tbn">Opening ${esc(book)}…</p>`);const v=await pdfGet(book);if(!v||!v.bytes){$('tbn').textContent='This book’s PDF isn’t saved on this device. Import it here (with “Keep the PDF” on) to see its pages.';return}

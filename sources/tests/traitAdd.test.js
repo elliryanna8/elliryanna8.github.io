@@ -64,3 +64,23 @@ test('spell picks fire on real grants only, not Wild Magic Surge table rows', ()
   const mi = c.gcParse('Magic Initiate (Wizard)', 'You learn two cantrips of your choice from the Wizard spell list. Choose a level 1 spell from the same list.');
   assert.deepEqual([...mi.map(p => p.lv)], [0, 1]);
 });
+
+// shape of a pasted 2024 subclass page (wording shortened and changed): a caption glued to the die header, tab-separated rows, 00 meaning 100
+const SURGE = 'Chaos Sorcery Book p1\n\nLevel 3: Surge\n\nAfter you cast a spell with a slot, roll a d20. On a 20, roll on the Chaos Surge table.\nChaos Surge1d100\tEffect\n01-04\tRoll on this table each turn for a minute.\n05-50\tYou glow faintly.\n51-96\tA harmless spark pops.\n97-00\tYou regain 2d10 Hit Points.';
+test('pasted tab tables become "a | b" rows the sheet shows as a table', () => {
+  const c = {}; vm.createContext(c);
+  const SRC = fs.readFileSync(path.join(__dirname, '../js/sheet/traits.js'), 'utf8').replace(/\r/g, '').split('\n');
+  const fn = n => { const i = SRC.findIndex(l => l.startsWith(`function ${n}(`)); let j = i + 1; while (j < SRC.length && /^\s/.test(SRC[j])) j++; return SRC.slice(i, j).join('\n'); };
+  vm.runInContext(['tblNorm', 'tblIn', 'tblStrip', 'tblNames'].map(fn).join('\n'), c);
+  const t = c.tblNorm(SURGE);
+  assert.match(t, /\nChaos Surge\nd100 \| Effect\n01-04 \| Roll on this table/);
+  assert.ok(!t.includes('\t'));
+  const T = c.tblIn(t);
+  assert.equal(T.length, 1); assert.deepEqual([...T[0].h], ['d100', 'Effect']); assert.equal(T[0].r.length, 4); assert.equal(T[0].cap, 'Chaos Surge');
+  assert.deepEqual([...T[0].r[3]], ['97-00', 'You regain 2d10 Hit Points.']);
+  assert.deepEqual([...c.tblNames(t)], ['Chaos Surge']);
+  const shown = c.tblStrip(t);
+  assert.ok(!/01-04|Chaos Surge\n|Effect/.test(shown) && shown.endsWith('roll on the Chaos Surge table.'), 'card text drops the rows and the caption');
+  assert.equal(c.tblNorm('Name\tValue'), 'Name\tValue', 'one tabbed line is not a table');
+  assert.equal(c.tblNorm('a\tb\nc\td'), 'a | b\nc | d');
+});
