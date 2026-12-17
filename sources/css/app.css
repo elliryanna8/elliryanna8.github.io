@@ -304,3 +304,5 @@ body.dice-on [data-roll],body.dice-on li[data-tip^="sk:"],body.dice-on li[data-t
 .spxr{gap:6px;margin-top:6px;flex-wrap:wrap}.spxr .cf>button{font-size:14px;min-height:32px;padding:4px 10px}.spxr .cf>button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}.cf>div.cfp .spx3{display:flex;flex-direction:column;padding:4px 0;border-bottom:1px solid var(--line)}.cf>div.cfp .spx3:last-child{border-bottom:0}.cf>div.cfp .spx3 b{font-size:13px;padding:2px 6px;color:var(--mute);font-weight:600}
 .hit.fcon .nm{opacity:.55}.hit .fcx{flex:1 1 100%;white-space:pre-wrap;font-size:14px;padding:4px 0 6px}
 .ftlate{opacity:.5}
+
+[data-fi][hidden],[data-fg][hidden],.fltnone[hidden]{display:none!important}input.flt{display:block;width:100%;max-width:340px;margin:4px 0 8px}

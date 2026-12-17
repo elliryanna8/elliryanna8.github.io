@@ -11,7 +11,7 @@ function fn(src, name) { const i = src.findIndex(l => l.startsWith(`function ${n
 function kase(name) { const l = EV.find(x => x.startsWith(`  case'${name}':`)); assert.ok(l, `missing case ${name}`); return l; }
 
 function sandbox(lib) {
-  const ctx = { R: { lib }, SRCG: [], LIBU: null, html: '', toasts: [], timers: [], pdfGone: [], refreshed: 0,
+  const ctx = { R: { lib }, fltBox: () => '', fltAll: () => {}, $: () => null, SRCG: [], LIBU: null, html: '', toasts: [], timers: [], pdfGone: [], refreshed: 0,
     DL: { KINDS: { spell: 'Spells', item: 'Items', monster: 'Monsters' } } };
   vm.createContext(ctx);
   vm.runInContext(`
