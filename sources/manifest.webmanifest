@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "5e-Compatible Character Sheet",
-  "short_name": "5e Sheet",
+  "name": "Character Sheet Pro",
+  "short_name": "Sheet Pro",
   "description": "Offline-first 5e-compatible character sheet and compendium",
   "start_url": "./index.html",
   "scope": "./",
