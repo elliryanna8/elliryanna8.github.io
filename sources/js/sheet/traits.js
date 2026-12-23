@@ -213,7 +213,7 @@ function fcFilter(C,q,kind){q=ftKey(q);const r=C.map((c,i)=>({c,i})).filter(({c}
   if(q)r.sort((a,b)=>(ftKey(a.c.n).startsWith(q)?0:1)-(ftKey(b.c.n).startsWith(q)?0:1)||a.c.n.localeCompare(b.c.n));return r}
 var FC=null;
 async function fcOpen(){FC={c:[],q:'',k:'',x:new Set()};openM(`<h3>Add from compendium</h3><p class="note">Feats, species and background traits, and class and subclass features. Click a name to read it. Anything already on your sheet is greyed out.</p>
-<div class="row" style="gap:8px"><input id="fcq" placeholder="Search by name or source…" aria-label="Search" style="flex:1 1 180px"><select id="fck" style="width:auto" aria-label="Kind"><option value="">Everything</option>${['Feat','Species','Background','Class','Subclass'].map(k=>`<option>${k}</option>`).join('')}</select></div><div id="fcres" style="margin-top:8px"><p class="note">Loading…</p></div>`);$('fcq').focus();
+<div class="row" style="gap:8px"><input id="fcq" placeholder="Search by name or source…" aria-label="Search" style="flex:1 1 180px"><select id="fck" class="fw" aria-label="Kind"><option value="">Everything</option>${['Feat','Species','Background','Class','Subclass'].map(k=>`<option>${k}</option>`).join('')}</select></div><div id="fcres" style="margin-top:8px"><p class="note">Loading…</p></div>`);$('fcq').focus();
   const me=FC,ld=k=>DL.load(k).catch(()=>[]);const[F,ra,bg,D]=await Promise.all([ld('feat'),ld('race'),ld('bg'),lvlData().catch(()=>null)]);
   let cls={},subs=[];try{const M=clsMerge(D);cls=M.cls;for(const c of Object.keys(cls))for(const s of subsFor(M,c))subs.push(s)}catch(e){}
   if(FC!==me)return;FC.c=fcCands(F,[...ra,...bg],cls,subs);fcList()}

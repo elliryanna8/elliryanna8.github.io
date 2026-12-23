@@ -306,3 +306,10 @@ body.dice-on [data-roll],body.dice-on li[data-tip^="sk:"],body.dice-on li[data-t
 .ftlate{opacity:.5}
 
 [data-fi][hidden],[data-fg][hidden],.fltnone[hidden]{display:none!important}input.flt{display:block;width:100%;max-width:340px;margin:4px 0 8px}
+
+/* dropdowns: one steady width instead of growing to their longest option. --selw generous default, --selwm ability names, --selws dice/hit die. A long pick shows … and slides into view on hover (.selm, fields.js) */
+:root{--selw:15em;--selwm:9em;--selws:6.5em}
+select{text-overflow:ellipsis;min-width:0}
+select.fw,.res select,.addres select,.lul select,.fsk select,.fchp select,.rl select[data-ammo],.dice select,.ceg select{width:var(--selw);max-width:100%;flex:0 1 auto}
+select.fw.m,.ceg select[data-cega],#lua1,#lua2{width:var(--selwm)}select.fw.s,.dice select[aria-label=Die],.dice select[aria-label="Extra die"]{width:var(--selws)}
+.selm{position:fixed;z-index:400;pointer-events:none;overflow:hidden;display:flex;align-items:center;white-space:pre}.selm>span{display:inline-block;flex:none}
