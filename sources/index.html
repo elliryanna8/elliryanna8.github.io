@@ -35,6 +35,7 @@
       </div>
       <div class="menu-group"><b>Character files</b>
         <button data-a="export" title="Download only this character as JSON, or ZIP if it has pictures">Save this character to a file…</button>
+        <button data-a="pdfout" title="Fill Wizards’ free 2014 fillable character sheet with this character, for pen and paper or printing">Export to the official 2014 sheet (PDF)…</button>
         <button data-a="importfile" title="Add a character saved as JSON or ZIP">Load a character file…</button>
         <button data-a="importpdf" title="Read a fillable character sheet PDF and add it as a character">Import a filled character sheet PDF…</button>
         <button data-a="backupall" title="Download all characters and settings in one backup ZIP">Back up all characters and settings…</button>
@@ -51,6 +52,7 @@
   <input type="file" id="fjson" accept=".json,.zip,application/json,application/zip,text/plain" hidden>
   <input type="file" id="fbackup" accept=".zip,application/zip" hidden>
   <input type="file" id="fpdf" accept=".pdf,application/pdf" hidden>
+  <input type="file" id="fsheet" accept=".pdf,application/pdf" hidden>
   <input type="file" id="fbook" accept=".pdf,.json,.zip,application/pdf,application/json,application/zip" multiple hidden><input type="file" id="fdir" webkitdirectory multiple hidden>
 </nav>
 <p class="samp" id="samp" hidden>You’re looking at a demo character. Try anything; nothing you change here is saved.</p>
@@ -201,6 +203,7 @@
 <script src="js/lib/parsers.js"></script>
 <script src="js/lib/resourceDetector.js"></script>
 <script src="js/lib/pdfCharacterImporter.js"></script>
+<script src="js/lib/sheetPdf.js"></script>
 <script src="js/sheet/core.js"></script>
 <script src="js/sheet/data.js"></script>
 <script src="js/sheet/homebrew.js"></script>
@@ -224,6 +227,7 @@
 <script src="js/sheet/library.js"></script>
 <script src="js/sheet/compendium.js"></script>
 <script src="js/sheet/classes.js"></script>
+<script src="js/sheet/pdfexport.js"></script>
 <script src="js/sheet/boot.js"></script>
 <div id="tip" role="tooltip" hidden></div>
 </body>

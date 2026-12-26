@@ -26,12 +26,18 @@ No build step: the page loads plain script files in order, and they share one gl
 - `css/app.css`: all styles.
 - `js/sheet/`: the main app, split by area (`core`, `data`, `homebrew`, `settings`, `rules`, `storage`, `fields`, `render`, `traits`, `spells`, `backup`, `events`, `layout`, `tips`, `items`, `attacks`, `level`, `racebg`, `order`, `rtip`, `library`, `compendium`, `classes`). These files only declare things and register event listeners.
 - `js/sheet/boot.js`: start-up (load the roster and homebrew library, first render, spell list, offline cache). It loads last, so every function exists before anything runs. New start-up code goes here, not in the other sheet files.
-- `js/lib/`: pure logic shared with the Node tests (`parsers`, `resourceDetector`, `pdfCharacterImporter`).
+- `js/lib/`: pure logic shared with the Node tests (`parsers`, `resourceDetector`, `pdfCharacterImporter`, `sheetPdf`).
 - `js/importer.js`, `js/creator.js`: the book importer and Character Creator, loaded the first time they are needed.
 - `data/`: bundled SRD datasets (spells, races, backgrounds, levels, plus the synced `data/*.json` sets and `manifest.json`). `rules.json` is the short rules glossary for clickable terms, built by `tools/build-rules.py` (in the repo root) from the same SRD source.
-- `vendor/`: third-party files (`pdfjs/`, `ocr/` for tesseract.js and its language data).
+- `vendor/`: third-party files (`pdfjs/`, `ocr/` for tesseract.js and its language data, `pdflib/` for filling PDF forms).
 - `tests/`: Node tests and fixtures.
 - `service-worker.js`: offline cache. It stays next to `index.html` so it covers the whole app. Add every new app file to `PRECACHE` and bump `CACHE_VERSION`.
+
+## Export to the official 2014 sheet
+
+Open the menu and choose **Export to the official 2014 sheet (PDF)**. It fills the free 2014 fillable character sheet from Wizards of the Coast with the open character and downloads a copy whose fields stay editable in any PDF app, for pen-and-paper play or printing. It's a one-way snapshot.
+
+The Wizards sheet is not part of this app or repository. Each player downloads it from Wizards' D&D Beyond page (https://www.dndbeyond.com/resources/1779-d-d-character-sheet, "Fillable Character Sheet") and picks it once; it's then kept on that device. `js/lib/sheetPdf.js` fills it with pdf-lib in the browser, matching fields by name and reading the spell page's layout to find each level's lines. The tests use a stand-in sheet built from the same field names (`tests/fixtures/sheet2014.js`), so no Wizards file is needed.
 
 ## PDF character import
 

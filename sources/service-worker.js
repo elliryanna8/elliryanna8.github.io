@@ -1,5 +1,5 @@
 /* Generated precache manifest. Bump CACHE_VERSION whenever app assets change. */
-const CACHE_VERSION = 'dnd5e-offline-v72';
+const CACHE_VERSION = 'dnd5e-offline-v73';
 const PRECACHE = [
   "./css/app.css",
   "./data/backgrounds.json",
@@ -27,6 +27,7 @@ const PRECACHE = [
   "./js/lib/parsers.js",
   "./js/lib/pdfCharacterImporter.js",
   "./js/lib/resourceDetector.js",
+  "./js/lib/sheetPdf.js",
   "./js/sheet/attacks.js",
   "./js/sheet/backup.js",
   "./js/sheet/boot.js",
@@ -42,6 +43,7 @@ const PRECACHE = [
   "./js/sheet/level.js",
   "./js/sheet/library.js",
   "./js/sheet/order.js",
+  "./js/sheet/pdfexport.js",
   "./js/sheet/racebg.js",
   "./js/sheet/render.js",
   "./js/sheet/rtip.js",
@@ -60,6 +62,7 @@ const PRECACHE = [
   "./vendor/ocr/w.js",
   "./vendor/ocr/words-en.wasm",
   "./vendor/ocr/worker.min.js",
+  "./vendor/pdflib/pdf-lib.min.js",
   "./vendor/pdfjs/pdf.min.js",
   "./vendor/pdfjs/pdf.worker.min.js"
 ];

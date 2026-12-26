@@ -313,3 +313,4 @@ select{text-overflow:ellipsis;min-width:0}
 select.fw,.res select,.addres select,.lul select,.fsk select,.fchp select,.rl select[data-ammo],.dice select,.ceg select{width:var(--selw);max-width:100%;flex:0 1 auto}
 select.fw.m,.ceg select[data-cega],#lua1,#lua2{width:var(--selwm)}select.fw.s,.dice select[aria-label=Die],.dice select[aria-label="Extra die"]{width:var(--selws)}
 .selm{position:fixed;z-index:400;pointer-events:none;overflow:hidden;display:flex;align-items:center;white-space:pre}.selm>span{display:inline-block;flex:none}
+.note.pdfbad{color:#b3261e;font-weight:600}#pdfoutsheet p{margin:8px 0}#pdfoutsheet .sm2{margin-left:6px}.modal a{overflow-wrap:anywhere}
