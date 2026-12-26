@@ -123,3 +123,15 @@ test('swaps characters Helvetica cannot draw for plain ones', () => {
   const c = SheetPdf.cleaner([...'abcf -*x?.'].map(x => x.codePointAt(0)).concat(10, 233));
   assert.equal(c('a\u2212b\u2605c\u2713'), 'a-b*cx'); assert.equal(c('caf\u00e9'), 'caf\u00e9'); assert.equal(c('a\r\nb'), 'a\nb'); assert.equal(c('a\u{1F409}'), 'a'); assert.equal(c('\u4e2d'), '?');
 });
+
+test('sizes long text on a sheet whose fields use the form\'s font setting, and keeps the boxes\' own look', async () => {
+  const sheet = await makeSheet(L, { noDA: true });
+  const r = await SheetPdf.fill(L, sheet.bytes, snap());
+  const doc = await L.PDFDocument.load(r.bytes), form = doc.getForm();
+  const size = n => +String(form.getTextField(n).acroField.getDefaultAppearance()).match(/([\d.]+)\s+Tf/)[1];
+  for (const n of ['Features and Traits', 'ProficienciesLang', 'Backstory', 'Equipment']) { const s = size(n); assert.ok(s >= 6 && s <= 10, `${n} at ${s} pt`) }
+  assert.equal(size('Backstory'), 6);
+  const box = form.getCheckBox('Check Box 20'), N = box.acroField.getWidgets()[0].dict.lookup(L.PDFName.of('AP')).lookup(L.PDFName.of('N'));
+  assert.equal(box.isChecked(), true); assert.ok(N.keys().map(String).includes('/Off'), 'the empty look is kept for when the box is unticked in a PDF app');
+  assert.equal(form.getTextField('CharacterName').getText(), 'Wren Ashdown');
+});

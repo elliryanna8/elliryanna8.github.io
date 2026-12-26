@@ -77,17 +77,22 @@
     const chk=check(L,form);if(!chk.ok){const e=new Error('not the 2014 sheet');e.code='notSheet';e.missing=chk.missing;throw e}
     const I=index(form),G=geometry(L,doc),font=await doc.embedFont(L.StandardFonts.Helvetica),clean=cleaner(font.getCharacterSet?font.getCharacterSet():null);
     const missing=[],longSet=new Set(LONG.map(nk)),taken=new Set();
+    // the real sheet's fields have no font setting of their own (they use the form's), and pdf-lib can only resize a field that has one
+    let formDA='/Helv 0 Tf 0 g';try{const a=doc.catalog.lookup(L.PDFName.of('AcroForm')),v=a&&a.lookup(L.PDFName.of('DA'));if(v&&v.decodeText&&/Tf/.test(v.decodeText()))formDA=v.decodeText()}catch(e){}
+    const ownDA=f=>{try{if(!f.acroField.getDefaultAppearance())f.acroField.setDefaultAppearance(formDA)}catch(e){}};
+    // tick a box keeping the sheet's own look for it (pdf-lib would redraw it plainly and drop its empty look)
+    const tickF=f=>{try{const on=f.acroField.getOnValue();const keeps=f.acroField.getWidgets().every(w=>{const ap=w.dict.lookup(L.PDFName.of('AP')),N=ap&&ap.lookup(L.PDFName.of('N'));return N&&N.get&&N.get(on)});if(on&&keeps){f.acroField.setValue(on);form.markFieldAsClean(f.ref);return}}catch(e){}f.check()};
     const isText=f=>f instanceof L.PDFTextField,isBox=f=>f instanceof L.PDFCheckBox;
     // long text: pdf-lib wraps text slowly (seconds for a long backstory), so wrap it here, draw the box from the wrapped
     // lines, then store the original text as the value, so the box still reflows when edited
     const wrapped=[];
-    const putF=(f,v,name)=>{if(!f){missing.push(name);return}taken.add(nk(f.getName()));if(!isText(f)){missing.push(name);return}const t=clean(v);if(!t)return;try{const ml=f.getMaxLength();if(ml!=null&&t.length>ml)f.setMaxLength(undefined)}catch(e){}
+    const putF=(f,v,name)=>{if(!f){missing.push(name);return}taken.add(nk(f.getName()));if(!isText(f)){missing.push(name);return}const t=clean(v);if(!t)return;ownDA(f);try{const ml=f.getMaxLength();if(ml!=null&&t.length>ml)f.setMaxLength(undefined)}catch(e){}
       if(longSet.has(nk(name))||t.includes('\n')){try{f.enableMultiline()}catch(e){}const g=G(f);if(g){const fit=fitText(font,t,g.width-6,g.height-4);try{f.setFontSize(fit.size)}catch(e){}f.setText(fit.lines.join('\n'));wrapped.push([f,t]);return}}
       // one line: shrink a fixed font size when the text is wider than the box (a size of 0 already shrinks to fit)
       try{const da=String(f.acroField.getDefaultAppearance()||''),m=da.match(/([\d.]+)\s+Tf/),ds=m?+m[1]:0,g=G(f);if(ds>0&&g){const wd=font.widthOfTextAtSize(t,ds);if(wd>g.width-4)f.setFontSize(Math.max(4,Math.floor((g.width-4)/wd*ds*2)/2))}}catch(e){}
       f.setText(t)};
     const put=(name,v)=>{if(v==null||v==='')return;putF(I.get(nk(name)),String(v),name)};
-    const tick=(name,on)=>{const f=I.get(nk(name));if(f)taken.add(nk(name));if(!on)return;if(!f||!isBox(f)){missing.push(name);return}f.check()};
+    const tick=(name,on)=>{const f=I.get(nk(name));if(f)taken.add(nk(name));if(!on)return;if(!f||!isBox(f)){missing.push(name);return}tickF(f)};
     const s=v=>v==null?'':String(v);
     // page 1
     put('CharacterName',d.name);put('ClassLevel',d.classLevel);put('Background',d.background);put('PlayerName',d.playerName);put('Race',d.race);put('Alignment',d.alignment);put('XP',d.xp);
@@ -110,7 +115,7 @@
     if(d.cast){put('Spellcasting Class 2',d.cast.cls);put('SpellcastingAbility 2',d.cast.ab);put('SpellSaveDC 2',d.cast.dc);put('SpellAtkBonus 2',d.cast.atk);
       for(const x of d.slots||[]){if(!(x.l>=1&&x.l<=9))continue;if(+x.total)put('SlotsTotal '+(18+x.l),x.total);if(+x.used)put('SlotsRemaining '+(18+x.l),x.used)}
       const SL=spellLines(I,G);how=SL.how;const prep=SL.how==='layout'?prepBoxes(I,G,SL.by,taken):new Map();
-      for(let l=0;l<=9;l++){const want=(d.spells||[]).filter(x=>(+x.l||0)===l),lines=SL.by[l]||[];want.forEach((x,i)=>{const ln=lines[i];if(!ln){overflow.push(x);return}putF(ln.f,x.n,ln.k);if(l&&x.p){const b=prep.get(ln);if(b&&isBox(b))b.check()}})}}
+      for(let l=0;l<=9;l++){const want=(d.spells||[]).filter(x=>(+x.l||0)===l),lines=SL.by[l]||[];want.forEach((x,i)=>{const ln=lines[i];if(!ln){overflow.push(x);return}putF(ln.f,x.n,ln.k);if(l&&x.p){const b=prep.get(ln);if(b&&isBox(b))tickF(b)}})}}
     // page 2's additional features also carry the spells that had no line left
     const more=overflow.length?'Spells that didn\u2019t fit on the spell page:\n'+[0,1,2,3,4,5,6,7,8,9].map(l=>{const a=overflow.filter(x=>(+x.l||0)===l);return a.length?`${l?'Level '+l:'Cantrips'}: ${a.map(x=>x.n+(l&&x.p?' (prepared)':'')).join(', ')}`:''}).filter(Boolean).join('\n'):'';
     put('Feat+Traits',[s(d.addFeatures).trim(),more].filter(Boolean).join('\n\n'));

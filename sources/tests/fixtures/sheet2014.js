@@ -3,6 +3,7 @@
 // opt.scramble: shuffles which "Spells NNNN" name sits on which line (the filler must go by position, not number)
 // opt.swapAbil: swaps the STR/STRmod names (the filler must go by box size)
 // opt.only: build just these field names (for a sheet that's missing fields)
+// opt.noDA: text fields without their own font setting, using the form's (as the real sheet has them)
 module.exports = async function makeSheet(L, opt = {}) {
   const doc = await L.PDFDocument.create(), form = doc.getForm();
   const P = [doc.addPage([612, 792]), doc.addPage([612, 792]), doc.addPage([612, 792])];
@@ -49,5 +50,6 @@ module.exports = async function makeSheet(L, opt = {}) {
   let names = lines.map(x => x.n);
   if (opt.scramble) { let s = 7; names = names.slice().sort(() => ((s = (s * 9301 + 49297) % 233280) / 233280) - .5) }
   lines.forEach((ln, i) => T(2, 'Spells ' + names[i], ln.x, ln.y, 160, 12));
-  return { bytes: await doc.save(), lines: lines.map((ln, i) => ({ ...ln, name: 'Spells ' + names[i] })) };
+  if (opt.noDA) { for (const f of form.getFields()) if (f instanceof L.PDFTextField) f.acroField.dict.delete(L.PDFName.of('DA')); form.acroForm.dict.set(L.PDFName.of('DA'), L.PDFString.of('/Helv 0 Tf 0 g')) }
+  return { bytes: await doc.save({ updateFieldAppearances: false }), lines: lines.map((ln, i) => ({ ...ln, name: 'Spells ' + names[i] })) };
 };
